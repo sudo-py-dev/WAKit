@@ -59,7 +59,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Video parts | Finished parts | 24 hours, or until you save them | Only when you send |
 | Saved statuses | Copies in the gallery | Until you delete them | Only when you send |
 | Bin | Moved WhatsApp files | 7 days | No |
-| Messages from notifications | Text, sender, time | 30 days, or **Delete all** | No, and never in a backup |
+| Messages from notifications | Text, sender, time | Deleted ones 30 days, the others 3 days to compare, or **Delete all** | No, and never in a backup |
 | List of WhatsApp's files | Names, sizes and fingerprints, no content, so Clean up opens at once | Until WAKit is removed | No, and never in a backup |
 | Sticker packs | The stickers | Until you delete them | Only to WhatsApp |
 

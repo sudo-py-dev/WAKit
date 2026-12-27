@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deleted_messages">הודעות שנמחקו</string>
+    <string name="deleted_off">כבוי. לחיצה מפעילה</string>
+    <string name="deleted_on">פועל</string>
+    <string name="turn_on">הפעלה</string>
+    <string name="turn_off">כיבוי</string>
+    <string name="delete_all">מחיקת הכול</string>
+    <string name="delete_all_title">למחוק את כל ההודעות שנשמרו?</string>
+    <string name="deleted_reads">נקראות רק התראות של WhatsApp, ורק מרגע ההפעלה. כשמישהו מוחק הודעה, הטקסט שלה עדיין מופיע כאן.</string>
+    <string name="deleted_keeps">הכול נשאר בטלפון הזה. הודעות שנמחקו נשמרות 30 יום. השאר נשמרות 3 ימים, רק להשוואה.</string>
+    <string name="deleted_muted">צ׳אטים מושתקים, תמונות וסרטונים לא מופיעים, כי WhatsApp לא שולח עליהם טקסט. גם צ׳אט שפתוח כשההודעה מגיעה לא מופיע.</string>
+    <string name="deleted_none">פועל. עדיין לא נמחקה אף הודעה.</string>
+    <string name="changed_to">שונתה ל: %1$s</string>
+    <string name="switch_blocked">Android חוסם את המתג?</string>
+    <string name="switch_blocked_steps">1. מנסים את המתג פעם אחת.\n2. פותחים את הדף של WAKit.\n3. לוחצים על שלוש הנקודות למעלה, ואז על \"אישור הגדרות מוגבלות\".\n4. חוזרים ולוחצים שוב על \"הפעלה\".</string>
+    <string name="open_app_page">פתיחת הדף</string>
+    <string name="no_settings">ההגדרות של Android לא נפתחו.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deleted_messages">Deleted messages</string>
+    <string name="deleted_off">Off. Tap to turn on</string>
+    <string name="deleted_on">On</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_off">Turn off</string>
+    <string name="delete_all">Delete all</string>
+    <string name="delete_all_title">Delete all kept messages?</string>
+    <string name="deleted_reads">It reads only WhatsApp notifications, and only from the moment you turn it on. When someone deletes a message, you still see its text here.</string>
+    <string name="deleted_keeps">Everything stays on this phone. Deleted messages are kept for 30 days. The others are kept for 3 days, only to compare.</string>
+    <string name="deleted_muted">Muted chats, photos and videos are not shown, because WhatsApp sends no text for them. A chat that is open when the message comes is not shown either.</string>
+    <string name="deleted_none">It is on. No message was deleted yet.</string>
+    <string name="changed_to">Changed to: %1$s</string>
+    <string name="switch_blocked">Android blocks the switch?</string>
+    <string name="switch_blocked_steps">1. Try the switch once.\n2. Open the page of WAKit.\n3. Press the three dots at the top, then \"Allow restricted settings\".\n4. Come back and press \"Turn on\" again.</string>
+    <string name="open_app_page">Open the page</string>
+    <string name="no_settings">Android did not open its settings.</string>
+</resources>

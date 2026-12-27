@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
 import com.wakit.app.Screen
+import com.wakit.app.extraTools
 import com.wakit.app.split.SplitState
 import com.wakit.app.ui.Beside
 import com.wakit.app.ui.IconAction
@@ -61,7 +62,10 @@ fun HomeScreen(
         }
     },
 ) { modifier ->
-    Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l),
+        Arrangement.spacedBy(Space.m),
+    ) {
         val colors = MaterialTheme.colorScheme
         BigCard(
             R.drawable.ic_content_cut,
@@ -123,6 +127,9 @@ fun HomeScreen(
                     actions.onOpen(Screen.STICKERS)
                 }
             },
+            *extraTools
+                .map<_, @Composable (Modifier) -> Unit> { tool -> { tool(it) { actions.onOpen(Screen.EXTRA) } } }
+                .toTypedArray(),
         )
     }
 }

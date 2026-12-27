@@ -34,7 +34,7 @@ android {
     }
     flavorDimensions += "store"
     productFlavors {
-        // why: Google Play may refuse an app that reads notifications, so Deleted messages will be only in github
+        // why: Google Play may refuse an app that reads notifications, so Deleted messages is only in github
         create("github") { isDefault = true }
         create("play")
     }
