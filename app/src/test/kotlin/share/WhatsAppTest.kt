@@ -42,4 +42,12 @@ class WhatsAppTest {
         shadowOf(context.packageManager).installPackage(PackageInfo().apply { packageName = "com.whatsapp" })
         assertEquals(listOf(WhatsApp.REGULAR), installedWhatsApps(context))
     }
+
+    @Test
+    fun `the message is not sent, and its signs arrive as they are`() {
+        val intent = openChat("972502345678", "1 & 2 = שלום?", WhatsApp.BUSINESS)
+        assertEquals("972502345678", intent.data?.getQueryParameter("phone"))
+        assertEquals("1 & 2 = שלום?", intent.data?.getQueryParameter("text"))
+        assertEquals(WhatsApp.BUSINESS.appId, intent.`package`)
+    }
 }

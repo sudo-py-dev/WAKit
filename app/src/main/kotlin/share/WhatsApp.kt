@@ -52,3 +52,14 @@ fun viewFile(
     file: Uri,
     mime: String,
 ): Intent = Intent(Intent.ACTION_VIEW).setDataAndType(file, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+/** Opens the chat of a number, with a message that is not sent yet. */
+fun openChat(
+    digits: String,
+    message: String,
+    app: WhatsApp,
+): Intent {
+    val link = Uri.parse("https://api.whatsapp.com/send").buildUpon().appendQueryParameter("phone", digits)
+    if (message.isNotEmpty()) link.appendQueryParameter("text", message)
+    return Intent(Intent.ACTION_VIEW, link.build()).setPackage(app.appId)
+}

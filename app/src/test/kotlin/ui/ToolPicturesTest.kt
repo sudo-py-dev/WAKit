@@ -1,5 +1,8 @@
 package com.wakit.app.ui
 
+import com.wakit.app.chat.ChatScreen
+import com.wakit.app.chat.CountryDialog
+import com.wakit.app.chat.countries
 import com.wakit.app.clean.Bin
 import com.wakit.app.clean.BinFile
 import com.wakit.app.clean.BinScreen
@@ -19,6 +22,7 @@ import com.wakit.app.status.StatusState
 import com.wakit.app.status.StatusViewer
 import com.wakit.app.status.sampleStatuses
 import org.junit.Test
+import java.util.Locale
 
 class ToolPicturesTest(
     look: Look,
@@ -96,6 +100,10 @@ class ToolPicturesTest(
     @Test fun bin() = draw("bin-1") { BinScreen(cleaning, cleanActions) {} }
 
     @Test fun binEmpty() = draw("bin-2-empty") { BinScreen(CleanState(WhatsApp.REGULAR), cleanActions) {} }
+
+    @Test fun chat() = draw("chat-1") { ChatScreen("IL", {}) { _, _ -> } }
+
+    @Test fun countryDialog() = draw("dialog-5-country") { CountryDialog(countries(Locale.ENGLISH), {}, {}) }
 
     @Test fun emptyDialog() = draw("dialog-4-empty-bin") { EmptyDialog(Bin.KEEP_DAYS.toInt(), {}, {}) }
 }

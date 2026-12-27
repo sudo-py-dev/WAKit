@@ -105,8 +105,8 @@ class SplitScreenTest {
                 StatusActions(),
                 CleanActions(),
                 SettingsActions(),
-            ) {
-            }
+                {},
+            ) {}
         }
         compose.onNodeWithText("Other").performClick()
         compose.onNodeWithText("Done").assertIsDisplayed()

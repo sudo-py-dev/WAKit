@@ -126,6 +126,19 @@
     <string name="delete">Delete</string>
     <string name="moving">Moving %1$d of %2$d</string>
     <string name="file_details" translatable="false">%1$s, %2$s</string>
+    <string name="open_chat">Open a chat</string>
+    <string name="open_chat_about">Without saving the number</string>
+    <string name="open_chat_button">Open chat</string>
+    <string name="country">Country</string>
+    <string name="phone_number">Phone number</string>
+    <string name="number_hint">You can also paste it, with or without + and the country.</string>
+    <string name="number_missing">Type the phone number first.</string>
+    <string name="number_wrong">This is not a full number in %1$s. Check it, or start with + and the country.</string>
+    <string name="message_optional">Message (optional)</string>
+    <string name="chat_privacy">Nothing you type here is saved.</string>
+    <string name="search">Search</string>
+    <string name="no_country">No country has this name.</string>
+    <string name="no_whatsapp">WhatsApp did not open. Is it installed?</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>

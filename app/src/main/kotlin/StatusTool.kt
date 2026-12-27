@@ -1,10 +1,5 @@
 package com.wakit.app
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.share.sendMedia
@@ -38,26 +32,8 @@ fun statusActions(
 ): StatusActions {
     val scope = rememberCoroutineScope()
     var waiting by rememberSaveable { mutableStateOf(emptyList<String>()) } // why: kept behind Android's question
-    val askToSave =
-        rememberLauncherForActivityResult(RequestPermission()) { allowed ->
-            if (allowed) {
-                model.save(state.new.filter { it.link in waiting })
-            } else {
-                scope.launch { say(activity.getString(R.string.problem_permission)) }
-            }
-        }
+    val save = rememberSave(activity, say) { model.save(state.new.filter { it.link in waiting }) }
     val openFolder = rememberFolderPicker(app.folders, activity, say, model::look)
-
-    fun save(statuses: List<Status>) {
-        val permission = Manifest.permission.WRITE_EXTERNAL_STORAGE
-        val isAllowed = ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED
-        if (Build.VERSION.SDK_INT < 29 && !isAllowed) {
-            waiting = statuses.map { it.link }
-            askToSave.launch(permission)
-        } else {
-            model.save(statuses)
-        }
-    }
 
     fun send(
         statuses: List<Status>,
@@ -84,7 +60,10 @@ fun statusActions(
         onToggle = model::toggle,
         onChooseAll = model::chooseAll,
         onChooseNone = model::chooseNone,
-        onSave = ::save,
+        onSave = { statuses ->
+            waiting = statuses.map { it.link }
+            save()
+        },
         onShare = { send(it, null) },
         onPostAgain = { send(listOf(it), state.app) },
         picture = { status, isBig -> app.thumbs.load(status.link, status.isVideo, if (isBig) BIG_PX else SMALL_PX) },

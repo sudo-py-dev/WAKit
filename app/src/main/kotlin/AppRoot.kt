@@ -2,7 +2,6 @@ package com.wakit.app
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -16,16 +15,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -41,7 +36,6 @@ import com.wakit.app.share.sendMedia
 import com.wakit.app.split.Next
 import com.wakit.app.split.SplitActions
 import com.wakit.app.split.nextGroup
-import com.wakit.app.ui.ChoiceDialog
 import com.wakit.app.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
@@ -63,7 +57,6 @@ fun AppRoot(
     val status by models.status.state.collectAsStateWithLifecycle()
     val clean by models.clean.state.collectAsStateWithLifecycle()
     val stack = rememberSaveable(saver = ScreenStack.Saver) { ScreenStack.startingWith(Screen.HOME) }
-    var asksWhichApp by rememberSaveable { mutableStateOf(false) } // why: Compose keeps the open dialog in here
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val installed = installedWhatsApps(activity)
@@ -80,39 +73,24 @@ fun AppRoot(
         }
     // A "no" is a normal answer: the work goes on, only without a message at the end
     val askToNotify = rememberLauncherForActivityResult(RequestPermission()) {}
-    val askToSave =
-        rememberLauncherForActivityResult(RequestPermission()) { allowed ->
-            if (allowed) app.splitter.start(Next.SAVE) else tell(R.string.problem_permission)
-        }
-
-    fun isAllowed(permission: String) =
-        ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED
 
     fun notifyIfAllowed() {
         val isNew = Build.VERSION.SDK_INT >= 33
-        if (isNew && !split.isReady && !isAllowed(Manifest.permission.POST_NOTIFICATIONS)) {
+        if (isNew && !split.isReady && !activity.isAllowed(Manifest.permission.POST_NOTIFICATIONS)) {
             askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
-    fun send(with: WhatsApp) {
-        app.splitter.start(Next.SEND, with)
-        notifyIfAllowed()
-    }
-
-    fun onSend() {
-        val known = settings.sendWith?.takeIf { it in installed } ?: installed.singleOrNull()
-        if (known != null) send(known) else asksWhichApp = true
-    }
-
-    fun onSave() {
-        if (Build.VERSION.SDK_INT < 29 && !isAllowed(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-            askToSave.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        } else {
+    val send =
+        rememberWithWhatsApp(app, activity) { with ->
+            app.splitter.start(Next.SEND, with)
+            notifyIfAllowed()
+        }
+    val save =
+        rememberSave(activity, say) {
             app.splitter.start(Next.SAVE)
             notifyIfAllowed()
         }
-    }
 
     fun openWhatsApp() {
         val now = app.splitter.state.value
@@ -156,8 +134,8 @@ fun AppRoot(
                         onChoose = { picker.launch(PickVisualMediaRequest(PickVisualMedia.VideoOnly)) },
                         onLength = app.splitter::setLength,
                         onQuality = app.splitter::setQuality,
-                        onSend = ::onSend,
-                        onSave = ::onSave,
+                        onSend = send,
+                        onSave = save,
                         onCancel = app.splitter::cancel,
                         frame = { uri, atMs -> app.videos.frame(uri, atMs, FRAME_PX)?.asImageBitmap() },
                     ),
@@ -171,25 +149,17 @@ fun AppRoot(
                         onQuality = app.settings::setQuality,
                         onSendWith = app.settings::setSendWith,
                     ),
+                smallTool = { screen ->
+                    when (screen) {
+                        Screen.CHAT -> ChatTool(app, activity, say, stack::back)
+                        else -> Unit
+                    }
+                },
                 onLink = { link ->
                     if (!activity.tryToOpen(Intent(Intent.ACTION_VIEW, link.toUri()))) tell(R.string.no_browser)
                 },
             )
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
-        }
-        if (asksWhichApp) {
-            ChoiceDialog(
-                title = stringResource(R.string.which_whatsapp),
-                choices = installed.map { it to stringResource(it.label) },
-                chosen = null,
-                onChoose = {
-                    asksWhichApp = false
-                    app.settings.setSendWith(it)
-                    send(it)
-                },
-                onClose = { asksWhichApp = false },
-                about = stringResource(R.string.remembered),
-            )
         }
     }
 }

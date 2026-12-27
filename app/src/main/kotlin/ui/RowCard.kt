@@ -20,8 +20,8 @@ import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Space
 
-/** With text this big, there is no place for the value beside the title. */
-private const val BIG_TEXT = 1.5f
+/** With text this big, there is no place for two things side by side. */
+const val BIG_TEXT = 1.5f
 
 /** A whole row to press, that opens something. */
 @Composable
