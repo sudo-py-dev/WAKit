@@ -14,8 +14,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.Type
 import com.wakit.app.R
-import com.wakit.app.settings.Appearance
 import com.wakit.app.ui.theme.AppTheme
+import com.wakit.app.ui.theme.Appearance
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -28,13 +28,13 @@ class VideoPlayerTest {
 
     @Test
     fun `the video is in the app's own window, not in a dialog`() {
-        screen.setContent { AppTheme(Appearance.SYSTEM) { VideoPlayer("file:///none.mp4", {}, {}) } }
+        screen.setContent { AppTheme(Appearance.LIGHT) { VideoPlayer("file:///none.mp4", {}, {}) } }
         screen.onAllNodes(isDialog()).assertCountEquals(0)
     }
 
     @Test
     fun `the buttons stay above Android's bar`() {
-        screen.setContent { AppTheme(Appearance.SYSTEM) { PlayerButtons(true, 0, 60_000, {}, {}, {}) } }
+        screen.setContent { AppTheme(Appearance.LIGHT) { PlayerButtons(true, 0, 60_000, {}, {}, {}) } }
         val bar = 100
         screen.runOnUiThread {
             val insets =
