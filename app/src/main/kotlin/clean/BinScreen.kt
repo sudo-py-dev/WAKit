@@ -22,6 +22,7 @@ import com.wakit.app.R
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.QuietButton
+import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Corner
 
 /** What was moved away, for 7 days. */
@@ -45,8 +46,17 @@ fun BinScreen(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
                     state.moving != null -> Progress(state.moving)
-                    chosen > 0 -> MainButton(stringResource(R.string.put_back), actions.onPutBack)
-                    state.bin.isNotEmpty() -> QuietButton(stringResource(R.string.empty_now), { isAsking = true })
+                    chosen > 0 ->
+                        MainButton(
+                            R.drawable.ic_restore_from_trash,
+                            stringResource(R.string.put_back),
+                            actions.onPutBack,
+                        )
+                    state.bin.isNotEmpty() ->
+                        SideButton(R.drawable.ic_delete_forever, stringResource(R.string.empty_now), {
+                            isAsking =
+                                true
+                        })
                 }
             }
         },
@@ -54,7 +64,7 @@ fun BinScreen(
         if (state.bin.isEmpty()) {
             Message(R.drawable.ic_delete, stringResource(R.string.bin_empty), modifier)
         } else {
-            BinGrid(state, days, actions, modifier)
+            BinList(state, days, actions, modifier)
         }
     }
     if (isAsking) {
@@ -66,12 +76,12 @@ fun BinScreen(
 }
 
 @Composable
-private fun BinGrid(
+private fun BinList(
     state: CleanState,
     days: Map<String, Int>,
     actions: CleanActions,
     modifier: Modifier,
-) = FileGrid(state.bin.map { it.file }, stringResource(R.string.bin_hint), state, actions, modifier) { file ->
+) = FileList(state.bin.map { it.file }, stringResource(R.string.bin_hint), state, actions, modifier) { file ->
     days[file.id]?.let { pluralStringResource(R.plurals.days_left, it, it) }
 }
 

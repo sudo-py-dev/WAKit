@@ -1,15 +1,9 @@
 package com.wakit.app.clean
 
-import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,12 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import com.wakit.app.R
 import com.wakit.app.ui.Centered
 import com.wakit.app.ui.IconAction
@@ -30,12 +21,7 @@ import com.wakit.app.ui.LateLoading
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
-import com.wakit.app.ui.PictureTile
-import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
-
-val WhatsAppFile.isVideo get() = mime.startsWith("video/")
-private val WhatsAppFile.hasPicture get() = isVideo || mime.startsWith("image/")
 
 /** The files of one kind. Of files that are there twice, the oldest cannot be chosen here. */
 @Composable
@@ -66,6 +52,7 @@ fun FilesScreen(
                         textAlign = TextAlign.Center,
                     )
                     MainButton(
+                        R.drawable.ic_delete,
                         stringResource(R.string.move_to_bin, size(chosen.sumOf { it.size })),
                         actions.onMoveToBin,
                     )
@@ -80,8 +67,11 @@ fun FilesScreen(
             else -> {
                 val hint = if (shelf == Shelf.COPIES) R.string.copies_hint else R.string.files_hint
                 val kept = stringResource(R.string.kept)
-                FileGrid(files, stringResource(hint), state, actions, modifier, { it.id in ids }) { file ->
-                    if (file.id in ids) null else kept
+                val note = @Composable { file: WhatsAppFile -> if (file.id in ids) null else kept }
+                if (shelf == Shelf.VIDEOS || shelf == Shelf.PHOTOS) {
+                    FileGrid(files, stringResource(hint), state, actions, modifier, note)
+                } else {
+                    FileList(files, stringResource(hint), state, actions, modifier, { it.id in ids }, note)
                 }
             }
         }
@@ -113,64 +103,6 @@ internal fun ChoosePage(
         bottom = bottom,
         content = content,
     )
-}
-
-/** [note] is a word on the picture. */
-@Composable
-internal fun FileGrid(
-    files: List<WhatsAppFile>,
-    hint: String,
-    state: CleanState,
-    actions: CleanActions,
-    modifier: Modifier,
-    canChoose: (WhatsAppFile) -> Boolean = { true },
-    note: @Composable (WhatsAppFile) -> String?,
-) = LazyVerticalGrid(
-    // Bigger text, bigger pictures: so a date stays on one line
-    GridCells.Adaptive(Size.tile * LocalDensity.current.fontScale.coerceIn(1f, 1.25f)),
-    modifier.fillMaxSize(),
-    verticalArrangement = Arrangement.spacedBy(Space.m),
-    horizontalArrangement = Arrangement.spacedBy(Space.s),
-) {
-    item(span = { GridItemSpan(maxLineSpan) }) { Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    items(files, key = { it.id }) { file ->
-        FileTile(file, note(file), file.id in state.chosen, actions) {
-            if (canChoose(file) && state.moving == null) actions.onToggle(file.id)
-        }
-    }
-}
-
-@Composable
-private fun FileTile(
-    file: WhatsAppFile,
-    note: String?,
-    isChosen: Boolean,
-    actions: CleanActions,
-    onClick: () -> Unit,
-) = Column {
-    val style = DateUtils.FORMAT_NUMERIC_DATE or DateUtils.FORMAT_SHOW_YEAR
-    val date = DateUtils.formatDateTime(LocalContext.current, file.changed, style)
-    val details = stringResource(R.string.file_details, size(file.size), date)
-    PictureTile(
-        spoken = listOfNotNull(file.name, details, note).joinToString(),
-        icon =
-            when (file.kind) {
-                Kind.VIDEOS -> R.drawable.ic_movie
-                Kind.PHOTOS -> R.drawable.ic_image
-                Kind.VOICE -> R.drawable.ic_mic
-                else -> R.drawable.ic_description
-            },
-        isChosen = isChosen,
-        onClick = onClick,
-        onHold = { actions.onOpenFile(file) },
-        holdName = stringResource(R.string.open_file),
-        badge = note,
-        isVideo = file.isVideo,
-        key = file.link,
-    ) { if (file.hasPicture) actions.picture(file) else null }
-    if (!file.hasPicture) Text(file.name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-    Text(size(file.size), style = MaterialTheme.typography.titleSmall)
-    Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

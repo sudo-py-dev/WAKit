@@ -4,9 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -17,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.pluralStringResource
@@ -33,7 +30,8 @@ import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.PictureTile
-import com.wakit.app.ui.QuietButton
+import com.wakit.app.ui.Segments
+import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -117,25 +115,17 @@ private fun StatusList(
 private fun Choices(
     state: StatusState,
     actions: StatusActions,
-) = Column {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        AppChip(
-            stringResource(R.string.statuses_new),
-            !state.showsSaved,
-            { actions.onShowSaved(false) },
-            Modifier.weight(1f),
-        )
-        AppChip(
-            stringResource(R.string.statuses_saved),
-            state.showsSaved,
-            { actions.onShowSaved(true) },
-            Modifier.weight(1f),
-        )
-    }
+) = Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+    val views = listOf(false to stringResource(R.string.statuses_new), true to stringResource(R.string.statuses_saved))
+    Segments(views, state.showsSaved, actions.onShowSaved)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         AppChip(stringResource(R.string.all), state.filter == Filter.ALL, { actions.onFilter(Filter.ALL) })
-        AppChip(stringResource(R.string.photos), state.filter == Filter.PHOTOS, { actions.onFilter(Filter.PHOTOS) })
-        AppChip(stringResource(R.string.videos), state.filter == Filter.VIDEOS, { actions.onFilter(Filter.VIDEOS) })
+        AppChip(stringResource(R.string.photos), state.filter == Filter.PHOTOS, {
+            actions.onFilter(Filter.PHOTOS)
+        }, R.drawable.ic_image)
+        AppChip(stringResource(R.string.videos), state.filter == Filter.VIDEOS, {
+            actions.onFilter(Filter.VIDEOS)
+        }, R.drawable.ic_movie)
     }
     if (state.shown.isNotEmpty()) {
         Text(stringResource(R.string.statuses_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -159,7 +149,7 @@ private fun StatusGrid(
         val isMarked = status.isSaved && !state.showsSaved
         PictureTile(
             spoken = if (isMarked) "$kind, $saved" else kind,
-            icon = if (status.isVideo) R.drawable.ic_play_circle else R.drawable.ic_image,
+            icon = if (status.isVideo) R.drawable.ic_movie else R.drawable.ic_image,
             isChosen = status.link in state.chosen,
             onClick = { if (state.chosen.isEmpty()) onOpen(status) else actions.onToggle(status) },
             onHold = { actions.onToggle(status) },
@@ -177,13 +167,12 @@ private fun ChosenButtons(
     actions: StatusActions,
 ) {
     val chosen = state.shown.filter { it.link in state.chosen }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (state.showsSaved) {
-            MainButton(stringResource(R.string.share), { actions.onShare(chosen) })
-        } else {
-            val name = pluralStringResource(R.plurals.save_count, chosen.size, chosen.size)
-            MainButton(name, { actions.onSave(chosen) }, enabled = !state.isSaving)
-            QuietButton(stringResource(R.string.share), { actions.onShare(chosen) })
-        }
+    val share = stringResource(R.string.share)
+    if (state.showsSaved) {
+        MainButton(R.drawable.ic_share, share, { actions.onShare(chosen) })
+    } else {
+        val name = pluralStringResource(R.plurals.save_count, chosen.size, chosen.size)
+        MainButton(R.drawable.ic_download, name, { actions.onSave(chosen) }, enabled = !state.isSaving)
+        SideButton(R.drawable.ic_share, share, { actions.onShare(chosen) })
     }
 }

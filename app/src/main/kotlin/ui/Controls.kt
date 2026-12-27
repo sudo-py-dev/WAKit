@@ -4,9 +4,13 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -15,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -25,48 +30,89 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
-private val ControlShape = RoundedCornerShape(Corner.control)
+internal val ControlShape = RoundedCornerShape(Corner.control)
 
+/** The one main thing of a screen. */
 @Composable
 fun MainButton(
+    @DrawableRes icon: Int,
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = Size.mainButton), enabled, shape = ControlShape) {
+    IconAndText(icon, text, MaterialTheme.typography.titleMedium)
+}
+
+/** Another thing to do here, softer than the main one. */
+@Composable
+fun SideButton(
+    @DrawableRes icon: Int,
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) = Button(onClick, modifier.fillMaxWidth().heightIn(min = Size.mainButton), enabled, shape = ControlShape) {
-    Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+) = FilledTonalButton(
+    onClick,
+    modifier.fillMaxWidth().heightIn(min = Size.touchMin),
+    shape = ControlShape,
+    contentPadding = PaddingValues(horizontal = Space.m, vertical = Space.s),
+) {
+    IconAndText(icon, text, MaterialTheme.typography.labelLarge)
 }
 
+/** Without an icon only in a dialog, where the words are the answer. */
 @Composable
 fun QuietButton(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) = TextButton(onClick, modifier.heightIn(min = Size.touchMin), shape = ControlShape) {
-    Text(text, textAlign = TextAlign.Center)
+    @DrawableRes icon: Int? = null,
+) = TextButton(onClick, Modifier.heightIn(min = Size.touchMin), shape = ControlShape) {
+    IconAndText(icon, text, MaterialTheme.typography.labelLarge)
 }
+
+@Composable
+private fun IconAndText(
+    @DrawableRes icon: Int?,
+    text: String,
+    style: TextStyle,
+) {
+    if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = Space.s).size(Size.iconSmall))
+    Text(text, style = style, textAlign = TextAlign.Center)
+}
+
+/** Side by side and equally high. With big text one below the other, so no word is broken. */
+@Composable
+fun Beside(vararg parts: @Composable (Modifier) -> Unit) =
+    if (LocalDensity.current.fontScale >= BIG_TEXT) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) { parts.forEach { it(Modifier) } }
+    } else {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(Space.m)) {
+            parts.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
+        }
+    }
 
 @Composable
 fun AppChip(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
 ) = FilterChip(
     selected = selected,
     onClick = onClick,
     label = { Text(text, Modifier.padding(vertical = Space.m)) },
-    modifier = modifier,
+    leadingIcon = icon?.let { { Icon(painterResource(it), null, Modifier.size(Size.iconSmall)) } },
     shape = ControlShape,
     colors =
         FilterChipDefaults.filterChipColors(
@@ -101,7 +147,13 @@ fun Page(
             action()
         }
         content(Modifier.weight(1f).fillMaxWidth())
-        if (bottom != null) Column(Modifier.padding(vertical = Space.m), content = { bottom() })
+        if (bottom != null) {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = Space.m),
+                Arrangement.spacedBy(Space.s),
+                Alignment.CenterHorizontally,
+            ) { bottom() }
+        }
     }
 }
 

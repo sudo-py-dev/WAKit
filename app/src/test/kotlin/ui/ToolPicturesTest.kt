@@ -97,6 +97,8 @@ class ToolPicturesTest(
 
     @Test fun noFiles() = shelf("files-5-none", Shelf.VOICE, CleanState(WhatsApp.REGULAR, Stage.READY))
 
+    @Test fun videos() = shelf("files-6-videos", Shelf.VIDEOS)
+
     @Test fun bin() = draw("bin-1") { BinScreen(cleaning, cleanActions) {} }
 
     @Test fun binEmpty() = draw("bin-2-empty") { BinScreen(CleanState(WhatsApp.REGULAR), cleanActions) {} }

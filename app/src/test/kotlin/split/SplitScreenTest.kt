@@ -91,6 +91,15 @@ class SplitScreenTest {
     }
 
     @Test
+    fun `the quality opens in place, and a press chooses it`() {
+        show(SplitState(sampleJob()))
+        compose.onNodeWithContentDescription("Video quality, 720p").performClick()
+        compose.onNodeWithText("1080p").performClick()
+        assertEquals(listOf("quality P1080"), pressed)
+        compose.onNodeWithText("1080p").assertDoesNotExist()
+    }
+
+    @Test
     fun `an open dialog and screen are there after rotation`() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {

@@ -64,6 +64,12 @@ fun nameOf(
         .build()
         .getDisplayCountry(language)
 
+/** The two letters, as the phone's own flag. */
+fun flagOf(country: String): String =
+    country.uppercase(Locale.ROOT).map { String(Character.toChars(FLAG_A + (it - 'A'))) }.joinToString("")
+
+private const val FLAG_A = 0x1F1E6
+
 /** Finds by a part of the name, or by the two letters. */
 fun List<Country>.matching(query: String): List<Country> {
     val word = query.trim()

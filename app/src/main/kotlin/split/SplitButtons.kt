@@ -19,7 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.R
 import com.wakit.app.ui.MainButton
-import com.wakit.app.ui.QuietButton
+import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Space
 
 /** What the person can do now. One main button, whatever happens. */
@@ -28,7 +28,7 @@ fun SplitButtons(
     state: SplitState,
     hasWhatsApp: Boolean,
     actions: SplitActions,
-) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.xs), Alignment.CenterHorizontally) {
+) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.s), Alignment.CenterHorizontally) {
     val work = state.work
     when {
         state.isBusy -> Busy(state, actions.onCancel)
@@ -51,7 +51,7 @@ private fun Busy(
     Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium)
     LinearProgressIndicator({ state.progress }, Modifier.fillMaxWidth().padding(vertical = Space.s))
     Quiet(stringResource(R.string.you_can_leave))
-    QuietButton(stringResource(R.string.cancel), onCancel)
+    SideButton(R.drawable.ic_close, stringResource(R.string.cancel), onCancel)
 }
 
 @Composable
@@ -75,10 +75,15 @@ private fun Ready(
             } else {
                 stringResource(R.string.send_group, group.first, group.last)
             }
-        MainButton(text, actions.onSend)
-        if (!job.saved) QuietButton(stringResource(R.string.save_to_gallery), actions.onSave)
+        MainButton(R.drawable.ic_send, text, actions.onSend)
+        if (!job.saved) SideButton(R.drawable.ic_download, stringResource(R.string.save_to_gallery), actions.onSave)
     } else {
-        MainButton(stringResource(R.string.save_to_gallery), actions.onSave, enabled = !job.saved)
+        MainButton(
+            R.drawable.ic_download,
+            stringResource(R.string.save_to_gallery),
+            actions.onSave,
+            enabled = !job.saved,
+        )
     }
 }
 
@@ -99,15 +104,15 @@ private fun Stopped(
     )
     when (work.problem) {
         Problem.VIDEO_GONE, Problem.NOT_A_VIDEO, Problem.CANNOT_DECODE ->
-            MainButton(stringResource(R.string.choose_another), actions.onChoose)
+            MainButton(R.drawable.ic_video_library, stringResource(R.string.choose_another), actions.onChoose)
         Problem.TOO_SHARP -> {
             val lower = if (job.quality == Quality.ORIGINAL) Quality.P1080 else Quality.P720
-            MainButton(stringResource(R.string.use_quality, stringResource(lower.label)), {
+            MainButton(R.drawable.ic_high_quality, stringResource(R.string.use_quality, stringResource(lower.label)), {
                 actions.onQuality(lower)
                 again()
             })
         }
-        else -> MainButton(stringResource(R.string.try_again), again)
+        else -> MainButton(R.drawable.ic_refresh, stringResource(R.string.try_again), again)
     }
 }
 

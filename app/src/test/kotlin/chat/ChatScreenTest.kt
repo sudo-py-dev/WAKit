@@ -41,10 +41,10 @@ class ChatScreenTest {
     @Test
     fun `another country is found and chosen`() {
         compose.setContent { AppTheme(Appearance.LIGHT) { ChatScreen("IL", {}) { _, _ -> } } }
-        compose.onNodeWithText("Israel").performClick()
+        compose.onNodeWithText("Israel", substring = true).performClick()
         compose.onNodeWithText("Search").performTextInput("franc")
         compose.onNodeWithText("France").performClick()
-        compose.onNodeWithText("France").assertIsDisplayed()
-        compose.onNodeWithText("Israel").assertDoesNotExist()
+        compose.onNodeWithText("France", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Israel", substring = true).assertDoesNotExist()
     }
 }

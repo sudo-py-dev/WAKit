@@ -1,23 +1,19 @@
 package com.wakit.app.home
 
 import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -27,22 +23,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
 import com.wakit.app.split.SplitState
-import com.wakit.app.ui.BIG_TEXT
+import com.wakit.app.ui.Beside
 import com.wakit.app.ui.IconAction
+import com.wakit.app.ui.IconBadge
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.RowCard
 import com.wakit.app.ui.SmallCard
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
+import com.wakit.app.ui.theme.Tone
 
 private const val FILM_PARTS = 4
 private const val FILM_ALPHA = 0.35f
+private const val BADGE_ALPHA = 0.18f
 
 class HomeActions(
     val onSplit: () -> Unit = {},
@@ -68,6 +65,7 @@ fun HomeScreen(
             stringResource(R.string.split_video),
             stringResource(R.string.split_video_about),
             colors.primary,
+            colors.onPrimary.copy(alpha = BADGE_ALPHA),
             actions.onSplit,
         ) { Film() }
         if (last.job != null) LastVideo(last, actions.onLast)
@@ -76,6 +74,7 @@ fun HomeScreen(
             stringResource(R.string.status_saver),
             stringResource(R.string.status_saver_about),
             colors.secondaryContainer,
+            colors.surfaceContainer,
             actions.onStatuses,
         )
         RowCard(
@@ -83,33 +82,16 @@ fun HomeScreen(
             stringResource(R.string.clean_up),
             stringResource(R.string.clean_up_about),
             actions.onCleanUp,
+            Tone.AMBER,
         )
-        SmallTools(
-            listOf(
-                SmallTool(R.drawable.ic_chat, R.string.open_chat, R.string.open_chat_about, actions.onChat),
-            ),
+        Beside(
+            {
+                val about = stringResource(R.string.open_chat_about)
+                SmallCard(R.drawable.ic_chat, stringResource(R.string.open_chat), about, Tone.TEAL, it, actions.onChat)
+            },
         )
     }
 }
-
-private class SmallTool(
-    @param:DrawableRes val icon: Int,
-    @param:StringRes val title: Int,
-    @param:StringRes val about: Int,
-    val onClick: () -> Unit,
-)
-
-/** Two beside each other, as high as the higher one. Big text gets a whole row for each. */
-@Composable
-private fun SmallTools(tools: List<SmallTool>) =
-    tools.chunked(if (LocalDensity.current.fontScale >= BIG_TEXT) 1 else 2).forEach { pair ->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(Space.m)) {
-            pair.forEach { tool ->
-                val modifier = Modifier.weight(1f).fillMaxHeight()
-                SmallCard(tool.icon, stringResource(tool.title), stringResource(tool.about), modifier, tool.onClick)
-            }
-        }
-    }
 
 @Composable
 private fun BigCard(
@@ -117,6 +99,7 @@ private fun BigCard(
     title: String,
     about: String,
     color: Color,
+    badge: Color,
     onClick: () -> Unit,
     edge: @Composable () -> Unit = {},
 ) = Surface(onClick, Modifier.fillMaxWidth(), shape = RoundedCornerShape(Corner.card), color = color) {
@@ -126,7 +109,7 @@ private fun BigCard(
             Arrangement.spacedBy(Space.l),
             Alignment.CenterVertically,
         ) {
-            Icon(painterResource(icon), null, Modifier.size(Size.iconBig))
+            IconBadge(icon, badge, LocalContentColor.current, Size.thumb)
             Column {
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Text(about, style = MaterialTheme.typography.bodyMedium)
@@ -136,11 +119,15 @@ private fun BigCard(
     }
 }
 
+/** One line for each part, as above a status in WhatsApp. */
 @Composable
 private fun Film() =
-    Row(Modifier.fillMaxWidth().height(Size.film), Arrangement.spacedBy(Space.xs)) {
-        val color = LocalContentColor.current.copy(alpha = FILM_ALPHA)
-        repeat(FILM_PARTS) { Box(Modifier.weight(1f).height(Size.film).background(color)) }
+    Row(Modifier.fillMaxWidth().padding(Space.l, Space.none, Space.l, Space.l), Arrangement.spacedBy(Space.xs)) {
+        val color = LocalContentColor.current
+        repeat(FILM_PARTS) { part ->
+            val shown = if (part == 0) color else color.copy(alpha = FILM_ALPHA)
+            Box(Modifier.weight(1f).height(Size.film).background(shown, CircleShape))
+        }
     }
 
 @Composable

@@ -135,6 +135,7 @@
     <string name="search">חיפוש</string>
     <string name="no_country">אין מדינה בשם הזה.</string>
     <string name="no_whatsapp">WhatsApp לא נפתח. האם הוא מותקן?</string>
+    <string name="clear">ניקוי</string>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>
         <item quantity="two">%d חלקים</item>

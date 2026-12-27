@@ -53,7 +53,7 @@ private fun Empty(
 ) = Page(
     stringResource(R.string.split_video),
     onBack = actions.onBack,
-    bottom = { MainButton(stringResource(R.string.choose_video), actions.onChoose) },
+    bottom = { MainButton(R.drawable.ic_video_library, stringResource(R.string.choose_video), actions.onChoose) },
 ) { modifier ->
     Message(icon, text, modifier)
 }

@@ -3,6 +3,7 @@ package com.wakit.app.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,11 +15,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Space
+import com.wakit.app.ui.theme.Tone
+
+/** Rows that belong together, in one rounded card. */
+@Composable
+fun Group(rows: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.clip(RoundedCornerShape(Corner.card)), Arrangement.spacedBy(Space.hair), content = rows)
 
 /** With text this big, there is no place for two things side by side. */
 const val BIG_TEXT = 1.5f
@@ -30,18 +39,20 @@ fun RowCard(
     title: String,
     about: String,
     onClick: () -> Unit,
+    tone: Tone = Tone.BLUE,
     value: String? = null,
+    isInGroup: Boolean = false,
     below: @Composable () -> Unit = {},
 ) = Surface(
     onClick,
     Modifier.fillMaxWidth(),
-    shape = RoundedCornerShape(Corner.card),
+    shape = if (isInGroup) RectangleShape else RoundedCornerShape(Corner.card),
     color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
     val isBigText = LocalDensity.current.fontScale >= BIG_TEXT
     Column(Modifier.padding(Space.l), Arrangement.spacedBy(Space.s)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.l), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.primary)
+            IconBadge(icon, tone)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(about, color = MaterialTheme.colorScheme.onSurfaceVariant)

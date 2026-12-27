@@ -3,12 +3,8 @@ package com.wakit.app.status
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -29,11 +25,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import com.wakit.app.R
+import com.wakit.app.ui.Beside
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.Picture
 import com.wakit.app.ui.PlayMark
-import com.wakit.app.ui.QuietButton
+import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -114,14 +111,22 @@ private fun ViewerButtons(
     status: Status,
     isSaving: Boolean,
     actions: StatusActions,
-) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+) {
     if (status.isSaved) {
-        MainButton(stringResource(R.string.saved), {}, enabled = false)
+        MainButton(R.drawable.ic_check, stringResource(R.string.saved), {}, enabled = false)
     } else {
-        MainButton(stringResource(R.string.save), { actions.onSave(listOf(status)) }, enabled = !isSaving)
+        val save = { actions.onSave(listOf(status)) }
+        MainButton(R.drawable.ic_download, stringResource(R.string.save), save, enabled = !isSaving)
     }
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-        QuietButton(stringResource(R.string.post_again), { actions.onPostAgain(status) })
-        QuietButton(stringResource(R.string.share), { actions.onShare(listOf(status)) })
-    }
+    Beside(
+        {
+            SideButton(
+                R.drawable.ic_repeat,
+                stringResource(R.string.post_again),
+                { actions.onPostAgain(status) },
+                it,
+            )
+        },
+        { SideButton(R.drawable.ic_share, stringResource(R.string.share), { actions.onShare(listOf(status)) }, it) },
+    )
 }

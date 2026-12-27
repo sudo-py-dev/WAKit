@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -30,17 +30,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import com.wakit.app.R
-import com.wakit.app.settings.QualityDialog
 import com.wakit.app.ui.AppChip
 import com.wakit.app.ui.Badge
 import com.wakit.app.ui.CheckMark
+import com.wakit.app.ui.MenuButton
 import com.wakit.app.ui.QuietButton
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
 private val LENGTHS = listOf(30, 60, 90)
-
-private enum class Asking { LENGTH, QUALITY }
 
 /** The video, how it is cut, and all of its parts. */
 @Composable
@@ -50,7 +48,7 @@ fun PartsGrid(
     actions: SplitActions,
     modifier: Modifier = Modifier,
 ) {
-    var asking by rememberSaveable { mutableStateOf<Asking?>(null) } // why: Compose keeps what is open in here
+    var asksLength by rememberSaveable { mutableStateOf(false) } // why: Compose keeps the open dialog in here
     LazyVerticalGrid(
         GridCells.Adaptive(Size.part),
         modifier,
@@ -60,7 +58,7 @@ fun PartsGrid(
         item(span = { GridItemSpan(maxLineSpan) }) { Preview(job, actions) }
         if (!state.isBusy) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Choices(job, { actions.onLength(it * 1_000L) }) { asking = it }
+                Choices(job, actions) { asksLength = true }
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
@@ -71,18 +69,11 @@ fun PartsGrid(
         }
         items(job.parts, key = { it.number }) { PartCard(job, it, it.number in state.done, actions) }
     }
-    when (asking) {
-        Asking.LENGTH ->
-            LengthDialog((job.partMs / 1_000).toInt(), {
-                asking = null
-                actions.onLength(it * 1_000L)
-            }) { asking = null }
-        Asking.QUALITY ->
-            QualityDialog(job.quality, {
-                asking = null
-                actions.onQuality(it)
-            }) { asking = null }
-        null -> Unit
+    if (asksLength) {
+        LengthDialog((job.partMs / 1_000).toInt(), {
+            asksLength = false
+            actions.onLength(it * 1_000L)
+        }) { asksLength = false }
     }
 }
 
@@ -92,20 +83,21 @@ private fun Preview(
     actions: SplitActions,
 ) {
     val height = if (LocalWindowInfo.current.containerDpSize.height < Size.lowScreen) Size.previewLow else Size.preview
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().height(height)) {
+    val shape = job.video.size.let { it.width.toFloat() / it.height }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.heightIn(max = height).aspectRatio(shape)) {
             Frame(job, 0, actions, ContentScale.Fit)
             Badge(DateUtils.formatElapsedTime(job.video.durationMs / 1_000), Modifier.align(Alignment.BottomEnd))
         }
-        QuietButton(stringResource(R.string.choose_another), actions.onChoose)
+        QuietButton(stringResource(R.string.choose_another), actions.onChoose, R.drawable.ic_video_library)
     }
 }
 
 @Composable
 private fun Choices(
     job: SplitJob,
-    onLength: (Int) -> Unit,
-    onAsk: (Asking) -> Unit,
+    actions: SplitActions,
+    onOther: () -> Unit,
 ) = Column {
     val seconds = (job.partMs / 1_000).toInt()
     Text(stringResource(R.string.part_length), style = MaterialTheme.typography.titleMedium)
@@ -113,14 +105,21 @@ private fun Choices(
         horizontalArrangement = Arrangement.spacedBy(Space.s),
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
-        LENGTHS.forEach { AppChip(stringResource(R.string.seconds, it), it == seconds, { onLength(it) }) }
+        LENGTHS.forEach {
+            AppChip(
+                stringResource(R.string.seconds, it),
+                it == seconds,
+                { actions.onLength(it * 1_000L) },
+            )
+        }
         val other = seconds !in LENGTHS
         val name = if (other) stringResource(R.string.seconds, seconds) else stringResource(R.string.other_length)
-        AppChip(name, other, { onAsk(Asking.LENGTH) })
+        AppChip(name, other, onOther)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.quality), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        QuietButton(stringResource(job.quality.label), { onAsk(Asking.QUALITY) })
+        val name = stringResource(R.string.quality)
+        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        MenuButton(name, Quality.entries.map { it to stringResource(it.label) }, job.quality, actions.onQuality)
     }
 }
 

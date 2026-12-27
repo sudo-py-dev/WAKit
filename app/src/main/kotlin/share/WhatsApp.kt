@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.annotation.StringRes
+import androidx.core.net.toUri
 import com.wakit.app.R
 
 enum class WhatsApp(
@@ -59,7 +60,7 @@ fun openChat(
     message: String,
     app: WhatsApp,
 ): Intent {
-    val link = Uri.parse("https://api.whatsapp.com/send").buildUpon().appendQueryParameter("phone", digits)
+    val link = "https://api.whatsapp.com/send".toUri().buildUpon().appendQueryParameter("phone", digits)
     if (message.isNotEmpty()) link.appendQueryParameter("text", message)
     return Intent(Intent.ACTION_VIEW, link.build()).setPackage(app.appId)
 }

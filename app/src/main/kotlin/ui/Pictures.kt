@@ -18,11 +18,13 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
+import com.wakit.app.ui.theme.OnPicture
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -39,7 +41,15 @@ fun Picture(
     Box(
         modifier
             .clip(RoundedCornerShape(Corner.control))
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .background(
+                if (scale == ContentScale.Fit &&
+                    picture != null
+                ) {
+                    Color.Transparent
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                },
+            ),
         Alignment.Center,
     ) {
         when (val now = picture) {
@@ -64,9 +74,9 @@ fun Badge(
     text,
     modifier
         .padding(Space.xs)
-        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Corner.small))
-        .padding(horizontal = Space.xs),
-    color = MaterialTheme.colorScheme.onSurface,
+        .background(OnPicture.back, RoundedCornerShape(Corner.small))
+        .padding(horizontal = Space.s, vertical = Space.hair),
+    color = OnPicture.sign,
     style = MaterialTheme.typography.labelMedium,
 )
 
@@ -77,17 +87,17 @@ fun CheckMark(modifier: Modifier = Modifier) =
         painterResource(R.drawable.ic_check),
         null,
         modifier
-            .padding(Space.xs)
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(Corner.small)),
+            .padding(Space.s)
+            .background(MaterialTheme.colorScheme.primary, CircleShape),
         MaterialTheme.colorScheme.onPrimary,
     )
 
-/** Says that a picture is a video. It has its own background, so it is clear on every picture. */
+/** Says that a picture is a video. Its dark circle makes it clear on every picture. */
 @Composable
 fun PlayMark(modifier: Modifier = Modifier) =
     Icon(
-        painterResource(R.drawable.ic_play_circle),
+        painterResource(R.drawable.ic_play_arrow),
         null,
-        modifier.background(MaterialTheme.colorScheme.surface, CircleShape),
-        MaterialTheme.colorScheme.primary,
+        modifier.background(OnPicture.back, CircleShape).padding(Space.xs),
+        OnPicture.sign,
     )

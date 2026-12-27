@@ -66,6 +66,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 
 From: look A, "Cutting room", chosen by the user from `docs/design/board.png`. Never WhatsApp's logo or its icon.
 Style: cool and exact, like a video editor. Solid surfaces, controls 12dp, cards 16dp, film frames on the main button.
+Parts: every button that acts has an icon and its word: send, download, share, repeat, delete, put back. The strong button is for the main thing, soft ones for the others. New or Saved is a switch with two sides, a filter is a chip, Regular or Business and quality are menus that open in place. Photos and videos are a grid, other files are a list with check boxes. A bar shows what fills the space, in the color of each kind.
 Icon: number 2, a white status ring in three parts around a yellow play button (`#FFC95C`), on cobalt `#2747D9`.
 
 | Color | Light | Dark |
@@ -76,6 +77,7 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 | Second text | `#56607A` | `#A0A9BF` |
 | Main, text on it | `#2747D9`, `#FFFFFF` | `#A9B8FF`, `#101B4D` |
 | Second button, text on it | `#DCE3FF`, `#14246E` | `#28335F`, `#DCE3FF` |
+| Field border | `#7C869E` | `#707B95` |
 | Lines | `#DDE2EC` | `#2B3346` |
 
 ## Decided

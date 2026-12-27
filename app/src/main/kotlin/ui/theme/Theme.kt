@@ -8,6 +8,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,7 @@ private class Palette(
     val onMain: Color,
     val second: Color,
     val onSecond: Color,
+    val border: Color,
     val line: Color,
     val error: Color,
 )
@@ -44,6 +46,7 @@ private val Light =
         onMain = Color(0xFFFFFFFF),
         second = Color(0xFFDCE3FF),
         onSecond = Color(0xFF14246E),
+        border = Color(0xFF7C869E),
         line = Color(0xFFDDE2EC),
         error = Color(0xFFB3261E),
     )
@@ -58,6 +61,7 @@ private val Dark =
         onMain = Color(0xFF101B4D),
         second = Color(0xFF28335F),
         onSecond = Color(0xFFDCE3FF),
+        border = Color(0xFF707B95),
         line = Color(0xFF2B3346),
         error = Color(0xFFFFB4AB),
     )
@@ -90,7 +94,7 @@ private fun Palette.colors() =
         onError = background,
         errorContainer = error,
         onErrorContainer = background,
-        outline = line,
+        outline = border,
         outlineVariant = line,
         scrim = Color.Black,
         surfaceBright = card,
@@ -135,7 +139,9 @@ fun AppTheme(
             Appearance.LIGHT -> false
             Appearance.DARK -> true
         }
-    MaterialTheme(colorScheme = colorsFor(dark), typography = AppType) {
-        Surface(Modifier.fillMaxSize(), content = content)
+    CompositionLocalProvider(LocalIsDark provides dark) {
+        MaterialTheme(colorScheme = colorsFor(dark), typography = AppType) {
+            Surface(Modifier.fillMaxSize(), content = content)
+        }
     }
 }
