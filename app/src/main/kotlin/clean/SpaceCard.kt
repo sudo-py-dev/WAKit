@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,7 +52,10 @@ internal val Kind?.icon get() =
 
 /** How much space is used, and by what. The rows below have the same colors and say the numbers. */
 @Composable
-internal fun SpaceCard(files: List<WhatsAppFile>) {
+internal fun SpaceCard(
+    files: List<WhatsAppFile>,
+    isCounting: Boolean,
+) {
     val sizes =
         remember(files) {
             Kind.entries.associateWith { kind ->
@@ -80,7 +84,9 @@ internal fun SpaceCard(files: List<WhatsAppFile>) {
                     Box(Modifier.weight(part).fillMaxHeight().background(kind.tone.strong))
                 }
             }
-            Text(stringResource(R.string.nothing_chosen), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (isCounting) LinearProgressIndicator(Modifier.fillMaxWidth())
+            val text = if (isCounting) R.string.counting else R.string.nothing_chosen
+            Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -8,13 +8,16 @@ class DiskTree(
     private val folder: File,
 ) : FileTree {
     val opened = mutableListOf<String>()
+    val listed = mutableListOf<String>()
     override val root: String = folder.path
 
     override fun list(folder: String) =
-        (File(folder).listFiles() ?: throw IOException("gone")).sorted().map {
+        (File(folder).listFiles() ?: throw IOException("gone")).sorted().also { listed += File(folder).name }.map {
             val mime = if (it.isDirectory) "folder" else mimeOf(it.extension)
             Entry(it.path, it.name, it.length(), it.lastModified(), mime, it.isDirectory)
         }
+
+    override fun changed(folder: String) = File(folder).also { if (!it.exists()) throw IOException("gone") }.lastModified()
 
     override fun link(id: String) = "content://test$id"
 

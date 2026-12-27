@@ -12,6 +12,7 @@ import com.wakit.app.split.SplitService
 import com.wakit.app.split.Splitter
 import com.wakit.app.split.VideoFiles
 import com.wakit.app.status.WhatsAppStatuses
+import com.wakit.app.sticker.PackStore
 import com.wakit.app.ui.Thumbs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -27,6 +28,7 @@ class WakitApp : Application() {
     val album by lazy { Album(contentResolver) }
     val folders by lazy { FolderAccess(contentResolver) }
     val statuses by lazy { WhatsAppStatuses(folders, album) }
+    val stickers by lazy { PackStore(filesDir.resolve("stickers"), contentResolver) }
     val thumbs by lazy { Thumbs(contentResolver, videos::frame) }
     val splitter by lazy {
         Splitter(

@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.offset
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
@@ -124,7 +125,13 @@ fun Page(
                 val icon = if (isChoosing) R.drawable.ic_close else R.drawable.ic_arrow_back
                 IconAction(icon, stringResource(if (isChoosing) R.string.close else R.string.back), onClick = onBack)
             }
-            Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+            Text(
+                title,
+                Modifier.weight(1f).semantics { heading() },
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
+                style = MaterialTheme.typography.headlineSmall,
+            )
             action()
         }
         content(Modifier.weight(1f).fillMaxWidth())

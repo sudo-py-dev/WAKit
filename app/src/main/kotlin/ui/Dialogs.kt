@@ -11,8 +11,11 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,5 +56,26 @@ fun <T> ChoiceDialog(
         }
     },
     confirmButton = { QuietButton(stringResource(R.string.cancel), onClose) },
+    shape = RoundedCornerShape(Corner.sheet),
+)
+
+/** Asks before something is gone for good. */
+@Composable
+fun DeleteDialog(
+    title: String,
+    about: String,
+    onDelete: () -> Unit,
+    onClose: () -> Unit,
+) = AlertDialog(
+    onDismissRequest = onClose,
+    title = { Text(title) },
+    text = { Text(about) },
+    confirmButton = {
+        TextButton(
+            onDelete,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        ) { Text(stringResource(R.string.delete)) }
+    },
+    dismissButton = { QuietButton(stringResource(R.string.cancel), onClose) },
     shape = RoundedCornerShape(Corner.sheet),
 )

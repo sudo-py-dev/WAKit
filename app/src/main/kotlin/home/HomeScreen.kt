@@ -89,15 +89,38 @@ fun HomeScreen(
         )
         Beside(
             {
-                val about = stringResource(R.string.open_chat_about)
-                SmallCard(R.drawable.ic_chat, stringResource(R.string.open_chat), about, Tone.TEAL, it) {
+                SmallCard(
+                    R.drawable.ic_chat,
+                    stringResource(R.string.open_chat),
+                    stringResource(R.string.open_chat_about),
+                    Tone.TEAL,
+                    it,
+                ) {
                     actions.onOpen(Screen.CHAT)
                 }
             },
             {
-                val about = stringResource(R.string.fit_photo_about)
-                SmallCard(R.drawable.ic_fit_screen, stringResource(R.string.fit_photo), about, Tone.VIOLET, it) {
+                SmallCard(
+                    R.drawable.ic_fit_screen,
+                    stringResource(R.string.fit_photo),
+                    stringResource(R.string.fit_photo_about),
+                    Tone.VIOLET,
+                    it,
+                ) {
                     actions.onOpen(Screen.FIT)
+                }
+            },
+        )
+        Beside(
+            {
+                SmallCard(
+                    R.drawable.ic_sticky_note_2,
+                    stringResource(R.string.stickers),
+                    stringResource(R.string.stickers_about),
+                    Tone.ROSE,
+                    it,
+                ) {
+                    actions.onOpen(Screen.STICKERS)
                 }
             },
         )

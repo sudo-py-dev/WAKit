@@ -149,6 +149,7 @@ fun AppRoot(
                     when (screen) {
                         Screen.CHAT -> ChatTool(app, activity, say, stack::back)
                         Screen.FIT -> FitTool(app, activity, say, stack::back)
+                        Screen.STICKERS -> StickerTool(app, activity, say, stack::back)
                         else -> Unit
                     }
                 },

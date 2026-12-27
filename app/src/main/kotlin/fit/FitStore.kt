@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import com.wakit.app.ui.readPhoto
+import com.wakit.app.ui.within
 import java.io.File
 import java.io.IOException
 
@@ -36,7 +37,7 @@ class FitStore(
 
     fun read(): Bitmap = read(photo)
 
-    private fun read(file: File) = readPhoto(ImageDecoder.createSource(file), toDraw = true, ::sizeOnPage)
+    private fun read(file: File) = readPhoto(ImageDecoder.createSource(file), toDraw = true) { it.within(PAGE) }
 
     /** A new name each time: WhatsApp may still read the last one. */
     fun write(

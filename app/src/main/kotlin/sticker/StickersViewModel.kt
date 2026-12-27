@@ -1,0 +1,182 @@
+package com.wakit.app.sticker
+
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val PACK = "pack"
+private const val STICKER = "sticker"
+private const val LOOK = "look"
+
+/** [done] of [all] photos. */
+data class Adding(
+    val done: Int,
+    val all: Int,
+)
+
+data class Cropping(
+    val sticker: Sticker,
+    val photo: Bitmap,
+    val look: Look,
+)
+
+sealed interface StickerResult {
+    /** So many photos could not be opened. */
+    data class Broken(
+        val count: Int,
+    ) : StickerResult
+
+    data object Full : StickerResult
+
+    data object Failed : StickerResult
+}
+
+data class StickersState(
+    val packs: List<Pack>? = null,
+    val openId: String? = null,
+    val adding: Adding? = null,
+    val cropping: Cropping? = null,
+    val result: StickerResult? = null,
+) {
+    val open get() = packs?.find { it.id == openId }
+}
+
+class StickersViewModel(
+    private val store: PackStore,
+    private val saved: SavedStateHandle,
+    private val io: CoroutineDispatcher,
+) : ViewModel() {
+    private val _state = MutableStateFlow(StickersState(openId = saved[PACK]))
+    val state = _state.asStateFlow()
+
+    private var opening: Job? = null // why: a new press stops the one before
+
+    init {
+        viewModelScope.launch {
+            val packs = withContext(io) { store.packs }
+            val stickerId = saved.get<Int>(STICKER)
+            packs.value.find { it.id == saved.get<String>(PACK) }?.stickers?.find { it.id == stickerId }?.let {
+                openCrop(it, saved.get<FloatArray>(LOOK)?.toLook() ?: it.look)
+            }
+            packs.collect { now -> _state.update { it.copy(packs = now) } }
+        }
+    }
+
+    fun open(pack: Pack?) {
+        saved[PACK] = pack?.id
+        _state.update { it.copy(openId = pack?.id) }
+    }
+
+    /** Into the open pack, or into a new one with the [name]. Each photo is kept as soon as it is ready. */
+    fun add(
+        photos: List<Uri>,
+        name: String,
+    ) {
+        if (photos.isEmpty() || _state.value.adding != null) return
+        _state.update { it.copy(adding = Adding(0, photos.size)) }
+        viewModelScope.launch {
+            var target = _state.value.open // why: the first photo that works makes the new pack
+            var broken = 0 // why: counts
+            val taken = photos.take(target?.room ?: MOST_STICKERS)
+            taken.forEachIndexed { number, photo ->
+                _state.update { it.copy(adding = Adding(number, taken.size)) }
+                val now = target
+                val added = trying { if (now == null) store.start(name, photo) else store.add(now.id, photo) }
+                if (added == null) broken++
+                if (added != null && now == null) open(added)
+                target = added ?: now
+            }
+            val result =
+                when {
+                    broken > 0 -> StickerResult.Broken(broken)
+                    taken.size < photos.size -> StickerResult.Full
+                    else -> null
+                }
+            _state.update { it.copy(adding = null, result = result) }
+        }
+    }
+
+    fun openCrop(sticker: Sticker) = openCrop(sticker, sticker.look)
+
+    private fun openCrop(
+        sticker: Sticker,
+        look: Look,
+    ) {
+        val packId = _state.value.openId ?: return
+        opening?.cancel()
+        opening =
+            viewModelScope.launch {
+                val photo = trying { store.photo(packId, sticker) }
+                if (photo == null) return@launch _state.update { it.copy(result = StickerResult.Failed) }
+                saved[STICKER] = sticker.id
+                saved[LOOK] = look.toNumbers()
+                _state.update { it.copy(cropping = Cropping(sticker, photo, look)) }
+            }
+    }
+
+    fun setLook(look: Look) {
+        saved[LOOK] = look.toNumbers()
+        _state.update { it.copy(cropping = it.cropping?.copy(look = look)) }
+    }
+
+    /** Back does the same as Done, so nothing is lost. */
+    fun finishCrop() =
+        closeCrop { packId, now ->
+            store.crop(packId, now.sticker.id, now.look)
+        }
+
+    fun removeSticker() = closeCrop { packId, now -> store.remove(packId, now.sticker.id) }
+
+    private fun closeCrop(then: (String, Cropping) -> Unit) {
+        val now = _state.value.cropping ?: return
+        val packId = _state.value.openId ?: return
+        saved[STICKER] = null
+        saved[LOOK] = null
+        _state.update { it.copy(cropping = null) }
+        change { then(packId, now) }
+    }
+
+    fun rename(name: String) {
+        val pack = _state.value.open ?: return
+        change { store.rename(pack.id, name.trim()) }
+    }
+
+    fun deletePack() {
+        val pack = _state.value.open ?: return
+        open(null)
+        change { store.delete(pack.id) }
+    }
+
+    fun onResultShown() = _state.update { it.copy(result = null) }
+
+    private fun change(work: () -> Unit) {
+        viewModelScope.launch {
+            if (trying(work) == null) _state.update { it.copy(result = StickerResult.Failed) }
+        }
+    }
+
+    /** Null when it did not work: a strange photo, a full phone, or a file that is gone. */
+    private suspend fun <T : Any> trying(work: () -> T): T? =
+        try {
+            withContext(io) { work() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            // why: one photo may not close the app
+            null
+        }
+}
+
+private fun Look.toNumbers() = floatArrayOf(shape.ordinal.toFloat(), zoom, middleX, middleY)
+
+private fun FloatArray.toLook() = Look(Shape.entries[this[0].toInt()], this[1], this[2], this[3])

@@ -37,7 +37,7 @@ class Bin(
     suspend fun files(): List<BinFile> =
         batches()
             .flatMap { (time, id) ->
-                tree.filesIn(id, "").map { BinFile(it, time) }
+                tree.filesIn(id).map { BinFile(it, time) }
             }.sortedByDescending { it.batch }
 
     /** Back to where they were. A file whose name is taken by now stays in the bin. */

@@ -8,11 +8,13 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CleanViewModelTest {
@@ -23,8 +25,61 @@ class CleanViewModelTest {
     private val tree by lazy { DiskTree(temporary.root) }
     private val allowed = mutableSetOf(WhatsApp.REGULAR)
 
+    @get:Rule val memory = TemporaryFolder()
+
     private fun model() =
-        CleanViewModel({ if (it in allowed) tree else null }, WhatsApp.REGULAR, main.thread) { 1_700_000_000_000 }
+        CleanViewModel(
+            { if (it in allowed) tree else null },
+            WhatsApp.REGULAR,
+            main.thread,
+            { 1_700_000_000_000 },
+        ) { Memory(File(memory.root, it.name)) }
+
+    private fun settle() = temporary.root.walk().filter { it.isDirectory }.forEach { it.setLastModified(1_000_000) }
+
+    @Test
+    fun `the next time the files are there at once, and nothing is read twice`() =
+        runTest(main.thread) {
+            fill()
+            settle()
+            model().look()
+            advanceUntilIdle()
+            tree.opened.clear()
+            tree.listed.clear()
+            val again = model()
+            again.look()
+            advanceUntilIdle()
+            assertEquals(3, again.state.value.files.size)
+            assertEquals(listOf("b.jpg"), again.state.value.extraCopies.map { it.name })
+            assertEquals(emptyList<String>(), tree.opened)
+            assertTrue("${tree.listed}", tree.listed.none { it.startsWith("WhatsApp") || it == "Sent" })
+        }
+
+    @Test
+    fun `a new file is found, and only its folder is read`() =
+        runTest(main.thread) {
+            fill()
+            settle()
+            val model = model()
+            model.look()
+            advanceUntilIdle()
+            tree.listed.clear()
+            tree.write("WhatsApp Images/new.jpg", "new")
+            model.look()
+            advanceUntilIdle()
+            assertEquals(4, model.state.value.files.size)
+            assertFalse("WhatsApp Video" in tree.listed)
+        }
+
+    @Test
+    fun `opening the screen again does not start a running look again`() =
+        runTest(main.thread) {
+            fill()
+            val model = model()
+            repeat(5) { model.look() }
+            advanceUntilIdle()
+            assertEquals(1, tree.listed.count { it == "WhatsApp Video" })
+        }
 
     private fun fill() {
         tree.write("WhatsApp Video/big.mp4", "x".repeat(500))

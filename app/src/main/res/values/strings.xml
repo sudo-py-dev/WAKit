@@ -100,7 +100,6 @@
     <string name="choose">Choose</string>
     <string name="post_again">Post again</string>
     <string name="page_of">%1$d of %2$d</string>
-    <string name="play_or_pause">Play or pause</string>
     <string name="share_failed">The file is gone, or the app did not open.</string>
     <string name="used_by_whatsapp">used by WhatsApp files</string>
     <string name="voice_messages">Voice and audio</string>
@@ -155,6 +154,40 @@
     <string name="back_black">Black</string>
     <string name="photo_saved">Saved in Pictures/WAKit</string>
     <string name="video_size">%1$dp</string>
+    <string name="stickers">Stickers</string>
+    <string name="stickers_about">From your photos</string>
+    <string name="new_pack">New pack</string>
+    <string name="packs_none">Choose at least 3 photos, and they become a sticker pack for WhatsApp.</string>
+    <string name="my_stickers">My stickers</string>
+    <string name="making_sticker">Photo %1$d of %2$d</string>
+    <string name="rename">Change the name</string>
+    <string name="pack_name">Name of the pack</string>
+    <string name="delete_pack">Delete the pack</string>
+    <string name="delete_pack_title">Delete this pack?</string>
+    <string name="delete_pack_about">It also goes away from WhatsApp. Stickers that you sent stay in their chats.</string>
+    <string name="stickers_hint">Tap a sticker to crop or delete it.</string>
+    <string name="sticker_number">Sticker %1$d</string>
+    <string name="add_photos">Add photos</string>
+    <string name="add_to_whatsapp">Add to WhatsApp</string>
+    <string name="pack_added">The pack is in WhatsApp now</string>
+    <string name="pack_refused">WhatsApp did not take the pack. Delete the last sticker and try again.</string>
+    <string name="pack_full">A pack holds 30 stickers. The rest was not added.</string>
+    <string name="crop">Crop</string>
+    <string name="shape">Shape</string>
+    <string name="shape_whole">Whole</string>
+    <string name="shape_square">Square</string>
+    <string name="shape_circle">Circle</string>
+    <string name="zoom">Zoom</string>
+    <string name="crop_hint">Move the photo with a finger.</string>
+    <string name="sticker_preview">The sticker as it will be</string>
+    <string name="delete_sticker">Delete the sticker</string>
+    <string name="delete_sticker_title">Delete this sticker?</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="show_buttons">Show or hide the buttons</string>
+    <string name="video_place">Place in the video</string>
+    <string name="counting">Counting files. The numbers still grow.</string>
+    <string name="video_broken">This video cannot be played.</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>
@@ -198,5 +231,17 @@
     <plurals name="delete_forever">
         <item quantity="one">Delete %d file forever?</item>
         <item quantity="other">Delete %d files forever?</item>
+    </plurals>
+    <plurals name="stickers_count">
+        <item quantity="one">%d sticker</item>
+        <item quantity="other">%d stickers</item>
+    </plurals>
+    <plurals name="stickers_missing">
+        <item quantity="one">%d more photo is needed. WhatsApp takes packs of 3 to 30.</item>
+        <item quantity="other">%d more photos are needed. WhatsApp takes packs of 3 to 30.</item>
+    </plurals>
+    <plurals name="photos_broken">
+        <item quantity="one">%d photo could not be opened</item>
+        <item quantity="other">%d photos could not be opened</item>
     </plurals>
 </resources>

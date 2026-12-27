@@ -65,6 +65,7 @@ fun statusActions(
             save()
         },
         onShare = { send(it, null) },
+        onBroken = { scope.launch { say(activity.getString(R.string.video_broken)) } },
         onPostAgain = { send(listOf(it), state.app) },
         picture = { status, isBig -> app.thumbs.load(status.link, status.isVideo, if (isBig) BIG_PX else SMALL_PX) },
     )

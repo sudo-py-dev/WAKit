@@ -28,4 +28,8 @@ enum class Tone(
 object OnPicture {
     val back = Color.Black.copy(alpha = 0.6f)
     val sign = Color.White
+    val line = Color.White.copy(alpha = 0.35f)
+
+    /** Around a video on the whole screen. */
+    val screen = Color.Black
 }

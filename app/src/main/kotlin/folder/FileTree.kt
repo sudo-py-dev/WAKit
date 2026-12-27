@@ -20,6 +20,9 @@ interface FileTree {
 
     fun list(folder: String): List<Entry>
 
+    /** When something last came into this folder, or left it. */
+    fun changed(folder: String): Long
+
     /** The address that other parts of Android understand. */
     fun link(id: String): String
 

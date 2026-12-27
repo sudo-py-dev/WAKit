@@ -1,0 +1,62 @@
+package com.wakit.app.ui
+
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.createBitmap
+import com.wakit.app.fit.samplePhoto
+import com.wakit.app.sticker.Adding
+import com.wakit.app.sticker.Cropping
+import com.wakit.app.sticker.NameDialog
+import com.wakit.app.sticker.Pack
+import com.wakit.app.sticker.Shape
+import com.wakit.app.sticker.Sticker
+import com.wakit.app.sticker.StickerActions
+import com.wakit.app.sticker.StickersScreen
+import com.wakit.app.sticker.StickersState
+import com.wakit.app.sticker.drawSticker
+import org.junit.Test
+import com.wakit.app.sticker.Look as Crop
+
+class StickerPicturesTest(
+    look: Look,
+) : Pictures(look) {
+    private val full = Pack("a", "Holiday", stickers = List(7) { Sticker(it, Crop(Shape.entries[it % 3])) })
+    private val short =
+        Pack("b", "A long name for the stickers of the whole family", stickers = List(2) { Sticker(it) })
+
+    private fun show(
+        name: String,
+        state: StickersState,
+    ) = draw(name) {
+        StickersScreen(
+            state,
+            StickerActions(picture = { _, sticker ->
+                val photo = if (sticker.id % 2 == 0) samplePhoto(300, 400) else samplePhoto(400, 300)
+                createBitmap(
+                    512,
+                    512,
+                ).also { android.graphics.Canvas(it).drawSticker(photo, sticker.look) }.asImageBitmap()
+            }),
+        )
+    }
+
+    @Test fun none() = show("sticker-1-none", StickersState(emptyList()))
+
+    @Test fun packs() = show("sticker-2-packs", StickersState(listOf(full, short)))
+
+    @Test fun pack() = show("sticker-3-pack", StickersState(listOf(full), "a"))
+
+    @Test fun tooFew() = show("sticker-4-too-few", StickersState(listOf(short), "b"))
+
+    @Test fun adding() = show("sticker-5-adding", StickersState(listOf(full), "a", Adding(4, 12)))
+
+    @Test fun whole() = crop("sticker-6-whole", Crop())
+
+    @Test fun circle() = crop("sticker-7-circle", Crop(Shape.CIRCLE, 1.5f))
+
+    @Test fun name() = draw("dialog-6-name") { NameDialog("My stickers", {}, {}) }
+
+    private fun crop(
+        name: String,
+        look: Crop,
+    ) = show(name, StickersState(listOf(full), "a", cropping = Cropping(full.stickers[0], samplePhoto(300, 400), look)))
+}

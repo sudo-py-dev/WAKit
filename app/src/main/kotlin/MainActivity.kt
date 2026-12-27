@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.wakit.app.clean.CleanViewModel
+import com.wakit.app.clean.Memory
 import com.wakit.app.settings.inLanguage
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.share.installedWhatsApps
@@ -36,7 +37,9 @@ class MainActivity : ComponentActivity() {
         viewModelFactory { initializer { StatusViewModel(app.statuses, usualWhatsApp()) } }
     }
     private val clean by viewModels<CleanViewModel> {
-        viewModelFactory { initializer { CleanViewModel(app.folders, usualWhatsApp()) } }
+        viewModelFactory { initializer { 
+            CleanViewModel(app.folders, usualWhatsApp()) { Memory(app.noBackupFilesDir.resolve("clean/${it.name}")) }
+         } }
     }
 
     /** Set when something outside asked for the split screen. The screen takes it once. */

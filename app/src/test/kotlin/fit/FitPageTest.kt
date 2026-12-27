@@ -3,6 +3,7 @@ package com.wakit.app.fit
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.util.Size
+import com.wakit.app.ui.within
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -50,9 +51,9 @@ class FitPageTest {
 
     @Test
     fun `a huge photo is read small, and a small one keeps its size`() {
-        assertEquals(Size(1080, 810), sizeOnPage(Size(8000, 6000)))
-        assertEquals(Size(300, 200), sizeOnPage(Size(300, 200)))
-        assertEquals(Size(1, 1920), sizeOnPage(Size(3, 60_000)))
+        assertEquals(Size(1080, 810), Size(8000, 6000).within(PAGE))
+        assertEquals(Size(300, 200), Size(300, 200).within(PAGE))
+        assertEquals(Size(1, 1920), Size(3, 60_000).within(PAGE))
     }
 
     @Test

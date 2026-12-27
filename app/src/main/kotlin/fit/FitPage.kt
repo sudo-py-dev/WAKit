@@ -8,7 +8,6 @@ import android.graphics.RectF
 import android.util.Size
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
-import kotlin.math.roundToInt
 
 /** A status fills the phone: 9 wide, 16 high. */
 val PAGE = Size(1080, 1920)
@@ -52,15 +51,6 @@ internal fun placeOf(
     val left = (PAGE.width - width * scale) / 2
     val top = (PAGE.height - height * scale) / 2
     return RectF(left, top, PAGE.width - left, PAGE.height - top)
-}
-
-/** The size to read a photo in: not bigger than the page, and never bigger than it is. */
-internal fun sizeOnPage(size: Size): Size {
-    val scale = minOf(1f, PAGE.width / size.width.toFloat(), PAGE.height / size.height.toFloat())
-    return Size(
-        (size.width * scale).roundToInt().coerceAtLeast(1),
-        (size.height * scale).roundToInt().coerceAtLeast(1),
-    )
 }
 
 /** The middle of the photo, filling a very small page. */

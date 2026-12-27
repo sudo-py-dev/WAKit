@@ -1,6 +1,5 @@
 package com.wakit.app.status
 
-import android.widget.VideoView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -22,8 +21,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.net.toUri
 import com.wakit.app.R
 import com.wakit.app.ui.Beside
 import com.wakit.app.ui.MainButton
@@ -31,6 +28,7 @@ import com.wakit.app.ui.Page
 import com.wakit.app.ui.Picture
 import com.wakit.app.ui.PlayMark
 import com.wakit.app.ui.SideButton
+import com.wakit.app.ui.VideoPlayer
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -50,6 +48,7 @@ fun StatusViewer(
     LaunchedEffect(pager) {
         snapshotFlow { pager.settledPage }.collect { page -> now.getOrNull(page)?.let { onShown(it.link) } }
     }
+    var playing by rememberSaveable { mutableStateOf<String?>(null) } // why: Compose keeps the open video in here
     val status = statuses[pager.currentPage.coerceIn(statuses.indices)]
     Page(
         stringResource(R.string.page_of, pager.currentPage + 1, statuses.size),
@@ -62,47 +61,19 @@ fun StatusViewer(
             Box(Modifier.fillMaxSize().semantics { contentDescription = name }, Alignment.Center) {
                 val icon = if (shown.isVideo) R.drawable.ic_movie else R.drawable.ic_image
                 Picture(shown.link, icon, Modifier.fillMaxSize(), ContentScale.Fit) { actions.picture(shown, true) }
-                if (shown.isVideo && page == pager.settledPage) Video(shown.link)
+                if (shown.isVideo) {
+                    PlayMark(Modifier.size(Size.logo))
+                    val play = stringResource(R.string.play)
+                    Box(Modifier.fillMaxSize().clickable(onClickLabel = play) { playing = shown.link })
+                }
             }
         }
     }
-}
-
-@Composable
-private fun Video(link: String) {
-    var isPlaying by remember(link) { mutableStateOf(false) } // why: it starts only when the person presses
-    var player by remember(link) { mutableStateOf<VideoView?>(null) } // why: Android's player is made later
-    Box(
-        Modifier
-            .fillMaxSize()
-            .clickable(onClickLabel = stringResource(R.string.play_or_pause)) {
-                isPlaying = !isPlaying
-                player?.run { if (isPlaying) start() else pause() }
-            },
-        Alignment.Center,
-    ) {
-        // The player covers the picture, so it comes only with the first press
-        if (isPlaying || player != null) {
-            AndroidView(
-                factory = { context ->
-                    VideoView(context).apply {
-                        setVideoURI(link.toUri())
-                        setOnCompletionListener { isPlaying = false }
-                        // A broken video: the picture stays, and Android shows no window of its own
-                        setOnErrorListener { _, _, _ ->
-                            isPlaying = false
-                            true
-                        }
-                        start()
-                        player = this
-                    }
-                },
-                onRelease = VideoView::stopPlayback,
-            )
-        }
-        if (!isPlaying) {
-            PlayMark(Modifier.size(Size.logo))
-        }
+    playing?.let { link ->
+        VideoPlayer(link, {
+            playing = null
+            actions.onBroken()
+        }) { playing = null }
     }
 }
 

@@ -41,6 +41,13 @@ class SafTree(
             }
         }
 
+    override fun changed(folder: String): Long =
+        safely {
+            files.query(uri(folder), arrayOf(Document.COLUMN_LAST_MODIFIED), null, null)?.use { row ->
+                if (row.moveToFirst()) row.getLong(0) else null
+            }
+        }
+
     override fun link(id: String) = uri(id).toString()
 
     override fun open(id: String): InputStream = safely { files.openInputStream(uri(id)) }

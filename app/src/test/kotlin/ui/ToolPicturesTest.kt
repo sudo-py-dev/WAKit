@@ -4,13 +4,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.wakit.app.chat.ChatScreen
 import com.wakit.app.chat.CountryDialog
 import com.wakit.app.chat.countries
-import com.wakit.app.clean.Bin
 import com.wakit.app.clean.BinFile
 import com.wakit.app.clean.BinScreen
 import com.wakit.app.clean.CleanActions
 import com.wakit.app.clean.CleanScreen
 import com.wakit.app.clean.CleanState
-import com.wakit.app.clean.EmptyDialog
 import com.wakit.app.clean.FilesScreen
 import com.wakit.app.clean.Moving
 import com.wakit.app.clean.Shelf
@@ -134,5 +132,8 @@ class ToolPicturesTest(
 
     @Test fun countryDialog() = draw("dialog-5-country") { CountryDialog(countries(Locale.ENGLISH), {}, {}) }
 
-    @Test fun emptyDialog() = draw("dialog-4-empty-bin") { EmptyDialog(Bin.KEEP_DAYS.toInt(), {}, {}) }
+    @Test fun emptyDialog() =
+        draw("dialog-4-empty-bin") {
+            DeleteDialog("Delete 7 files forever?", "This cannot be undone.", {}, {})
+        }
 }

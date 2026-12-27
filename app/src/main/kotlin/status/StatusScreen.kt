@@ -47,6 +47,7 @@ class StatusActions(
     val onChooseNone: () -> Unit = {},
     val onSave: (List<Status>) -> Unit = {},
     val onShare: (List<Status>) -> Unit = {},
+    val onBroken: () -> Unit = {},
     val onPostAgain: (Status) -> Unit = {},
     val picture: suspend (Status, isBig: Boolean) -> ImageBitmap? = { _, _ -> null },
 )

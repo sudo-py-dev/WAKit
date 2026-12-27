@@ -12,9 +12,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+
+private const val GROW_MS = 400L
 
 /** Shows WhatsApp's files, and moves only those that the person chose. */
 class CleanViewModel(
@@ -22,36 +28,84 @@ class CleanViewModel(
     app: WhatsApp,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
+    private val memoryFor: (WhatsApp) -> Memory,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CleanState(app))
     val state = _state.asStateFlow()
 
+    /** More at a time does not help: Android's file provider is the slow part. */
+    private val few = io.limitedParallelism(4)
+
     private var looking: Job? = null // why: a newer look, or a move, replaces the older one
 
-    /** WhatsApp changes the files all the time, so this runs each time a screen is shown. */
+    private val memories = mutableMapOf<WhatsApp, Memory>()
+
+    /**
+     * WhatsApp changes the files all the time, so this runs each time a screen is shown. What is known is on the
+     * screen at once. A look that still runs goes on, or a big folder would never be finished.
+     */
     fun look() {
-        if (state.value.moving != null) return
-        looking?.cancel()
+        if (state.value.moving != null || looking?.isActive == true) return
         looking =
             viewModelScope.launch {
                 val app = state.value.app
-                val found = withContext(io) { orNull { read(app) } }
-                if (found == null) {
-                    _state.update { CleanState(app, Stage.NO_FOLDER, moved = it.moved) }
-                    return@launch
+                val tree = withContext(io) { orNull { folders.find(app) } }
+                if (tree == null) return@launch _state.update { CleanState(app, Stage.NO_FOLDER, moved = it.moved) }
+                val memory = memoryOf(app)
+                if (state.value.stage != Stage.READY) {
+                    val known = withContext(io) { memory.files }
+                    _state.update { it.copy(stage = Stage.READY, files = known, isCounting = !memory.isWhole) }
                 }
-                val (tree, files, bin) = found
+                val whole = withContext(few) { orNull { readAll(tree, memory) } }
+                // The folder went away while it was read
+                if (whole == null) return@launch _state.update { CleanState(app, Stage.NO_FOLDER, moved = it.moved) }
+                val (files, bin) = whole
                 val ids = files.map { it.id }.toSet() + bin.map { it.file.id }
                 _state.update {
-                    it.copy(stage = Stage.READY, files = files, bin = bin, chosen = it.chosen.intersect(ids))
+                    it.copy(files = files, bin = bin, chosen = it.chosen.intersect(ids), isCounting = false)
                 }
-                val copies = withContext(io) { tree.copiesAmong(files) }
-                _state.update { it.copy(copies = copies) }
+                withContext(io) { memory.save(files) }
+                try {
+                    val copies = withContext(few) { tree.copiesAmong(files, memory) }
+                    _state.update { it.copy(copies = copies) }
+                } finally {
+                    // What was compared until now is kept, also when a move stops it
+                    withContext(NonCancellable + io) { memory.save(files) }
+                }
             }
     }
 
+    private suspend fun memoryOf(app: WhatsApp): Memory =
+        memories[app] ?: withContext(io) { memoryFor(app).apply { load() } }.also { memories[app] = it }
+
+    private suspend fun readAll(
+        tree: FileTree,
+        memory: Memory,
+    ): Pair<List<WhatsAppFile>, List<BinFile>> =
+        coroutineScope {
+            val growing =
+                if (memory.isWhole) {
+                    null
+                } else {
+                    launch {
+                        while (true) {
+                            delay(GROW_MS)
+                            val known = memory.files
+                            _state.update { it.copy(files = known) }
+                        }
+                    }
+                }
+            val files = tree.scan(memory, now())
+            growing?.cancelAndJoin()
+            val bin = Bin(tree, now)
+            bin.removeOld()
+            files to bin.files()
+        }
+
     fun choose(app: WhatsApp) {
         if (app == state.value.app || state.value.moving != null) return
+        looking?.cancel()
+        looking = null
         _state.value = CleanState(app)
         look()
     }
@@ -99,6 +153,7 @@ class CleanViewModel(
     ) {
         if (total == 0 || state.value.moving != null) return
         looking?.cancel()
+        looking = null
         _state.update { it.copy(moving = Moving(0, total)) }
         viewModelScope.launch {
             val app = state.value.app
@@ -121,19 +176,6 @@ class CleanViewModel(
             look()
         }
     }
-
-    private suspend fun read(app: WhatsApp): Found? {
-        val tree = folders.find(app) ?: return null
-        val bin = Bin(tree, now)
-        bin.removeOld()
-        return Found(tree, tree.scan(), bin.files())
-    }
-
-    private data class Found(
-        val tree: FileTree,
-        val files: List<WhatsAppFile>,
-        val bin: List<BinFile>,
-    )
 
     private suspend fun <T> orNull(block: suspend () -> T?): T? =
         try {

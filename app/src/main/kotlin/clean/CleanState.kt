@@ -36,6 +36,8 @@ data class CleanState(
     val copies: List<List<WhatsAppFile>>? = null,
     val bin: List<BinFile> = emptyList(),
     val chosen: Set<String> = emptySet(),
+    /** The first look at these files still goes on, so the numbers grow. */
+    val isCounting: Boolean = false,
     val moving: Moving? = null,
     val moved: Moved? = null,
 ) {
