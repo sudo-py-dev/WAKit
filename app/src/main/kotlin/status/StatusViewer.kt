@@ -50,6 +50,12 @@ fun StatusViewer(
     }
     var playing by rememberSaveable { mutableStateOf<String?>(null) } // why: Compose keeps the open video in here
     val status = statuses[pager.currentPage.coerceIn(statuses.indices)]
+    playing?.let { link ->
+        return VideoPlayer(link, {
+            playing = null
+            actions.onBroken()
+        }) { playing = null }
+    }
     Page(
         stringResource(R.string.page_of, pager.currentPage + 1, statuses.size),
         onBack = onClose,
@@ -68,12 +74,6 @@ fun StatusViewer(
                 }
             }
         }
-    }
-    playing?.let { link ->
-        VideoPlayer(link, {
-            playing = null
-            actions.onBroken()
-        }) { playing = null }
     }
 }
 

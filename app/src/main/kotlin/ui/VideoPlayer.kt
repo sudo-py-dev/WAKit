@@ -3,15 +3,22 @@ package com.wakit.app.ui
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.VideoView
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -21,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,14 +38,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -50,13 +54,17 @@ import kotlinx.coroutines.delay
 private const val LOOK_EACH_MS = 200L
 private const val HIDE_AFTER_MS = 3_000L
 
-/** The video on the whole screen, black around it. A press shows or hides the buttons, and Back closes it. */
+/**
+ * The video on the whole screen, black around it. A press shows or hides the buttons, and Back closes it.
+ * It is no dialog: Android puts the window of a dialog below the top bar, and its end then lies below the screen.
+ */
 @Composable
 fun VideoPlayer(
     link: String,
     onBroken: () -> Unit,
     onClose: () -> Unit,
-) = Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+) {
+    BackHandler(onBack = onClose)
     HideBars()
     var shape by remember { mutableStateOf<Float?>(null) } // why: only Android's player knows the size of the video
     var player by remember { mutableStateOf<VideoView?>(null) } // why: Android's player is made later
@@ -132,6 +140,7 @@ fun VideoPlayer(
 }
 
 /** What lies on the video: close, play or pause, and the time. */
+@OptIn(ExperimentalLayoutApi::class) // the room of the bars, also while they are hidden
 @Composable
 internal fun PlayerButtons(
     isPlaying: Boolean,
@@ -141,7 +150,9 @@ internal fun PlayerButtons(
     onSeek: (Int) -> Unit,
     onClose: () -> Unit,
 ) = CompositionLocalProvider(LocalContentColor provides OnPicture.sign) {
-    Box(Modifier.fillMaxSize().safeDrawingPadding().padding(Space.l)) {
+    // The bars come back with a swipe, so the buttons are never in their place
+    val bars = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
+    Box(Modifier.fillMaxSize().windowInsetsPadding(bars).padding(Space.l)) {
         val round = Modifier.background(OnPicture.back, CircleShape)
         IconAction(R.drawable.ic_close, stringResource(R.string.close), round.align(Alignment.TopStart), onClose)
         Row(
@@ -175,15 +186,14 @@ internal fun PlayerButtons(
     }
 }
 
-/** The clock and Android's buttons go away. A swipe from the edge brings them back for a moment. */
+/** The clock and Android's buttons go away, until the video is closed. A swipe from the edge shows them for a moment. */
 @Composable
 private fun HideBars() {
-    val view = LocalView.current
-    LaunchedEffect(view) {
-        val window = (view.parent as? DialogWindowProvider)?.window ?: return@LaunchedEffect
-        WindowCompat.getInsetsController(window, view).run {
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            hide(WindowInsetsCompat.Type.systemBars())
-        }
+    val window = LocalActivity.current?.window ?: return
+    DisposableEffect(window) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose { bars.show(WindowInsetsCompat.Type.systemBars()) }
     }
 }
