@@ -53,7 +53,8 @@ fun MainButton(
     text: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
-) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = Size.mainButton), enabled, shape = ControlShape) {
+    modifier: Modifier = Modifier,
+) = Button(onClick, modifier.fillMaxWidth().heightIn(min = Size.mainButton), enabled, shape = ControlShape) {
     IconAndText(icon, text, MaterialTheme.typography.titleMedium, Size.icon)
 }
 

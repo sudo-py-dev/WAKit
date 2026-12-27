@@ -76,7 +76,7 @@ class CleanScreenTest {
         assertEquals("Nothing is chosen before", emptySet<String>(), state.chosen)
         compose.onNodeWithContentDescription(files[0].name, substring = true).performClick()
         assertEquals(emptySet<String>(), state.chosen)
-        compose.onNodeWithContentDescription("Choose all").performClick()
+        compose.onNodeWithText("Choose all").performClick()
         assertEquals(setOf(files[1].id, files[2].id), state.chosen)
     }
 
@@ -109,15 +109,37 @@ class CleanScreenTest {
 
     @Test
     fun `fullPhoneOffersEmpty, and says that it cannot be undone`() {
-        val emptied = mutableListOf<Unit>()
+        val deleted = mutableListOf<Set<String>>()
         state = state.copy(bin = listOf(BinFile(files[0], System.currentTimeMillis())))
         compose.setContent {
-            AppTheme(Appearance.LIGHT) { BinScreen(state, CleanActions(onEmptyBin = { emptied += Unit })) {} }
+            AppTheme(Appearance.LIGHT) { BinScreen(state, CleanActions(onDeleteForever = { deleted += it })) {} }
         }
-        compose.onNodeWithText("Empty now").performClick()
+        compose.onNodeWithText("Empty bin").performClick()
         compose.onNodeWithText("This cannot be undone.").assertIsDisplayed()
-        assertEquals(0, emptied.size)
+        assertEquals(0, deleted.size)
         compose.onNode(hasText("Delete")).performClick()
-        assertEquals(1, emptied.size)
+        assertEquals(listOf(setOf(files[0].id)), deleted)
+    }
+
+    @Test
+    fun `what is chosen in the bin can be restored or deleted, and Choose all works both ways`() {
+        val done = mutableListOf<String>()
+        state = state.copy(bin = files.map { BinFile(it, System.currentTimeMillis()) })
+        val inBin =
+            CleanActions(
+                onChooseOnly = { state = state.copy(chosen = it.toSet()) },
+                onRestore = { done += "restored" },
+                onDeleteForever = { done += "deleted ${it.size}" },
+            )
+        compose.setContent { AppTheme(Appearance.LIGHT) { BinScreen(state, inBin) {} } }
+        compose.onNodeWithText("Choose all").performClick()
+        compose.onNodeWithText("Restore ${files.size}").performClick()
+        compose.onNodeWithText("Delete ${files.size}").performClick()
+        assertEquals("Deleting asks first", listOf("restored"), done)
+        compose.onNode(hasText("Delete")).performClick()
+        assertEquals(listOf("restored", "deleted ${files.size}"), done)
+        compose.onNodeWithText("Choose all").performClick()
+        assertEquals(emptySet<String>(), state.chosen)
+        compose.onNodeWithText("Empty bin").assertIsDisplayed()
     }
 }

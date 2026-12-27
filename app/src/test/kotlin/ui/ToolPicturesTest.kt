@@ -158,9 +158,23 @@ class ToolPicturesTest(
 
     @Test fun bin() = draw("bin-1") { BinScreen(cleaning, cleanActions) {} }
 
+    @Test fun binChosen() =
+        draw("bin-4-chosen") {
+            BinScreen(
+                cleaning.copy(
+                    chosen =
+                        cleaning.bin
+                            .take(2)
+                            .map { it.file.id }
+                            .toSet(),
+                ),
+                cleanActions,
+            ) {}
+        }
+
     @Test fun emptying() =
         draw("bin-3-emptying") {
-            BinScreen(cleaning.copy(moving = Steps(1, 4), isEmptying = true), cleanActions) {}
+            BinScreen(cleaning.copy(moving = Steps(1, 4), isDeleting = true), cleanActions) {}
         }
 
     @Test fun binEmpty() = draw("bin-2-empty") { BinScreen(CleanState(WhatsApp.REGULAR), cleanActions) {} }

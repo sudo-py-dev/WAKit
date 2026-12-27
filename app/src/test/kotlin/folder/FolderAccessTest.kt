@@ -56,7 +56,7 @@ class FolderAccessTest {
             assertEquals(Tally(2), bin.putBack(bin.files()))
             assertEquals("same", phone.file("$WHATSAPP/Media/WhatsApp Images/Sent/c.jpg").readText())
             bin.put(tree.scan())
-            bin.empty()
+            bin.delete(bin.files())
             assertEquals(0, bin.files().size)
             assertTrue(phone.file("$WHATSAPP/Media/.Statuses/s.jpg").exists())
         }

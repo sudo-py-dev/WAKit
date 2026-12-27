@@ -181,7 +181,7 @@ class CleanViewModelTest {
             allowed.clear()
             model.moveToBin()
             advanceUntilIdle()
-            assertEquals(Moved(0, 3, toBin = true), model.state.value.moved)
+            assertEquals(Moved(0, 3, Target.BIN), model.state.value.moved)
             assertEquals(Stage.NO_FOLDER, model.state.value.stage)
             assertNull(model.state.value.moving)
             assertTrue(tree.has("WhatsApp Video/big.mp4"))
@@ -202,7 +202,7 @@ class CleanViewModelTest {
         }
 
     @Test
-    fun `putting back and emptying`() =
+    fun `restoring one, deleting one, and emptying`() =
         runTest(main.thread) {
             fill()
             val model = model()
@@ -219,14 +219,27 @@ class CleanViewModelTest {
                     .first { it.file.name == "a.jpg" }
                     .file.id,
             )
-            model.putBackChosen()
+            model.restoreChosen()
             advanceUntilIdle()
             assertEquals(
                 listOf("a.jpg"),
                 model.state.value.files
                     .map { it.name },
             )
-            model.emptyBin()
+            val (first, second) =
+                model.state.value.bin
+                    .map { it.file.id }
+            model.deleteForever(setOf(first))
+            assertTrue(model.state.value.isDeleting)
+            advanceUntilIdle()
+            assertEquals(Moved(1, 0, Target.GONE), model.state.value.moved)
+            assertEquals(
+                "Only the chosen one is gone",
+                listOf(second),
+                model.state.value.bin
+                    .map { it.file.id },
+            )
+            model.deleteForever(setOf(second))
             advanceUntilIdle()
             assertEquals(emptyList<BinFile>(), model.state.value.bin)
             assertEquals(1, tree.everything().size)

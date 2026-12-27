@@ -137,7 +137,7 @@ class BinTest {
             fill()
             val bin = Bin(tree) { start }
             bin.put(tree.scan().filter { it.kind == Kind.PHOTOS })
-            bin.empty()
+            assertEquals(Tally(2), bin.delete(bin.files()))
             assertEquals(emptyList<BinFile>(), bin.files())
             assertTrue(tree.has("WhatsApp Documents/d.pdf"))
         }
@@ -148,7 +148,7 @@ class BinTest {
             fill()
             val bin = Bin(tree) { start }
             bin.put(tree.scan())
-            bin.empty { done, _ -> done < 3 }
+            bin.delete(bin.files()) { done, _ -> done < 3 }
             assertEquals(1, bin.files().size)
             assertEquals(Tally(1), bin.putBack(bin.files()))
         }

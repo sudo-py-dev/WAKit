@@ -1,24 +1,22 @@
 package com.wakit.app.clean
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
+import com.wakit.app.ui.Beside
 import com.wakit.app.ui.DeleteDialog
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.SideButton
 
-/** What was moved away, for 7 days. */
+/** What was moved away, for 7 days. Without a choice it can be emptied, and what is chosen is restored or deleted. */
 @Composable
 fun BinScreen(
     state: CleanState,
@@ -28,34 +26,19 @@ fun BinScreen(
     var isAsking by rememberSaveable { mutableStateOf(false) } // why: Compose keeps the open dialog in here
     val now = remember(state.bin) { System.currentTimeMillis() }
     val days = remember(state.bin) { state.bin.associate { it.file.id to it.daysLeft(now).toInt() } }
-    val chosen = state.bin.count { it.file.id in state.chosen }
+    val chosen = days.keys.intersect(state.chosen)
     ChoosePage(
         title = stringResource(R.string.bin),
-        chosen = chosen,
+        chosen = chosen.size,
         actions = actions,
-        all = days.keys,
         onClose = onClose,
         bottom = {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                when {
-                    state.moving != null ->
-                        MovingLine(
-                            state.moving,
-                            actions,
-                            if (state.isEmptying) R.string.deleting else R.string.moving,
-                        )
-                    chosen > 0 ->
-                        MainButton(
-                            R.drawable.ic_restore_from_trash,
-                            stringResource(R.string.put_back),
-                            actions.onPutBack,
-                        )
-                    state.bin.isNotEmpty() ->
-                        SideButton(R.drawable.ic_delete_forever, stringResource(R.string.empty_now), {
-                            isAsking =
-                                true
-                        })
-                }
+            when {
+                state.moving != null ->
+                    MovingLine(state.moving, actions, if (state.isDeleting) R.string.deleting else R.string.moving)
+                chosen.isNotEmpty() -> ChosenButtons(chosen.size, actions.onRestore) { isAsking = true }
+                state.bin.isNotEmpty() ->
+                    SideButton(R.drawable.ic_delete_forever, stringResource(R.string.empty_bin), { isAsking = true })
             }
         },
     ) { modifier ->
@@ -66,13 +49,27 @@ fun BinScreen(
         }
     }
     if (isAsking) {
-        val count = state.bin.size
-        val title = pluralStringResource(R.plurals.delete_forever, count, count)
+        val ids = chosen.ifEmpty { days.keys }
+        val title = pluralStringResource(R.plurals.delete_forever, ids.size, ids.size)
         DeleteDialog(title, stringResource(R.string.cannot_be_undone), {
             isAsking = false
-            actions.onEmptyBin()
+            actions.onDeleteForever(ids)
         }) { isAsking = false }
     }
+}
+
+@Composable
+private fun ChosenButtons(
+    count: Int,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val delete = pluralStringResource(R.plurals.delete_count, count, count)
+    val restore = pluralStringResource(R.plurals.restore_count, count, count)
+    Beside(
+        { SideButton(R.drawable.ic_delete_forever, delete, onDelete, it) },
+        { MainButton(R.drawable.ic_restore_from_trash, restore, onRestore, modifier = it) },
+    )
 }
 
 @Composable
@@ -81,6 +78,15 @@ private fun BinList(
     days: Map<String, Int>,
     actions: CleanActions,
     modifier: Modifier,
-) = FileList(state.bin.map { it.file }, stringResource(R.string.bin_hint), state, actions, modifier) { file ->
+) = FileList(
+    state.bin.map {
+        it.file
+    },
+    days.keys,
+    stringResource(R.string.bin_hint),
+    state,
+    actions,
+    modifier,
+) { file ->
     days[file.id]?.let { pluralStringResource(R.plurals.days_left, it, it) }
 }

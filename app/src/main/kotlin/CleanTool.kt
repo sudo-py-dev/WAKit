@@ -9,6 +9,7 @@ import com.wakit.app.clean.CleanActions
 import com.wakit.app.clean.CleanState
 import com.wakit.app.clean.CleanViewModel
 import com.wakit.app.clean.Moved
+import com.wakit.app.clean.Target
 import com.wakit.app.clean.isVideo
 import com.wakit.app.share.viewFile
 import com.wakit.app.ui.rememberFeel
@@ -52,8 +53,8 @@ fun cleanActions(
         },
         onChooseOnly = model::chooseOnly,
         onMoveToBin = model::moveToBin,
-        onPutBack = model::putBackChosen,
-        onEmptyBin = model::emptyBin,
+        onRestore = model::restoreChosen,
+        onDeleteForever = model::deleteForever,
         onFindJunk = model::findJunk,
         onStopMoving = model::stopMoving,
         onStopSearch = model::stopSearch,
@@ -70,9 +71,11 @@ fun cleanActions(
 private fun MainActivity.textFor(moved: Moved): String {
     val (text, count) =
         when {
+            moved.failed > 0 && moved.to == Target.GONE -> R.plurals.not_deleted to moved.failed
             moved.failed > 0 -> R.plurals.not_moved to moved.failed
-            moved.toBin -> R.plurals.moved_to_bin to moved.count
-            else -> R.plurals.moved_back to moved.count
+            moved.to == Target.BIN -> R.plurals.moved_to_bin to moved.count
+            moved.to == Target.BACK -> R.plurals.restored to moved.count
+            else -> R.plurals.deleted to moved.count
         }
     return resources.getQuantityString(text, count, count)
 }

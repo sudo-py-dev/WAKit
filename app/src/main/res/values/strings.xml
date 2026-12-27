@@ -116,9 +116,8 @@
     <string name="open_file">Open</string>
     <string name="move_to_bin">Move to bin, %1$s</string>
     <string name="gone_from_chat">These files will not open in their chats any more.</string>
-    <string name="put_back">Put back</string>
-    <string name="empty_now">Empty now</string>
-    <string name="bin_hint">Files stay 7 days, then they are deleted. They still use space until then.</string>
+    <string name="empty_bin">Empty bin</string>
+    <string name="bin_hint">Files are deleted after 7 days.</string>
     <string name="bin_empty">The bin is empty.</string>
     <string name="cannot_be_undone">This cannot be undone.</string>
     <string name="delete">Delete</string>
@@ -232,8 +231,8 @@
         <item quantity="other">%d files</item>
     </plurals>
     <plurals name="days_left">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
     </plurals>
     <plurals name="save_count">
         <item quantity="one">Save %d</item>
@@ -251,9 +250,25 @@
         <item quantity="one">%d file moved to the bin</item>
         <item quantity="other">%d files moved to the bin</item>
     </plurals>
-    <plurals name="moved_back">
-        <item quantity="one">%d file is back</item>
-        <item quantity="other">%d files are back</item>
+    <plurals name="restored">
+        <item quantity="one">%d file restored</item>
+        <item quantity="other">%d files restored</item>
+    </plurals>
+    <plurals name="restore_count">
+        <item quantity="one">Restore %d</item>
+        <item quantity="other">Restore %d</item>
+    </plurals>
+    <plurals name="delete_count">
+        <item quantity="one">Delete %d</item>
+        <item quantity="other">Delete %d</item>
+    </plurals>
+    <plurals name="deleted">
+        <item quantity="one">%d file deleted</item>
+        <item quantity="other">%d files deleted</item>
+    </plurals>
+    <plurals name="not_deleted">
+        <item quantity="one">%d file could not be deleted</item>
+        <item quantity="other">%d files could not be deleted</item>
     </plurals>
     <plurals name="not_moved">
         <item quantity="one">%d file could not be moved</item>

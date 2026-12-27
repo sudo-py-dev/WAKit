@@ -31,7 +31,8 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | A status expires unsaved | It leaves **New** too. There is no hidden copy | an expired status leaves New, and the choice too |
 | You save the same status twice | One copy, and it says Saved | savedTwiceIsOneCopy |
 | You delete in Clean up | The files go to the bin for 7 days, with Undo | deleted files go to the bin, and Undo brings back exactly the same |
-| The phone is full | The bin offers **Empty now**, and says it cannot be undone | fullPhoneOffersEmpty, and says that it cannot be undone |
+| You open the bin | A row chooses all or none. What is chosen can be restored, or deleted for good after a question | what is chosen in the bin can be restored or deleted, and Choose all works both ways |
+| The phone is full | The bin offers **Empty bin**, and says it cannot be undone | fullPhoneOffersEmpty, and says that it cannot be undone |
 | The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays, and choosing all takes only its copies |
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
 | You press **Stop** in the middle | What is done stays done, and the rest stays chosen, so one press continues | a stop keeps what was moved, and the rest stays chosen to go on |

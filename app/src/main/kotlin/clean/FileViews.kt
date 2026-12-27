@@ -49,6 +49,7 @@ private val WhatsAppFile.hasPicture get() = isVideo || mime.startsWith("image/")
 @Composable
 internal fun FileGrid(
     files: List<WhatsAppFile>,
+    all: Set<String>,
     hint: String,
     state: CleanState,
     actions: CleanActions,
@@ -61,7 +62,7 @@ internal fun FileGrid(
     verticalArrangement = Arrangement.spacedBy(Space.m),
     horizontalArrangement = Arrangement.spacedBy(Space.s),
 ) {
-    item(span = { GridItemSpan(maxLineSpan) }) { Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    item(span = { GridItemSpan(maxLineSpan) }) { ChooseAll(hint, all, state, actions) }
     items(files, key = { it.id }) { file ->
         FileTile(file, note(file), file.id in state.chosen, actions) {
             if (state.moving == null) actions.onToggle(file.id)
@@ -93,21 +94,21 @@ private fun FileTile(
     Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
 
-/** Files of every kind, where the name matters. */
+/** Files of every kind, where the name matters. Only those in [all] can be chosen. */
 @Composable
 internal fun FileList(
     files: List<WhatsAppFile>,
+    all: Set<String>,
     hint: String,
     state: CleanState,
     actions: CleanActions,
     modifier: Modifier,
-    canChoose: (WhatsAppFile) -> Boolean = { true },
     note: @Composable (WhatsAppFile) -> String?,
 ) = LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-    item { Text(hint, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    item { ChooseAll(hint, all, state, actions) }
     items(files, key = { it.id }) { file ->
-        FileRow(file, note(file), file.id in state.chosen, canChoose(file), actions) {
-            if (canChoose(file) && state.moving == null) actions.onToggle(file.id)
+        FileRow(file, note(file), file.id in state.chosen, file.id in all, actions) {
+            if (file.id in all && state.moving == null) actions.onToggle(file.id)
         }
     }
 }

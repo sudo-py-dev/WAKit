@@ -7,6 +7,7 @@ import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.work.GoOn
 import com.wakit.app.work.Steps
+import com.wakit.app.work.Tally
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -135,26 +136,27 @@ class CleanViewModel(
 
     fun moveToBin() {
         val files = state.value.run { files.filter { it.id in chosen } }
-        move(files.size, files.map { it.id }) { bin, goOn ->
+        move(Target.BIN, files.map { it.id }) { bin, goOn ->
             val (batch, tally) = bin.put(files, goOn)
-            Moved(tally.done, tally.failed, toBin = true, batch = batch)
+            Moved(tally.done, tally.failed, Target.BIN, batch)
         }
     }
 
-    fun putBackChosen() {
+    fun restoreChosen() {
         val files = state.value.run { bin.filter { it.file.id in chosen } }
-        move(files.size, files.map { it.file.id }) { bin, goOn -> bin.back(files, goOn) }
+        move(Target.BACK, files.map { it.file.id }) { bin, goOn -> bin.putBack(files, goOn).to(Target.BACK) }
     }
 
     /** Undo of one move. It looks into the bin itself, because the list on the screen can be old. */
-    fun undo(batch: Long) = move(1) { bin, goOn -> bin.back(bin.files().filter { it.batch == batch }, goOn) }
-
-    fun emptyBin() {
-        _state.update { it.copy(isEmptying = it.moving == null && it.bin.isNotEmpty()) }
-        move(state.value.bin.size) { bin, goOn ->
-            bin.empty(goOn)
-            Moved(0, 0, toBin = false)
+    fun undo(batch: Long) =
+        move(Target.BACK, total = 1) { bin, goOn ->
+            bin.putBack(bin.files().filter { it.batch == batch }, goOn).to(Target.BACK)
         }
+
+    /** Only the files [ids] of the bin, and for good. */
+    fun deleteForever(ids: Set<String>) {
+        val files = state.value.bin.filter { it.file.id in ids }
+        move(Target.GONE, files.map { it.file.id }) { bin, goOn -> bin.delete(files, goOn).to(Target.GONE) }
     }
 
     /** After the file that is moving now. */
@@ -162,10 +164,7 @@ class CleanViewModel(
 
     fun onMovedShown() = _state.update { it.copy(moved = null) }
 
-    private suspend fun Bin.back(
-        files: List<BinFile>,
-        goOn: GoOn,
-    ) = putBack(files, goOn).let { Moved(it.done, it.failed, toBin = false) }
+    private fun Tally.to(target: Target) = Moved(done, failed, target)
 
     private fun goOn(
         done: Int,
@@ -177,21 +176,22 @@ class CleanViewModel(
 
     /** One move at a time. Afterwards it looks again, so the screen shows what is really there. */
     private fun move(
-        total: Int,
+        to: Target,
         ids: List<String> = emptyList(),
+        total: Int = ids.size,
         work: suspend (Bin, GoOn) -> Moved,
     ) {
         if (total == 0 || state.value.moving != null) return
         searching?.cancel()
         looking?.cancel()
         looking = null
-        _state.update { it.copy(moving = Steps(0, total)) }
+        _state.update { it.copy(moving = Steps(0, total), isDeleting = to == Target.GONE) }
         viewModelScope.launch {
             val app = state.value.app
             val moved =
                 withContext(io) {
                     orNull { work(Bin(folders.find(app) ?: throw IOException("No access"), now), ::goOn) }
-                } ?: Moved(0, total, toBin = true)
+                } ?: Moved(0, total, to)
             _state.update { it.after(moved, ids) }
             look()
         }

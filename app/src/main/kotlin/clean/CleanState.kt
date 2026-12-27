@@ -26,11 +26,14 @@ enum class Shelf(
     val isPictures get() = junk != null || kind == Kind.VIDEOS || kind == Kind.PHOTOS || kind == Kind.STICKERS
 }
 
+/** Where files go. */
+enum class Target { BIN, BACK, GONE }
+
 /** What a move did, told once. [batch] can be undone. */
 data class Moved(
     val count: Int,
     val failed: Int,
-    val toBin: Boolean,
+    val to: Target,
     val batch: Long? = null,
 )
 
@@ -45,8 +48,8 @@ data class CleanState(
     /** The first look at these files still goes on, so the numbers grow. */
     val isCounting: Boolean = false,
     val moving: Steps? = null,
-    /** The files leave the bin for good. */
-    val isEmptying: Boolean = false,
+    /** The files that move now leave the bin for good. */
+    val isDeleting: Boolean = false,
     val moved: Moved? = null,
     /** What the photos that were looked at seem to be, by their id. */
     val junk: Map<String, Junk> = emptyMap(),
@@ -85,7 +88,7 @@ data class CleanState(
     fun without(ids: Set<String>): CleanState {
         val left = files.filter { it.id !in ids }
         val groups = copies?.map { group -> group.filter { it.id !in ids } }?.filter { it.size > 1 }
-        return copy(files = left, copies = groups, chosen = chosen - ids)
+        return copy(files = left, copies = groups, bin = bin.filter { it.file.id !in ids }, chosen = chosen - ids)
     }
 
     /** After a move of the files [ids], in this order. Those that a stop left stay chosen, so one press goes on. */
@@ -95,7 +98,7 @@ data class CleanState(
     ) = without(if (moved.failed == 0) ids.take(moved.count).toSet() else emptySet()).copy(
         chosen = ids.drop(moved.count + moved.failed).toSet(),
         moving = null,
-        isEmptying = false,
+        isDeleting = false,
         moved = moved.takeIf { it.count + it.failed > 0 },
     )
 

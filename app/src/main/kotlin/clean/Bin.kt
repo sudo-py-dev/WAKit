@@ -52,10 +52,14 @@ class Bin(
         return tally
     }
 
-    /** One file after the other, so a stop keeps the rest. */
-    suspend fun empty(goOn: GoOn = { _, _ -> true }) {
-        val files = files()
-        if (files.eachWhile(goOn) { tree.delete(it.file.id) }.tried == files.size) remove { true }
+    /** For good. One file after the other, so a stop keeps the rest. */
+    suspend fun delete(
+        files: List<BinFile>,
+        goOn: GoOn = { _, _ -> true },
+    ): Tally {
+        val tally = files.eachWhile(goOn) { tree.delete(it.file.id) }
+        removeEmpty(files.map { it.batch }.toSet())
+        return tally
     }
 
     /** A batch from the future means that the clock was changed. It stays. */

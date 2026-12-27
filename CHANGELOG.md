@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.2
+
+- A clearer bin: choose files, then press Restore or Delete. Before, chosen files could only be restored.
+- Choose all is now a row with a box above the files, and a second press chooses none.
+
 ## 1.0.1
 
 - The first version for everybody, with seven tools: Split video, Status saver, Clean up, Open a chat, Fit photo, Stickers and Deleted messages.
