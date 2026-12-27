@@ -27,12 +27,12 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | More parts than WhatsApp takes at once | They are sent in groups: "Send 1 to 30", then the next | manyPartsGoInGroups |
 | WhatsApp is not installed | **Save to gallery** becomes the main button | noWhatsAppSavesToGallery |
 | Both WhatsApps are installed | You choose which. The last choice is remembered | bothAppsAsk |
-| No access to WhatsApp's folder, or it was taken away | Status saver and Clean up show one button that opens the right folder. All else works | noFolderStillSplits |
-| A status expires unsaved | It leaves **New** too. There is no hidden copy | expiredStatusLeavesNew |
+| No access to WhatsApp's folder, or it was taken away | Status saver and Clean up show one button that opens the right folder. All else works | noFolderStillSplits, access that was taken back is simply no folder |
+| A status expires unsaved | It leaves **New** too. There is no hidden copy | an expired status leaves New, and the choice too |
 | You save the same status twice | One copy, and it says Saved | savedTwiceIsOneCopy |
-| You delete in Clean up | The files go to the bin for 7 days, with Undo | deletedGoesToBin |
-| The phone is full | The bin offers **Empty now**, and says it cannot be undone | fullPhoneOffersEmpty |
-| The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays |
+| You delete in Clean up | The files go to the bin for 7 days, with Undo | deleted files go to the bin, and Undo brings back exactly the same |
+| The phone is full | The bin offers **Empty now**, and says it cannot be undone | fullPhoneOffersEmpty, and says that it cannot be undone |
+| The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays, and choosing all takes only its copies |
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 
@@ -93,8 +93,11 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 - Google's Media3 library makes the parts
 - Android 9 and newer. MIT, no ads, no tracking
 - Repository `sudo-py-dev/WAKit`, private now. The user makes it public
+- In Clean up, stickers, wallpapers, statuses and chat backups are never offered
 
 ## Known limits
+
+- After you install WAKit again, **Saved** starts empty. The photos themselves are still in the gallery
 
 - WhatsApp makes videos smaller when it posts them, so a higher quality may not be seen in the status. It helps for parts saved to the gallery
 - WhatsApp decides how long a status may be, and reports differ (60 or 90 s). So the length can be changed

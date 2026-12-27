@@ -1,0 +1,101 @@
+package com.wakit.app.ui
+
+import com.wakit.app.clean.Bin
+import com.wakit.app.clean.BinFile
+import com.wakit.app.clean.BinScreen
+import com.wakit.app.clean.CleanActions
+import com.wakit.app.clean.CleanScreen
+import com.wakit.app.clean.CleanState
+import com.wakit.app.clean.EmptyDialog
+import com.wakit.app.clean.FilesScreen
+import com.wakit.app.clean.Moving
+import com.wakit.app.clean.Shelf
+import com.wakit.app.clean.sampleFiles
+import com.wakit.app.folder.Stage
+import com.wakit.app.share.WhatsApp
+import com.wakit.app.status.StatusActions
+import com.wakit.app.status.StatusScreen
+import com.wakit.app.status.StatusState
+import com.wakit.app.status.StatusViewer
+import com.wakit.app.status.sampleStatuses
+import org.junit.Test
+
+class ToolPicturesTest(
+    look: Look,
+) : Pictures(look) {
+    private val both = WhatsApp.entries
+    private val statuses = sampleStatuses(14)
+    private val ready = StatusState(WhatsApp.REGULAR, Stage.READY, new = statuses)
+    private val statusActions = StatusActions(picture = { it, _ -> sampleFrame(it.changed) })
+
+    private val files = sampleFiles()
+    private val cleaning =
+        CleanState(
+            app = WhatsApp.REGULAR,
+            stage = Stage.READY,
+            files = files,
+            copies = listOf(files.take(3), files.drop(5).take(2)),
+            bin = files.takeLast(4).map { BinFile(it, System.currentTimeMillis() - 100_000_000) },
+        )
+    private val cleanActions = CleanActions(picture = { sampleFrame(it.size / 100) })
+
+    private fun status(
+        name: String,
+        state: StatusState,
+    ) = draw(name) { StatusScreen(state, both, statusActions) }
+
+    @Test fun noFolder() = status("status-1-no-folder", StatusState(WhatsApp.REGULAR, Stage.NO_FOLDER))
+
+    @Test fun noStatuses() = status("status-2-none", ready.copy(new = emptyList()))
+
+    @Test fun statusesFull() = status("status-3-full", ready)
+
+    @Test fun statusesChosen() =
+        status(
+            "status-4-chosen",
+            ready.copy(chosen = statuses.take(3).map { it.link }.toSet()),
+        )
+
+    @Test fun noneSaved() = status("status-5-none-saved", ready.copy(showsSaved = true))
+
+    @Test fun oneStatus() =
+        draw(
+            "status-6-one",
+        ) { StatusViewer(statuses, statuses[1].link, false, statusActions, {}) {} }
+
+    @Test fun oneSaved() =
+        draw("status-7-one-saved") {
+            StatusViewer(statuses, statuses[2].link, false, statusActions, {}) {}
+        }
+
+    @Test fun cleanUp() = draw("clean-1") { CleanScreen(cleaning, both, cleanActions) }
+
+    @Test fun comparing() = draw("clean-2-comparing") { CleanScreen(cleaning.copy(copies = null), both, cleanActions) }
+
+    private fun shelf(
+        name: String,
+        shelf: Shelf,
+        state: CleanState = cleaning,
+    ) = draw(name) { FilesScreen(shelf, state, cleanActions) {} }
+
+    @Test fun biggest() = shelf("files-1-biggest", Shelf.BIGGEST)
+
+    @Test fun chosen() =
+        shelf(
+            "files-2-chosen",
+            Shelf.BIGGEST,
+            cleaning.copy(chosen = files.take(5).map { it.id }.toSet()),
+        )
+
+    @Test fun copies() = shelf("files-3-copies", Shelf.COPIES)
+
+    @Test fun moving() = shelf("files-4-moving", Shelf.BIGGEST, cleaning.copy(moving = Moving(12, 40)))
+
+    @Test fun noFiles() = shelf("files-5-none", Shelf.VOICE, CleanState(WhatsApp.REGULAR, Stage.READY))
+
+    @Test fun bin() = draw("bin-1") { BinScreen(cleaning, cleanActions) {} }
+
+    @Test fun binEmpty() = draw("bin-2-empty") { BinScreen(CleanState(WhatsApp.REGULAR), cleanActions) {} }
+
+    @Test fun emptyDialog() = draw("dialog-4-empty-bin") { EmptyDialog(Bin.KEEP_DAYS.toInt(), {}, {}) }
+}

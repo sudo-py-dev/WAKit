@@ -19,7 +19,7 @@ class WhatsAppTest {
 
     @Test
     fun `all parts go to WhatsApp in order, and it may read each one`() {
-        val intent = sendVideos(videos, WhatsApp.BUSINESS)
+        val intent = sendMedia(videos, "video/mp4", WhatsApp.BUSINESS)
         assertEquals(Intent.ACTION_SEND_MULTIPLE, intent.action)
         assertEquals("com.whatsapp.w4b", intent.`package`)
         assertEquals(videos, IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
@@ -30,7 +30,7 @@ class WhatsAppTest {
 
     @Test
     fun `one part is sent as one video`() {
-        val intent = sendVideos(videos.take(1), WhatsApp.REGULAR)
+        val intent = sendMedia(videos.take(1), "video/mp4", WhatsApp.REGULAR)
         assertEquals(Intent.ACTION_SEND, intent.action)
         assertEquals(videos[0], IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
     }

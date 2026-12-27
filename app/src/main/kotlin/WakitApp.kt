@@ -2,13 +2,17 @@ package com.wakit.app
 
 import android.app.Application
 import androidx.datastore.preferences.preferencesDataStore
+import com.wakit.app.folder.FolderAccess
 import com.wakit.app.settings.SettingsStore
+import com.wakit.app.share.Album
 import com.wakit.app.split.Gallery
 import com.wakit.app.split.Media3PartMaker
 import com.wakit.app.split.PartFolder
 import com.wakit.app.split.SplitService
 import com.wakit.app.split.Splitter
 import com.wakit.app.split.VideoFiles
+import com.wakit.app.status.WhatsAppStatuses
+import com.wakit.app.ui.Thumbs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 
@@ -20,11 +24,15 @@ class WakitApp : Application() {
     val settings by lazy { SettingsStore(settingsFile, scope) }
     private val parts by lazy { filesDir.resolve("parts") }
     val videos by lazy { VideoFiles(this, parts.resolve(PartFolder.SHARED)) }
+    private val album by lazy { Album(contentResolver) }
+    val folders by lazy { FolderAccess(contentResolver) }
+    val statuses by lazy { WhatsAppStatuses(folders, album) }
+    val thumbs by lazy { Thumbs(contentResolver, videos::frame) }
     val splitter by lazy {
         Splitter(
             folder = parts,
             maker = Media3PartMaker(this),
-            saver = Gallery(contentResolver),
+            saver = Gallery(album),
             scope = scope,
             io = Dispatchers.IO,
             freeBytes = { filesDir.usableSpace },

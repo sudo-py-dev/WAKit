@@ -1,7 +1,6 @@
 package com.wakit.app.split
 
 import android.text.format.DateUtils
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,14 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -37,8 +32,9 @@ import androidx.compose.ui.semantics.contentDescription
 import com.wakit.app.R
 import com.wakit.app.settings.QualityDialog
 import com.wakit.app.ui.AppChip
+import com.wakit.app.ui.Badge
+import com.wakit.app.ui.CheckMark
 import com.wakit.app.ui.QuietButton
-import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -99,7 +95,7 @@ private fun Preview(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(height)) {
             Frame(job, 0, actions, ContentScale.Fit)
-            Time(job.video.durationMs, Modifier.align(Alignment.BottomEnd))
+            Badge(DateUtils.formatElapsedTime(job.video.durationMs / 1_000), Modifier.align(Alignment.BottomEnd))
         }
         QuietButton(stringResource(R.string.choose_another), actions.onChoose)
     }
@@ -135,21 +131,14 @@ private fun PartCard(
     isDone: Boolean,
     actions: SplitActions,
 ) {
-    val name = stringResource(R.string.part_name, part.number, DateUtils.formatElapsedTime(part.lengthMs / 1_000))
+    val length = DateUtils.formatElapsedTime(part.lengthMs / 1_000)
+    val name = stringResource(R.string.part_name, part.number, length)
     val spoken = if (isDone) "$name, ${stringResource(R.string.part_ready)}" else name
     Box(Modifier.aspectRatio(1f).clearAndSetSemantics { contentDescription = spoken }) {
         Frame(job, part.startMs, actions, ContentScale.Crop)
-        Time(part.lengthMs, Modifier.align(Alignment.BottomEnd))
+        Badge(length, Modifier.align(Alignment.BottomEnd))
         if (isDone) {
-            Icon(
-                painterResource(R.drawable.ic_check),
-                null,
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(Space.xs)
-                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(Corner.small)),
-                MaterialTheme.colorScheme.onPrimary,
-            )
+            CheckMark(Modifier.align(Alignment.TopEnd))
         }
     }
 }

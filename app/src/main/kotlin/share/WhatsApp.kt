@@ -25,19 +25,30 @@ fun installedWhatsApps(context: Context): List<WhatsApp> =
         }
     }
 
-/** Opens WhatsApp with the videos in this order. The person chooses "My status" there. */
-fun sendVideos(
-    videos: List<Uri>,
-    app: WhatsApp,
+/**
+ * Sends files in this order. With [app] it opens at once, and the person chooses "My status" there.
+ * Without it, Android asks which app.
+ */
+fun sendMedia(
+    files: List<Uri>,
+    mime: String,
+    app: WhatsApp?,
 ): Intent {
     val intent =
-        if (videos.size == 1) {
-            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, videos.first())
+        if (files.size == 1) {
+            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, files.first())
         } else {
-            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(videos))
+            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files))
         }
-    val readable = ClipData.newRawUri(null, videos.first())
-    videos.drop(1).forEach { readable.addItem(ClipData.Item(it)) }
+    val readable = ClipData.newRawUri(null, files.first())
+    files.drop(1).forEach { readable.addItem(ClipData.Item(it)) }
     intent.clipData = readable
-    return intent.setType("video/mp4").setPackage(app.appId).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    intent.setType(mime).setPackage(app?.appId).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    return if (app == null) Intent.createChooser(intent, null) else intent
 }
+
+/** Opens one file in the app that the person uses for it. */
+fun viewFile(
+    file: Uri,
+    mime: String,
+): Intent = Intent(Intent.ACTION_VIEW).setDataAndType(file, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

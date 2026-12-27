@@ -5,18 +5,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
+import com.wakit.app.clean.CleanActions
+import com.wakit.app.clean.CleanScreen
+import com.wakit.app.clean.CleanState
+import com.wakit.app.home.HomeActions
 import com.wakit.app.home.HomeScreen
 import com.wakit.app.settings.AboutScreen
 import com.wakit.app.settings.REPOSITORY
 import com.wakit.app.settings.Settings
 import com.wakit.app.settings.SettingsActions
 import com.wakit.app.settings.SettingsScreen
+import com.wakit.app.share.WhatsApp
 import com.wakit.app.split.Opening
 import com.wakit.app.split.SplitActions
 import com.wakit.app.split.SplitScreen
 import com.wakit.app.split.SplitState
+import com.wakit.app.status.StatusActions
+import com.wakit.app.status.StatusScreen
+import com.wakit.app.status.StatusState
 
-enum class Screen { HOME, SPLIT, SETTINGS, ABOUT }
+enum class Screen { HOME, SPLIT, STATUS, CLEAN, SETTINGS, ABOUT }
 
 /** The screens on top of each other. Back takes the last one away, and it stays after rotation. */
 class ScreenStack(
@@ -51,7 +59,9 @@ class Shown(
     val split: SplitState = SplitState(),
     val settings: Settings = Settings(),
     val language: String = "",
-    val hasWhatsApp: Boolean = true,
+    val installed: List<WhatsApp> = emptyList(),
+    val status: StatusState = StatusState(WhatsApp.REGULAR),
+    val clean: CleanState = CleanState(WhatsApp.REGULAR),
 )
 
 @Composable
@@ -59,6 +69,8 @@ fun AppScreens(
     stack: ScreenStack,
     shown: Shown,
     splitActions: SplitActions,
+    statusActions: StatusActions,
+    cleanActions: CleanActions,
     settingsActions: SettingsActions,
     onLink: (String) -> Unit,
 ) {
@@ -66,12 +78,18 @@ fun AppScreens(
     when (stack.top) {
         Screen.HOME ->
             HomeScreen(
-                last = shown.split,
-                onSplit = splitActions.onChoose,
-                onLast = { stack.open(Screen.SPLIT) },
-                onSettings = { stack.open(Screen.SETTINGS) },
+                shown.split,
+                HomeActions(
+                    onSplit = splitActions.onChoose,
+                    onLast = { stack.open(Screen.SPLIT) },
+                    onStatuses = { stack.open(Screen.STATUS) },
+                    onCleanUp = { stack.open(Screen.CLEAN) },
+                    onSettings = { stack.open(Screen.SETTINGS) },
+                ),
             )
-        Screen.SPLIT -> SplitScreen(shown.opening, shown.split, shown.hasWhatsApp, splitActions)
+        Screen.SPLIT -> SplitScreen(shown.opening, shown.split, shown.installed.isNotEmpty(), splitActions)
+        Screen.STATUS -> StatusScreen(shown.status, shown.installed, statusActions)
+        Screen.CLEAN -> CleanScreen(shown.clean, shown.installed, cleanActions)
         Screen.SETTINGS ->
             SettingsScreen(
                 settings = shown.settings,

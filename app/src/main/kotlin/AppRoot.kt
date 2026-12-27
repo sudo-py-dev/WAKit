@@ -1,7 +1,6 @@
 package com.wakit.app
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -38,10 +37,9 @@ import com.wakit.app.settings.chooseLanguage
 import com.wakit.app.settings.chosenLanguage
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.share.installedWhatsApps
-import com.wakit.app.share.sendVideos
+import com.wakit.app.share.sendMedia
 import com.wakit.app.split.Next
 import com.wakit.app.split.SplitActions
-import com.wakit.app.split.SplitViewModel
 import com.wakit.app.split.nextGroup
 import com.wakit.app.ui.ChoiceDialog
 import com.wakit.app.ui.theme.AppTheme
@@ -53,25 +51,25 @@ private const val FRAME_PX = 480
 @Composable
 fun AppRoot(
     app: WakitApp,
-    model: SplitViewModel,
+    models: Models,
     activity: MainActivity,
     showSplit: Boolean,
     onSplitShown: () -> Unit,
 ) {
+    val model = models.split
     val settings by app.settings.state.collectAsStateWithLifecycle()
     val opening by model.opening.collectAsStateWithLifecycle()
     val split by app.splitter.state.collectAsStateWithLifecycle()
+    val status by models.status.state.collectAsStateWithLifecycle()
+    val clean by models.clean.state.collectAsStateWithLifecycle()
     val stack = rememberSaveable(saver = ScreenStack.Saver) { ScreenStack.startingWith(Screen.HOME) }
     var asksWhichApp by rememberSaveable { mutableStateOf(false) } // why: Compose keeps the open dialog in here
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val installed = installedWhatsApps(activity)
-    val texts =
-        listOf(R.string.no_browser, R.string.whatsapp_missing, R.string.problem_permission).associateWith {
-            stringResource(it)
-        }
+    val say = remember(snackbar) { Say(snackbar) }
 
-    fun tell(text: Int) = scope.launch { snackbar.showSnackbar(texts.getValue(text)) }
+    fun tell(text: Int) = scope.launch { say(activity.getString(text)) }
 
     val picker =
         rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
@@ -124,10 +122,9 @@ fun AppRoot(
             group.map {
                 FileProvider.getUriForFile(activity, "${activity.packageName}.files", app.splitter.file(job, it))
             }
-        try {
-            activity.startActivity(sendVideos(files, job.target ?: WhatsApp.REGULAR))
+        if (activity.tryToOpen(sendMedia(files, "video/mp4", job.target ?: WhatsApp.REGULAR))) {
             app.splitter.onSent(group.last)
-        } catch (_: ActivityNotFoundException) {
+        } else {
             app.splitter.cancel()
             tell(R.string.whatsapp_missing)
         }
@@ -149,7 +146,7 @@ fun AppRoot(
         Box(Modifier.fillMaxSize()) {
             AppScreens(
                 stack = stack,
-                shown = Shown(opening, split, settings, chosenLanguage(activity, settings), installed.isNotEmpty()),
+                shown = Shown(opening, split, settings, chosenLanguage(activity, settings), installed, status, clean),
                 splitActions =
                     SplitActions(
                         onBack = {
@@ -164,6 +161,8 @@ fun AppRoot(
                         onCancel = app.splitter::cancel,
                         frame = { uri, atMs -> app.videos.frame(uri, atMs, FRAME_PX)?.asImageBitmap() },
                     ),
+                statusActions = statusActions(app, models.status, status, activity, stack, say),
+                cleanActions = cleanActions(app, models.clean, clean, activity, stack, say),
                 settingsActions =
                     SettingsActions(
                         onAppearance = app.settings::setAppearance,
@@ -173,11 +172,7 @@ fun AppRoot(
                         onSendWith = app.settings::setSendWith,
                     ),
                 onLink = { link ->
-                    try {
-                        activity.startActivity(Intent(Intent.ACTION_VIEW, link.toUri()))
-                    } catch (_: ActivityNotFoundException) {
-                        tell(R.string.no_browser)
-                    }
+                    if (!activity.tryToOpen(Intent(Intent.ACTION_VIEW, link.toUri()))) tell(R.string.no_browser)
                 },
             )
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())

@@ -82,6 +82,7 @@ fun Page(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    isChoosing: Boolean = false,
     action: @Composable () -> Unit = {},
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable (Modifier) -> Unit,
@@ -92,7 +93,10 @@ fun Page(
             Arrangement.spacedBy(Space.xs),
             Alignment.CenterVertically,
         ) {
-            if (onBack != null) IconAction(R.drawable.ic_arrow_back, stringResource(R.string.back), onBack)
+            if (onBack != null) {
+                val icon = if (isChoosing) R.drawable.ic_close else R.drawable.ic_arrow_back
+                IconAction(icon, stringResource(if (isChoosing) R.string.close else R.string.back), onBack)
+            }
             Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             action()
         }

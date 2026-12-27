@@ -69,8 +69,105 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_text">Nothing leaves your phone by itself. No ads, no account.</string>
     <string name="no_browser">No app can open this link.</string>
+    <string name="close">Close</string>
+    <string name="undo">Undo</string>
+    <string name="choose_all">Choose all</string>
+    <string name="share">Share</string>
+    <string name="status_saver">Status saver</string>
+    <string name="status_saver_about">Keep photos and videos from statuses</string>
+    <string name="clean_up">Clean up</string>
+    <string name="clean_up_about">Free space used by WhatsApp</string>
+    <string name="regular">Regular</string>
+    <string name="business">Business</string>
+    <string name="which_files">Files of which app?</string>
+    <string name="looking">Looking at the files</string>
+    <string name="folder_why">To show these files, WAKit needs WhatsApp\'s folder. It opens right there: press \"Use this folder\", then \"Allow\".</string>
+    <string name="folder_open">Open the folder</string>
+    <string name="folder_wrong">This is not WhatsApp\'s folder. Open it again, and do not change the folder.</string>
+    <string name="folder_no_picker">This phone cannot open the folder.</string>
+    <string name="statuses_new">New</string>
+    <string name="statuses_saved">Saved</string>
+    <string name="all">All</string>
+    <string name="photos">Photos</string>
+    <string name="videos">Videos</string>
+    <string name="statuses_hint">Hold one to choose more.</string>
+    <string name="statuses_none">No statuses here yet. Watch one in WhatsApp, then come back.</string>
+    <string name="statuses_none_saved">What you save is shown here, and in your gallery.</string>
+    <string name="photo">Photo</string>
+    <string name="video">Video</string>
+    <string name="saved">Saved</string>
+    <string name="save">Save</string>
+    <string name="choose">Choose</string>
+    <string name="post_again">Post again</string>
+    <string name="page_of">%1$d of %2$d</string>
+    <string name="play_or_pause">Play or pause</string>
+    <string name="share_failed">The file is gone, or the app did not open.</string>
+    <string name="used_by_whatsapp">used by WhatsApp files</string>
+    <string name="voice_messages">Voice and audio</string>
+    <string name="documents">Documents</string>
+    <string name="same_file_twice">The same file twice</string>
+    <string name="comparing">Comparing files</string>
+    <string name="biggest_files">Biggest files</string>
+    <string name="review_biggest">Review the biggest files</string>
+    <string name="nothing_chosen">Nothing is chosen for you. You see each file first.</string>
+    <string name="bin">Bin</string>
+    <string name="no_files">No files here.</string>
+    <string name="files_hint">Tap to choose. Hold to open.</string>
+    <string name="copies_hint">The oldest one stays. Tap its copies to choose them.</string>
+    <string name="kept">Stays</string>
+    <string name="open_file">Open</string>
+    <string name="move_to_bin">Move to bin, %1$s</string>
+    <string name="gone_from_chat">These files will not open in their chats any more.</string>
+    <string name="put_back">Put back</string>
+    <string name="empty_now">Empty now</string>
+    <string name="bin_hint">Files stay 7 days, then they are deleted. They still use space until then.</string>
+    <string name="bin_empty">The bin is empty.</string>
+    <string name="cannot_be_undone">This cannot be undone.</string>
+    <string name="delete">Delete</string>
+    <string name="moving">Moving %1$d of %2$d</string>
+    <string name="file_details" translatable="false">%1$s, %2$s</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>
+    </plurals>
+    <plurals name="chosen">
+        <item quantity="one">%d chosen</item>
+        <item quantity="other">%d chosen</item>
+    </plurals>
+    <plurals name="files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="days_left">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="save_count">
+        <item quantity="one">Save %d</item>
+        <item quantity="other">Save %d</item>
+    </plurals>
+    <plurals name="saved_count">
+        <item quantity="one">%d saved to the gallery</item>
+        <item quantity="other">%d saved to the gallery</item>
+    </plurals>
+    <plurals name="not_saved">
+        <item quantity="one">%d was not saved. It is gone, or the phone is full.</item>
+        <item quantity="other">%d were not saved. They are gone, or the phone is full.</item>
+    </plurals>
+    <plurals name="moved_to_bin">
+        <item quantity="one">%d file moved to the bin</item>
+        <item quantity="other">%d files moved to the bin</item>
+    </plurals>
+    <plurals name="moved_back">
+        <item quantity="one">%d file is back</item>
+        <item quantity="other">%d files are back</item>
+    </plurals>
+    <plurals name="not_moved">
+        <item quantity="one">%d file could not be moved</item>
+        <item quantity="other">%d files could not be moved</item>
+    </plurals>
+    <plurals name="delete_forever">
+        <item quantity="one">Delete %d file forever?</item>
+        <item quantity="other">Delete %d files forever?</item>
     </plurals>
 </resources>

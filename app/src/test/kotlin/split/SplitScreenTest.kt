@@ -12,7 +12,9 @@ import com.wakit.app.AppScreens
 import com.wakit.app.Screen
 import com.wakit.app.ScreenStack
 import com.wakit.app.Shown
+import com.wakit.app.clean.CleanActions
 import com.wakit.app.settings.SettingsActions
+import com.wakit.app.status.StatusActions
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -96,7 +98,15 @@ class SplitScreenTest {
                 rememberSaveable(saver = ScreenStack.Saver) {
                     ScreenStack.startingWith(Screen.SPLIT)
                 }
-            AppScreens(stack, Shown(split = SplitState(sampleJob())), actions, SettingsActions()) {}
+            AppScreens(
+                stack,
+                Shown(split = SplitState(sampleJob())),
+                actions,
+                StatusActions(),
+                CleanActions(),
+                SettingsActions(),
+            ) {
+            }
         }
         compose.onNodeWithText("Other").performClick()
         compose.onNodeWithText("Done").assertIsDisplayed()

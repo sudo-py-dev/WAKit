@@ -19,9 +19,12 @@ Tools for WhatsApp on Android. What it does, and what comes in which version, is
 app/src/main/kotlin/
   MainActivity, AppRoot     Android: the picker, permissions, WhatsApp, links
   AppScreens                which screen is on top, and Back
+  StatusTool, CleanTool     Android for these two tools: messages, sharing, permission
   home/  settings/          one folder for each feature
+  folder/                   access to WhatsApp's folder, and what is in it (FileTree)
+  status/  clean/           Status saver, and Clean up with its Bin
   split/                    SplitPlan (where to cut), Splitter (the work), Media3PartMaker (one part), its screens
-  share/                    WhatsApp and its intents
+  share/                    WhatsApp and its intents, and the album in the gallery
   ui/                       parts used by two screens or more, and theme/
 ```
 
@@ -33,6 +36,7 @@ Builds: `github` has everything. `play` leaves out what Google Play may refuse.
 - Every moment of a video is in exactly one part. `SplitPlanTest` checks it for thousands of lengths.
 - A part is finished when its file has its real name. New settings get a new folder, so parts never mix.
 - The original video is only read.
+- WhatsApp's files are only moved, by `Bin`, and deleted only from there. `BinTest` checks that nothing is lost.
 - Sizes, colors and times are in `ui/theme`. Texts are in `strings.xml`, in English and Hebrew, in the same commit.
 - `val`, not `var`. No `!!`. An exception has a `// why:` note.
 - Files under 200 lines. No duplicate and no dead code.

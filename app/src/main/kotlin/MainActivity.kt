@@ -15,9 +15,13 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.wakit.app.clean.CleanViewModel
 import com.wakit.app.settings.inLanguage
+import com.wakit.app.share.WhatsApp
+import com.wakit.app.share.installedWhatsApps
 import com.wakit.app.split.SplitService
 import com.wakit.app.split.SplitViewModel
+import com.wakit.app.status.StatusViewModel
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -26,6 +30,13 @@ class MainActivity : ComponentActivity() {
         viewModelFactory {
             initializer { SplitViewModel(app.videos::open, app.restored, app.splitter, app.settings.state) }
         }
+    }
+
+    private val status by viewModels<StatusViewModel> {
+        viewModelFactory { initializer { StatusViewModel(app.statuses, usualWhatsApp()) } }
+    }
+    private val clean by viewModels<CleanViewModel> {
+        viewModelFactory { initializer { CleanViewModel(app.folders, usualWhatsApp()) } }
     }
 
     /** Set when something outside asked for the split screen. The screen takes it once. */
@@ -41,7 +52,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) receive(intent)
         enableEdgeToEdge()
         setContent {
-            AppRoot(app, model, this, showSplit) { showSplit = false }
+            AppRoot(app, Models(model, status, clean), this, showSplit) { showSplit = false }
         }
     }
 
@@ -63,6 +74,12 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         app.isVisible = false
         super.onStop()
+    }
+
+    private fun usualWhatsApp(): WhatsApp {
+        val installed = installedWhatsApps(this)
+        val usual = app.settings.state.value.sendWith
+        return usual?.takeIf { it in installed } ?: installed.firstOrNull() ?: WhatsApp.REGULAR
     }
 
     private fun receive(intent: Intent) {
