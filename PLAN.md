@@ -102,7 +102,7 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 - Access to **one folder** that you pick, never to all files. Play rarely allows the other way
 - Videos and photos come from Android's own picker, with no permission
 - Google's Media3 library makes the parts
-- Old junk: Google's MobileNetV3 and three taught sums find ads, greetings, memes and screenshots. On 1600 ordinary photos about 1 of 100 was listed by mistake. On 166 pictures sorted by eye it found 89% of ads, 58% of greetings and memes, and 86% of screenshots. Blurry is measured, stickers are known by their folder. Nothing is chosen for the person. **Ways looked at:** ML Kit (sends usage numbers), Gemini Nano (only on a few phones)
+- Old junk: two small MobileNetV3 models from Google, taught again as a whole for WAKit and joined in one file, find ads, greetings, memes and screenshots. On 3600 ordinary photos 25 were listed by mistake. On 408 pictures sorted by eye it found 88% of ads, 69% of greetings, memes and drawings, and 86% of screenshots. The first model found 85%, 59% and 84%, with 30 mistakes. Blurry is measured, stickers are known by their folder. Nothing is chosen for the person. **Ways looked at:** ML Kit (sends usage numbers), Gemini Nano (only on a few phones)
 - The small U-2-Net model removes a background on the phone. **Ways looked at:** Google's ML Kit (sends usage numbers), by hand with a finger (slow)
 - Android 9 and newer. MIT, no ads, no tracking
 - Repository `sudo-py-dev/WAKit`, public

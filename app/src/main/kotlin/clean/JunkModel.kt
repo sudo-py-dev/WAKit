@@ -13,24 +13,18 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
-import kotlin.math.exp
 
-/** Google's small model says what a photo is like, in 1024 numbers. */
-private const val MODEL = "mobilenet_v3_small.tflite"
-private const val LIKE = 1024
-
-/** Three sums over those numbers, taught with sorted photos: card, screenshot, and a photo to keep. */
-private const val SUMS = "junk.bin"
+/** Taught for WAKit. It gives three shares that add up to 1: card, screenshot, and a photo to keep. */
+private const val MODEL = "junk.tflite"
 private val ANSWERS = listOf(Junk.CARDS, Junk.SCREENSHOTS, null)
 
 /** So sure that about 1 of 100 ordinary photos is called junk. Lower finds more, and is wrong more often. */
-internal const val SURE = 0.8f
+internal const val SURE = 0.7f
 
 /** The model sees each photo in this size. */
 internal const val LOOK_PX = 224
 private const val BYTES = 4
 private const val THREADS = 2
-private const val BRIGHTEST = 255f
 
 /** The photo is measured in 8 x 8 parts. Soft skin and snow are near 9, so only less than this is really blurry. */
 private const val PARTS = 8
@@ -51,46 +45,32 @@ class JunkModel(
     assets: AssetManager,
 ) : Eye {
     private val model = Interpreter(assets.numbers(MODEL), Interpreter.Options().setNumThreads(THREADS))
-    private val sums = Sums(assets.numbers(SUMS))
     private val question = room(LOOK_PX * LOOK_PX * 3)
-    private val answer = room(LIKE)
+    private val answer = room(ANSWERS.size)
 
     override fun look(photo: Bitmap): Junk? {
         val dots = photo.dots()
         question.clear()
         dots.forEach { dot ->
-            question.putFloat(Color.red(dot) / BRIGHTEST)
-            question.putFloat(Color.green(dot) / BRIGHTEST)
-            question.putFloat(Color.blue(dot) / BRIGHTEST)
+            question.putFloat(Color.red(dot).toFloat())
+            question.putFloat(Color.green(dot).toFloat())
+            question.putFloat(Color.blue(dot).toFloat())
         }
         question.rewind()
         answer.clear()
         model.run(question, answer)
         answer.rewind()
-        val like = FloatArray(LIKE).also { answer.asFloatBuffer().get(it) }
-        return sums.junkOf(like) ?: Junk.BLURRY.takeIf { sharpness(dots) < BLURRY }
+        val shares = ANSWERS.map { answer.getFloat() }
+        return junkOf(shares) ?: Junk.BLURRY.takeIf { sharpness(dots) < BLURRY }
     }
 
     override fun close() = model.close()
 }
 
-/** For each answer the weight of each number, and then one number to add for each answer. */
-internal class Sums(
-    numbers: ByteBuffer,
-) {
-    private val weights = FloatArray(ANSWERS.size * (LIKE + 1)).also { numbers.asFloatBuffer().get(it) }
-
-    fun junkOf(like: FloatArray): Junk? {
-        val sums =
-            ANSWERS.indices.map { answer ->
-                like.indices.fold(weights[ANSWERS.size * LIKE + answer]) { sum, i ->
-                    sum + like[i] * weights[answer * LIKE + i]
-                }
-            }
-        val shares = sums.map { exp(it - sums.max()) }
-        val isJunk = 1 - shares.last() / shares.sum() > SURE
-        return if (isJunk) ANSWERS[sums.dropLast(1).run { indexOf(max()) }] else null
-    }
+/** What the three shares say. Null is a photo to keep. */
+internal fun junkOf(shares: List<Float>): Junk? {
+    val junk = shares.dropLast(1)
+    return if (1 - shares.last() > SURE) ANSWERS[junk.indexOf(junk.max())] else null
 }
 
 /** How much each dot differs from those around it, in the sharpest part of the photo. */

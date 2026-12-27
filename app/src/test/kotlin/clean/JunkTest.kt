@@ -5,8 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
-import androidx.test.core.app.ApplicationProvider
-import com.wakit.app.WakitApp
 import com.wakit.app.fit.samplePhoto
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
@@ -20,8 +18,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 
 /** Stands in for the model: it finds what the width of the photo says, and 9 is a photo to keep. */
 class WidthEye : Eye {
@@ -86,18 +82,11 @@ class JunkTest {
     }
 
     @Test
-    fun `the taught numbers say card, screenshot, and a photo to keep`() {
-        val app = ApplicationProvider.getApplicationContext<WakitApp>()
-        val bytes = checkNotNull(javaClass.getResourceAsStream("/like.bin")).use { it.readBytes() }
-        val like = FloatArray(bytes.size / 4)
-        ByteBuffer
-            .wrap(bytes)
-            .order(ByteOrder.LITTLE_ENDIAN)
-            .asFloatBuffer()
-            .get(like)
-        val sums = Sums(app.assets.numbers("junk.bin"))
-        val found = like.toList().chunked(1024).map { sums.junkOf(it.toFloatArray()) }
-        assertEquals(listOf(Junk.CARDS, Junk.SCREENSHOTS, null), found)
+    fun `only a sure answer is junk, and it is the bigger of the two kinds`() {
+        assertEquals(Junk.CARDS, junkOf(listOf(0.6f, 0.2f, 0.2f)))
+        assertEquals(Junk.SCREENSHOTS, junkOf(listOf(0.1f, 0.8f, 0.1f)))
+        assertEquals("Not sure enough", null, junkOf(listOf(0.6f, 0f, 0.4f)))
+        assertEquals(null, junkOf(listOf(0f, 0f, 1f)))
     }
 
     @Test
