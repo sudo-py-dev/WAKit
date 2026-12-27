@@ -30,6 +30,12 @@ class ReplacedTest {
         assertEquals(listOf("Secret" to null), look(listOf(hello, secret), listOf(hello, message("הודעה זו נמחקה", 9))))
 
     @Test
+    fun `it is found when WhatsApp takes it away and leaves the others`() {
+        assertEquals(listOf("Secret" to null), look(listOf(hello, secret), listOf(hello)))
+        assertEquals(listOf("Secret" to null), look(listOf(hello, secret), listOf(hello, message("New", 3))))
+    }
+
+    @Test
     fun `a changed message says to what`() =
         assertEquals(listOf("Secret" to "Better"), look(listOf(secret), listOf(message("Better", 2))))
 
@@ -37,6 +43,7 @@ class ReplacedTest {
     fun `new messages, and old ones that leave the notification, are not deleted`() {
         assertEquals(emptyList<Any>(), look(listOf(hello), listOf(hello, secret)))
         assertEquals(emptyList<Any>(), look(listOf(hello, secret), listOf(secret)))
+        assertEquals(emptyList<Any>(), look(listOf(hello, secret), listOf(secret, message("New", 3))))
         assertEquals(emptyList<Any>(), look(listOf(hello), listOf(message("At the same moment", 1, "Omer"))))
     }
 

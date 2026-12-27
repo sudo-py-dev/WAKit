@@ -4,6 +4,8 @@
 
 - A clearer bin: choose files, then press Restore or Delete. Before, chosen files could only be restored.
 - Choose all is now a row with a box above the files, and a second press chooses none.
+- Deleted messages works again: WhatsApp now takes a deleted message away without a word, and WAKit did not see that. When it can also mean that you read it, it says "Maybe deleted".
+- New in Deleted messages: All, with every message of the last 3 days.
 
 ## 1.0.1
 

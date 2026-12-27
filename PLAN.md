@@ -34,6 +34,8 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | You open the bin | A row chooses all or none. What is chosen can be restored, or deleted for good after a question | what is chosen in the bin can be restored or deleted, and Choose all works both ways |
 | The phone is full | The bin offers **Empty bin**, and says it cannot be undone | fullPhoneOffersEmpty, and says that it cannot be undone |
 | The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays, and choosing all takes only its copies |
+| The only message of a chat is deleted | WhatsApp takes its notification away, as when you read it. So it is shown as **Maybe deleted** | the only message of a chat that WhatsApp takes away is maybe deleted |
+| WAKit did not see that a message was deleted | It is still in **All**, for 3 days | a chat with several messages that goes away was read |
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
 | You press **Stop** in the middle | What is done stays done, and the rest stays chosen, so one press continues | a stop keeps what was moved, and the rest stays chosen to go on |
 | **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
@@ -67,7 +69,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Video parts | Finished parts | 24 hours, or until you save them | Only when you send |
 | Saved statuses | Copies in the gallery | Until you delete them | Only when you send |
 | Bin | Moved WhatsApp files | 7 days | No |
-| Messages from notifications | Text, sender, time | Deleted ones 30 days, the others 3 days to compare, or **Delete all** | No, and never in a backup |
+| Messages from notifications | Text, sender, time | Deleted ones 30 days, all others 3 days, or **Delete all** | No, and never in a backup |
 | List of WhatsApp's files | Names, sizes and fingerprints, no content, so Clean up opens at once | Until WAKit is removed | No, and never in a backup |
 | The newest version number | From GitHub, once a day, only in the GitHub version | The next answer | It asks GitHub, and sends nothing about the person |
 | Sticker packs | The stickers | Until you delete them | Only to WhatsApp |

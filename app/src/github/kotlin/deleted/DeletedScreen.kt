@@ -1,19 +1,14 @@
 package com.wakit.app.deleted
 
 import android.os.Build
-import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
 import com.wakit.app.ui.Centered
@@ -32,7 +26,6 @@ import com.wakit.app.ui.IconAction
 import com.wakit.app.ui.IconBadge
 import com.wakit.app.ui.LateLoading
 import com.wakit.app.ui.MainButton
-import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.QuietButton
 import com.wakit.app.ui.atEdge
@@ -53,7 +46,7 @@ private enum class Asking { DELETE, HELP }
 @Composable
 fun DeletedScreen(
     isOn: Boolean,
-    messages: List<Deleted>?,
+    kept: Kept?,
     actions: DeletedActions,
 ) {
     var asking by rememberSaveable { mutableStateOf<Asking?>(null) } // why: Compose keeps the open dialog in here
@@ -62,7 +55,7 @@ fun DeletedScreen(
         onBack = actions.onBack,
         action = {
             Row(Modifier.atEdge(end = true)) {
-                if (!messages.isNullOrEmpty()) {
+                if (!kept?.all.isNullOrEmpty() || !kept?.deleted.isNullOrEmpty()) {
                     IconAction(R.drawable.ic_delete, stringResource(R.string.delete_all)) { asking = Asking.DELETE }
                 }
                 if (isOn) {
@@ -77,9 +70,8 @@ fun DeletedScreen(
         bottom = if (isOn) null else ({ TurnOn(actions.onSwitch) { asking = Asking.HELP } }),
     ) { modifier ->
         when {
-            messages == null -> Centered(modifier) { LateLoading(stringResource(R.string.deleted_messages)) }
-            messages.isNotEmpty() -> MessageList(messages, modifier)
-            isOn -> Message(R.drawable.ic_visibility, stringResource(R.string.deleted_none), modifier)
+            kept == null -> Centered(modifier) { LateLoading(stringResource(R.string.deleted_messages)) }
+            isOn || kept.all.isNotEmpty() || kept.deleted.isNotEmpty() -> MessageLists(kept, modifier)
             else -> Explained(modifier)
         }
     }
@@ -127,38 +119,6 @@ private fun Fact(
     IconBadge(icon, tone)
     Text(text, Modifier.weight(1f))
 }
-
-@Composable
-private fun MessageList(
-    messages: List<Deleted>,
-    modifier: Modifier,
-) = LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(Space.m)) {
-    item { Text(stringResource(R.string.deleted_muted), color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    items(messages, key = { "${it.message}" }) { MessageCard(it) }
-}
-
-@Composable
-private fun MessageCard(deleted: Deleted) =
-    ChoiceCard {
-        val message = deleted.message
-        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-        Column {
-            Text(message.chatName, style = MaterialTheme.typography.titleMedium)
-            val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL
-            val time = DateUtils.formatDateTime(LocalContext.current, message.at, flags)
-            val who = message.sender.takeIf { it != message.chatName }
-            Text(
-                listOfNotNull(who, time).joinToString(" · ", transform = ::alone),
-                color = quiet,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        SelectionContainer { Text(message.text, style = MaterialTheme.typography.bodyLarge) }
-        if (deleted.now != null) Text(stringResource(R.string.changed_to, deleted.now), color = quiet)
-    }
-
-/** A name in another direction would jump into the middle of the date. */
-private fun alone(text: String) = "\u2068$text\u2069"
 
 /** Android 13 and newer: the way to allow it, step by step. */
 @Composable

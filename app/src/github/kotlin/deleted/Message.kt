@@ -12,10 +12,11 @@ data class Message(
     val text: String,
 )
 
-/** [now] is the new text, when the message was changed and not deleted. */
+/** [now] is the new text, when the message was changed and not deleted. Not [isSure]: it may only have been read. */
 data class Deleted(
     val message: Message,
     val now: String?,
+    val isSure: Boolean = true,
 )
 
 /** What WhatsApp writes in place of a deleted message. In another language the new text is shown as it is. */
@@ -26,6 +27,14 @@ internal fun isGone(text: String) = GONE.any { text.contains(it, ignoreCase = tr
 
 /** "Family (3 messages)" is the same chat as "Family". */
 private val COUNT = Regex("""\s*\(\d+[^)]*\)$""")
+
+/** The same for all that WhatsApp shows of one chat. [name] is only for a phone that tells nothing better. */
+fun chatOf(
+    app: String,
+    tag: String?,
+    notification: Notification,
+    name: String = "",
+) = "$app ${notification.shortcutId ?: tag ?: name}"
 
 /** The messages of a chat's notification. Your own are left out. Empty for calls, backups and all else. */
 fun messagesIn(
@@ -45,12 +54,13 @@ fun messagesIn(
                 .orEmpty()
                 .ifBlank { return@mapNotNull null }
         val name = group ?: sender
-        Message("$app ${notification.shortcutId ?: tag ?: name}", name, sender, it.timestamp, text)
+        Message(chatOf(app, tag, notification, name), name, sender, it.timestamp, text)
     }
 }
 
 /**
- * The messages that were replaced. WhatsApp keeps the time and the sender, and writes another text there.
+ * The messages that were replaced, where WhatsApp keeps the time and the sender and writes another text there,
+ * and those that went away while the others stayed.
  * [seen]: what was read before in this chat. [last]: what its notification showed the last time.
  */
 fun replaced(
@@ -72,7 +82,12 @@ fun replaced(
     // Should WhatsApp give it a new time: exactly one message went away, and "deleted" came
     val hasNewGone = now.any { isGone(it.text) && it !in seen }
     val away = last.filter { it !in now && !isGone(it.text) }
-    return if (hasNewGone && away.size == 1) listOf(Deleted(away.single(), null)) else emptyList()
+    if (hasNewGone && away.size == 1) return listOf(Deleted(away.single(), null))
+    // A full notification loses its oldest. So only one that is newer than a message that stayed was deleted
+    val oldest = now.filter { it in last }.minOfOrNull { it.at } ?: return emptyList()
+    // Another text at its time means that it was found before
+    val times = now.map { it.at to it.sender }.toSet()
+    return away.filter { it.at > oldest && (it.at to it.sender) !in times }.map { Deleted(it, null) }
 }
 
 private fun changeIn(new: List<String>) = new.last().takeUnless(::isGone)

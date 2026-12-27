@@ -25,7 +25,6 @@ import com.wakit.app.ui.SmallCard
 import com.wakit.app.ui.theme.Tone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** Tools that Google Play may not have. */
 val extraTools: List<@Composable (Modifier, open: () -> Unit) -> Unit> =
@@ -61,7 +60,7 @@ fun ExtraTool(
     onBack: () -> Unit,
 ) {
     val store = remember { MessageStore.of(activity) }
-    val messages by store.deleted.collectAsStateWithLifecycle()
+    val kept by store.kept.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val isOn = isReading()
 
@@ -80,11 +79,11 @@ fun ExtraTool(
     BackHandler(onBack = onBack)
     LaunchedEffect(isOn) {
         if (isOn) MessageAccess.connect(activity)
-        withContext(Dispatchers.IO) { store.look() }
     }
+    WhileShown(isShown = true) { scope.launch(Dispatchers.IO) { store.look() } }
     DeletedScreen(
         isOn,
-        messages,
+        kept,
         DeletedActions(
             onBack = onBack,
             onSwitch = ::openSwitch,

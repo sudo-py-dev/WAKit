@@ -93,7 +93,7 @@ Tap a sticker to crop it, rotate it, or turn on **Remove background**. A small m
 
 ## Deleted messages
 
-Only in the version from GitHub, because Google Play may refuse it. It is off until you turn it on. Then WAKit reads WhatsApp's notifications, and keeps the text of a message that someone deletes or changes. Everything stays on your phone. Muted chats, photos, and a chat that is open when the message comes are not shown.
+Only in the version from GitHub, because Google Play may refuse it. It is off until you turn it on. Then WAKit reads WhatsApp's notifications, and keeps the text of a message that someone deletes or changes for 30 days. **All** shows every message of the last 3 days. **Maybe deleted** means that WhatsApp took a message away, which it also does when you read the chat. Everything stays on your phone. Muted chats, photos, and a chat that is open when the message comes are not shown.
 
 ## Privacy
 

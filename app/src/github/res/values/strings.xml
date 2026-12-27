@@ -8,9 +8,14 @@
     <string name="delete_all">Delete all</string>
     <string name="delete_all_title">Delete all kept messages?</string>
     <string name="deleted_reads">It reads only WhatsApp notifications, and only from the moment you turn it on. When someone deletes a message, you still see its text here.</string>
-    <string name="deleted_keeps">Everything stays on this phone. Deleted messages are kept for 30 days. The others are kept for 3 days, only to compare.</string>
+    <string name="deleted_keeps">Everything stays on this phone. Deleted messages are kept for 30 days. All others are kept for 3 days.</string>
     <string name="deleted_muted">Muted chats, photos and videos are not shown, because WhatsApp sends no text for them. A chat that is open when the message comes is not shown either.</string>
     <string name="deleted_none">It is on. No message was deleted yet.</string>
+    <string name="only_deleted">Deleted</string>
+    <string name="maybe_deleted">Maybe deleted</string>
+    <string name="maybe_about">Maybe deleted: WhatsApp took the message away. It does that too when you read the chat.</string>
+    <string name="all_about">All messages of the last 3 days that came as a notification.</string>
+    <string name="all_none">It is on. No message came yet.</string>
     <string name="changed_to">Changed to: %1$s</string>
     <string name="switch_blocked">Android blocks the switch?</string>
     <string name="switch_blocked_steps">1. Try the switch once.\n2. Open the page of WAKit.\n3. Press the three dots at the top, then \"Allow restricted settings\".\n4. Come back and press \"Turn on\" again.</string>

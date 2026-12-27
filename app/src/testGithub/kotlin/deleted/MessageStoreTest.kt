@@ -1,6 +1,7 @@
 package com.wakit.app.deleted
 
 import android.app.Notification
+import android.database.sqlite.SQLiteDatabase
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import org.junit.After
@@ -51,7 +52,12 @@ class MessageStoreTest {
         show("Secret" to time)
         val again = MessageStore(app) { time }
         again.add(messagesIn("com.whatsapp", "1", notification("This message was deleted" to time)))
-        assertEquals(listOf("Secret"), again.deleted.value?.map { it.message.text })
+        assertEquals(
+            listOf("Secret"),
+            again.kept.value
+                ?.deleted
+                ?.map { it.message.text },
+        )
         again.close()
     }
 
@@ -74,14 +80,24 @@ class MessageStoreTest {
         show("This message was deleted" to time)
         time += TimeUnit.DAYS.toMillis(29)
         store.look()
-        assertEquals(1, store.deleted.value?.size)
+        assertEquals(
+            1,
+            store.kept.value
+                ?.deleted
+                ?.size,
+        )
         time += TimeUnit.DAYS.toMillis(2)
         store.look()
-        assertEquals(0, store.deleted.value?.size)
+        assertEquals(
+            0,
+            store.kept.value
+                ?.deleted
+                ?.size,
+        )
         show("Second" to time)
         show("This message was deleted" to time)
         store.clear()
-        assertEquals(emptyList<Deleted>(), store.deleted.value)
+        assertEquals(Kept(emptyList(), emptyList()), store.kept.value)
     }
 
     @Test
@@ -89,5 +105,54 @@ class MessageStoreTest {
         show("Secret" to time)
         assertTrue(app.noBackupFilesDir.resolve("messages.db").isFile)
         assertFalse(MessageAccess.isOn(app))
+    }
+
+    private val chat = chatOf("com.whatsapp", "1", notification("x" to 1L))
+
+    private fun fates() =
+        store.kept.value
+            ?.deleted
+            ?.map { it.message.text to it.isSure }
+
+    @Test
+    fun `the only message of a chat that WhatsApp takes away is maybe deleted`() {
+        show("Test" to time)
+        store.takenAway(chat)
+        assertEquals(listOf("Test" to false), fates())
+        show("Test" to time)
+        store.look()
+        assertEquals("It came back", emptyList<Any>(), fates())
+        store.takenAway(chat)
+        show("This message was deleted" to time)
+        assertEquals("Now it is sure", listOf("Test" to true), fates())
+    }
+
+    @Test
+    fun `a chat with several messages that goes away was read`() {
+        show("One" to time, "Two" to time + 1)
+        store.takenAway(chat)
+        store.takenAway("com.whatsapp unknown")
+        store.look()
+        assertEquals(emptyList<Any>(), fates())
+        assertEquals(
+            listOf("Two", "One"),
+            store.kept.value
+                ?.all
+                ?.map { it.text },
+        )
+    }
+
+    @Test
+    fun `the messages of version 1_0_1 stay after the update`() {
+        val file = app.noBackupFilesDir.resolve("messages.db").path
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            val message = "chat TEXT, name TEXT, sender TEXT, at INTEGER, text TEXT"
+            db.execSQL("CREATE TABLE seen ($message, UNIQUE(chat, sender, at, text))")
+            db.execSQL("CREATE TABLE deleted ($message, now TEXT, found INTEGER, UNIQUE(chat, sender, at, text))")
+            db.execSQL("INSERT INTO deleted VALUES ('c', 'Dana', 'Dana', $time, 'Old', NULL, $time)")
+            db.version = 1
+        }
+        store.look()
+        assertEquals(listOf("Old" to true), fates())
     }
 }
