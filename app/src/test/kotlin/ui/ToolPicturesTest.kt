@@ -16,6 +16,8 @@ import com.wakit.app.clean.FilesScreen
 import com.wakit.app.clean.Moving
 import com.wakit.app.clean.Shelf
 import com.wakit.app.clean.sampleFiles
+import com.wakit.app.crash.CrashScreen
+import com.wakit.app.crash.crashReport
 import com.wakit.app.fit.Back
 import com.wakit.app.fit.FitActions
 import com.wakit.app.fit.FitScreen
@@ -88,6 +90,11 @@ class ToolPicturesTest(
 
     @Test fun counting() =
         draw("clean-3-counting") { CleanScreen(cleaning.copy(copies = null, isCounting = true), both, cleanActions) }
+
+    @Test fun crash() =
+        draw(
+            "crash-1",
+        ) { CrashScreen(crashReport(IllegalStateException(), "STATUS"), {}, {}, { true }) }
 
     @Test fun videoButtons() =
         draw("status-8-playing") {

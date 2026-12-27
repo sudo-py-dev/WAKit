@@ -13,3 +13,12 @@ fun ExtraTool(
     say: Say,
     onBack: () -> Unit,
 ) = Unit
+
+/** Google Play updates the app itself. */
+@Composable
+@Suppress("UNUSED_PARAMETER") // the same
+fun UpdateNotice(onLink: (String) -> Unit) = Unit
+
+@Composable
+@Suppress("UNUSED_PARAMETER") // the same
+fun UpdateSettings(onLink: (String) -> Unit) = Unit

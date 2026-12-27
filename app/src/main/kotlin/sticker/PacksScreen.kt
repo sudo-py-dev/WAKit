@@ -92,7 +92,7 @@ private fun PackCard(
     pack.name,
     pluralStringResource(R.plurals.stickers_count, pack.stickers.size, pack.stickers.size),
     { actions.onOpen(pack) },
-    Tone.ROSE,
+    tone = Tone.ROSE,
 ) {
     if (pack.stickers.isNotEmpty()) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {

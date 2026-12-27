@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Asks GitHub for the number of the newest version. Google Play updates its own app -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application>
         <!-- Off until the person turns it on in Android's settings. Only Android can call it -->
         <service

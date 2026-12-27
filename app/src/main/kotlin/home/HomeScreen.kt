@@ -54,6 +54,7 @@ class HomeActions(
 fun HomeScreen(
     last: SplitState,
     actions: HomeActions,
+    notice: @Composable () -> Unit = {},
 ) = Page(
     stringResource(R.string.app_name),
     action = {
@@ -66,6 +67,7 @@ fun HomeScreen(
         modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l),
         Arrangement.spacedBy(Space.m),
     ) {
+        notice()
         val colors = MaterialTheme.colorScheme
         BigCard(
             R.drawable.ic_content_cut,
@@ -89,7 +91,7 @@ fun HomeScreen(
             stringResource(R.string.clean_up),
             stringResource(R.string.clean_up_about),
             { actions.onOpen(Screen.CLEAN) },
-            Tone.AMBER,
+            tone = Tone.AMBER,
         )
         Beside(
             {

@@ -16,4 +16,14 @@
     <string name="switch_blocked_steps">1. Try the switch once.\n2. Open the page of WAKit.\n3. Press the three dots at the top, then \"Allow restricted settings\".\n4. Come back and press \"Turn on\" again.</string>
     <string name="open_app_page">Open the page</string>
     <string name="no_settings">Android did not open its settings.</string>
+    <string name="updates">Updates</string>
+    <string name="update_title">WAKit %1$s is ready</string>
+    <string name="later">Later</string>
+    <string name="download">Download</string>
+    <string name="update_by_itself">Check by itself</string>
+    <string name="update_by_itself_about">Once a day. It asks only GitHub, and sends nothing about you.</string>
+    <string name="update_look">Check for updates</string>
+    <string name="update_looking">Checking</string>
+    <string name="update_newest">You have the newest version.</string>
+    <string name="update_failed">No answer. Check the internet, then try again.</string>
 </resources>

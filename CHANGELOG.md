@@ -1,5 +1,16 @@
 # Changes
 
+## 0.0.3
+
+- Open a chat with a number that is not in your contacts.
+- Fit photo: a whole photo in your status, with nothing cut off.
+- Stickers: make packs for WhatsApp from your photos.
+- Deleted messages: see the text of a message that was deleted. Only in the version from GitHub, and off until you turn it on.
+- A new look, with bigger icons and even sizes. A status video fills the whole screen.
+- Clean up opens at once, and reads only what is new.
+- The version from GitHub says when a new version is there.
+- After a crash you see a report, and nothing is sent until you send it.
+
 ## 0.0.2
 
 - Status saver: see the statuses that you watched, and keep photos and videos in your gallery.

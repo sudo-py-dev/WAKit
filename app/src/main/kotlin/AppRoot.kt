@@ -14,6 +14,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,6 +27,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import com.wakit.app.crash.Place
 import com.wakit.app.settings.SettingsActions
 import com.wakit.app.settings.chooseLanguage
 import com.wakit.app.settings.chosenLanguage
@@ -116,6 +118,7 @@ fun AppRoot(
         if (stack.top == Screen.SPLIT) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { openWhatsApp() }
     }
 
+    SideEffect { Place.screen = stack.top.name }
     AppTheme(settings.appearance) {
         Box(Modifier.fillMaxSize()) {
             AppScreens(

@@ -36,6 +36,10 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 
+| A new version is on GitHub | A small card on the first screen, with Download and Later. Never in the Google Play version | a new version is shown until Later |
+| No internet, or a strange answer | Nothing is shown. Only "Check for updates" says so | no internet is quiet, and asked again |
+| WAKit crashes | A calm screen with the report: Open again, Copy, Report on GitHub. Nothing is sent by itself | the report has no message of the error |
+
 ## Screens
 
 | Screen | What is on it | Main button |
@@ -61,6 +65,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Bin | Moved WhatsApp files | 7 days | No |
 | Messages from notifications | Text, sender, time | Deleted ones 30 days, the others 3 days to compare, or **Delete all** | No, and never in a backup |
 | List of WhatsApp's files | Names, sizes and fingerprints, no content, so Clean up opens at once | Until WAKit is removed | No, and never in a backup |
+| The newest version number | From GitHub, once a day, only in the GitHub version | The next answer | It asks GitHub, and sends nothing about the person |
 | Sticker packs | The stickers | Until you delete them | Only to WhatsApp |
 
 ## Look

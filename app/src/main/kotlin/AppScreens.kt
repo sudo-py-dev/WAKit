@@ -85,7 +85,7 @@ fun AppScreens(
                     onLast = { stack.open(Screen.SPLIT) },
                     onOpen = stack::open,
                 ),
-            )
+            ) { UpdateNotice(onLink) }
         Screen.SPLIT -> SplitScreen(shown.opening, shown.split, shown.installed.isNotEmpty(), splitActions)
         Screen.STATUS -> StatusScreen(shown.status, shown.installed, statusActions)
         Screen.CLEAN -> CleanScreen(shown.clean, shown.installed, cleanActions)
@@ -98,7 +98,7 @@ fun AppScreens(
                 onBack = stack::back,
                 onFeedback = { onLink("$REPOSITORY/issues/new/choose") },
                 onAbout = { stack.open(Screen.ABOUT) },
-            )
+            ) { UpdateSettings(onLink) }
         Screen.ABOUT -> AboutScreen(stack::back, onLink)
     }
 }

@@ -50,6 +50,13 @@
                 <data android:mimeType="video/*" />
             </intent-filter>
         </activity>
+        <!-- In a process of its own, because the one of the app just ended -->
+        <activity
+            android:name=".crash.CrashActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:process=":crash"
+            android:taskAffinity="" />
         <service
             android:name=".split.SplitService"
             android:exported="false"

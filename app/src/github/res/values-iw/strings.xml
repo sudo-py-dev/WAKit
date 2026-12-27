@@ -16,4 +16,14 @@
     <string name="switch_blocked_steps">1. מנסים את המתג פעם אחת.\n2. פותחים את הדף של WAKit.\n3. לוחצים על שלוש הנקודות למעלה, ואז על \"אישור הגדרות מוגבלות\".\n4. חוזרים ולוחצים שוב על \"הפעלה\".</string>
     <string name="open_app_page">פתיחת הדף</string>
     <string name="no_settings">ההגדרות של Android לא נפתחו.</string>
+    <string name="updates">עדכונים</string>
+    <string name="update_title">WAKit %1$s מוכנה</string>
+    <string name="later">אחר כך</string>
+    <string name="download">הורדה</string>
+    <string name="update_by_itself">בדיקה אוטומטית</string>
+    <string name="update_by_itself_about">פעם ביום. השאלה נשלחת רק ל-GitHub, בלי שום מידע עליך.</string>
+    <string name="update_look">חיפוש עדכונים</string>
+    <string name="update_looking">בבדיקה</string>
+    <string name="update_newest">זו הגרסה החדשה ביותר.</string>
+    <string name="update_failed">אין תשובה. כדאי לבדוק את האינטרנט ולנסות שוב.</string>
 </resources>

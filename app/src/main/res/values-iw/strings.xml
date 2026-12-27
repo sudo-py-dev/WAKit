@@ -64,7 +64,7 @@
     <string name="source_code">קוד המקור</string>
     <string name="license">רישיון</string>
     <string name="privacy">פרטיות</string>
-    <string name="privacy_text">שום דבר לא יוצא מהטלפון מעצמו. בלי פרסומות ובלי חשבון.</string>
+    <string name="privacy_text">הקבצים וההודעות נשארים בטלפון עד ששולחים אותם. בלי פרסומות ובלי חשבון.</string>
     <string name="no_browser">אין אפליקציה שיכולה לפתוח את הקישור.</string>
     <string name="close">סגירה</string>
     <string name="undo">ביטול הפעולה</string>
@@ -184,6 +184,14 @@
     <string name="video_place">מיקום בסרטון</string>
     <string name="counting">הקבצים נספרים. המספרים עוד גדלים.</string>
     <string name="video_broken">אי אפשר לנגן את הסרטון הזה.</string>
+    <string name="crash_title">הייתה תקלה ב-WAKit</string>
+    <string name="crash_about">WAKit נסגרה מעצמה. הקבצים שלך בטוחים. הדוח הזה עוזר לתקן. אין בו שמות, קבצים או הודעות, ושום דבר לא נשלח עד ששולחים אותו.</string>
+    <string name="crash_report">דוח</string>
+    <string name="crash_no_browser">לא נפתח דפדפן. אפשר להעתיק את הדוח.</string>
+    <string name="open_again">פתיחה מחדש</string>
+    <string name="copy">העתקה</string>
+    <string name="copied">הועתק</string>
+    <string name="report_on_github">דיווח ב-GitHub</string>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>
         <item quantity="two">%d חלקים</item>

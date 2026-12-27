@@ -19,16 +19,21 @@ Tools for WhatsApp on Android. What it does, and what comes in which version, is
 app/src/main/kotlin/
   MainActivity, AppRoot     Android: the picker, permissions, WhatsApp, links
   AppScreens                which screen is on top, and Back
-  StatusTool, CleanTool     Android for these two tools: messages, sharing, permission
+  ...Tool                   Android for one tool: messages, sharing, permission
   home/  settings/          one folder for each feature
   folder/                   access to WhatsApp's folder, and what is in it (FileTree)
-  status/  clean/           Status saver, and Clean up with its Bin
+  status/  clean/           Status saver, and Clean up with its Bin and Memory (what was read before)
+  chat/  fit/  sticker/     Open a chat, Fit photo, Stickers (StickerProvider is what WhatsApp reads)
+  crash/                    the screen after a crash, in a process of its own
   split/                    SplitPlan (where to cut), Splitter (the work), Media3PartMaker (one part), its screens
   share/                    WhatsApp and its intents, and the album in the gallery
   ui/                       parts used by two screens or more, and theme/
+app/src/github/kotlin/
+  Extra, UpdateTool         what `play` has only as empty functions of the same names
+  deleted/  update/         Deleted messages, and the question to GitHub for a new version
 ```
 
-Builds: `github` has everything. `play` leaves out what Google Play may refuse.
+Builds: `github` has everything. `play` leaves out what Google Play may refuse, and has no internet permission. Its empty functions are in `app/src/play/kotlin/Extra.kt`.
 
 ## Rules
 

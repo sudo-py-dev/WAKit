@@ -15,8 +15,8 @@ android {
         applicationId = "com.wakit.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.0.2"
+        versionCode = 3
+        versionName = "0.0.3"
         buildConfigField("String", "LANGUAGES", "\"${languages.joinToString(",")}\"")
     }
     androidResources {
@@ -34,7 +34,8 @@ android {
     }
     flavorDimensions += "store"
     productFlavors {
-        // why: Google Play may refuse an app that reads notifications, so Deleted messages is only in github
+        // why: Google Play may refuse an app that reads notifications, so Deleted messages is only in github.
+        // Updates too: Google Play brings its own
         create("github") { isDefault = true }
         create("play")
     }

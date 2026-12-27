@@ -139,7 +139,7 @@ private fun ShelfRow(
     stringResource(shelf.title),
     files?.let { pluralStringResource(R.plurals.files, it.size, it.size) } ?: stringResource(R.string.comparing),
     onClick,
-    if (shelf == Shelf.COPIES) Tone.ROSE else shelf.kind.tone,
+    tone = if (shelf == Shelf.COPIES) Tone.ROSE else shelf.kind.tone,
     value = files?.let { list -> size(list.sumOf { it.size }) },
     isInGroup = true,
 )

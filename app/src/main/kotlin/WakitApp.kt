@@ -2,6 +2,7 @@ package com.wakit.app
 
 import android.app.Application
 import androidx.datastore.preferences.preferencesDataStore
+import com.wakit.app.crash.CrashActivity
 import com.wakit.app.folder.FolderAccess
 import com.wakit.app.settings.SettingsStore
 import com.wakit.app.share.Album
@@ -49,6 +50,9 @@ class WakitApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // The crash screen has a process of its own. It must not touch the parts of a video
+        if (getProcessName() != packageName) return
+        CrashActivity.watch(this)
         restored.start()
     }
 }

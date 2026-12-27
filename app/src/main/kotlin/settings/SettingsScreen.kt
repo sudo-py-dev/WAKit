@@ -40,6 +40,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onFeedback: () -> Unit,
     onAbout: () -> Unit,
+    updates: @Composable () -> Unit = {},
 ) {
     var open by rememberSaveable { mutableStateOf<Open?>(null) } // why: Compose keeps what is open in here
     Page(stringResource(R.string.settings), onBack = onBack) { modifier ->
@@ -74,6 +75,7 @@ fun SettingsScreen(
                     open = Open.SEND_WITH
                 }
             }
+            updates()
             SettingsGroup(stringResource(R.string.support)) {
                 SettingsRow(
                     R.drawable.ic_feedback,

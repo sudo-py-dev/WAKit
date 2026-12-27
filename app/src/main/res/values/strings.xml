@@ -67,7 +67,7 @@
     <string name="source_code">Source code</string>
     <string name="license">License</string>
     <string name="privacy">Privacy</string>
-    <string name="privacy_text">Nothing leaves your phone by itself. No ads, no account.</string>
+    <string name="privacy_text">Your files and messages stay on your phone until you send them. No ads, no account.</string>
     <string name="no_browser">No app can open this link.</string>
     <string name="close">Close</string>
     <string name="undo">Undo</string>
@@ -188,6 +188,14 @@
     <string name="video_place">Place in the video</string>
     <string name="counting">Counting files. The numbers still grow.</string>
     <string name="video_broken">This video cannot be played.</string>
+    <string name="crash_title">WAKit had a problem</string>
+    <string name="crash_about">WAKit closed by itself. Your files are safe. This report helps to repair it. It has no names, files or messages, and nothing is sent until you send it.</string>
+    <string name="crash_report">Report</string>
+    <string name="crash_no_browser">No browser opened. Copy the report instead.</string>
+    <string name="open_again">Open again</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="report_on_github">Report on GitHub</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>

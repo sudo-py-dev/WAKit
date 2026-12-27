@@ -39,14 +39,16 @@ fun RowCard(
     title: String,
     about: String?,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     tone: Tone = Tone.BLUE,
     value: String? = null,
     isInGroup: Boolean = false,
     @DrawableRes end: Int = R.drawable.ic_chevron_right,
+    control: (@Composable () -> Unit)? = null,
     below: @Composable () -> Unit = {},
 ) = Surface(
     onClick,
-    Modifier.fillMaxWidth(),
+    modifier.fillMaxWidth(),
     shape = if (isInGroup) RectangleShape else RoundedCornerShape(Corner.card),
     color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
@@ -66,7 +68,11 @@ fun RowCard(
                 if (value != null && isBigText) Text(value, style = MaterialTheme.typography.titleMedium)
             }
             if (value != null && !isBigText) Text(value, style = MaterialTheme.typography.titleMedium)
-            Icon(painterResource(end), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (control != null) {
+                control()
+            } else {
+                Icon(painterResource(end), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         below()
     }

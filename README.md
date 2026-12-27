@@ -32,9 +32,25 @@ Saved ones are in your gallery, in the album WAKit. Nothing is saved by itself.
 
 See what uses the space, and choose files yourself. Of files that are there twice, the oldest stays. Deleted files wait 7 days in the bin, and **Undo** brings them back. The bin is inside WhatsApp's folder, so removing WhatsApp removes it too. A deleted file does not open in its chat any more.
 
+## Open a chat
+
+Choose the country, type or paste a number, and press **Open chat**. The number is not saved anywhere.
+
+## Fit photo
+
+Choose a photo. All of it fits in your status, with a blurred, a white, a black or a matching background.
+
+## Stickers
+
+Press **New pack** and choose 3 to 30 photos. Crop them if you like, then press **Add to WhatsApp**.
+
+## Deleted messages
+
+Only in the version from GitHub, because Google Play may refuse it. It is off until you turn it on. Then WAKit reads WhatsApp's notifications, and keeps the text of a message that someone deletes or changes. Everything stays on your phone. Muted chats, photos, and a chat that is open when the message comes are not shown.
+
 ## Privacy
 
-Nothing leaves your phone by itself. WAKit has no internet permission, no ads and no tracking. It cannot read your chats. Parts are removed after a day.
+Your files and messages never leave your phone by themselves. No ads and no tracking. WAKit cannot open your chats. Only Deleted messages, when you turn it on, reads WhatsApp's notifications. The version from GitHub uses the internet for one thing: once a day it asks GitHub for the number of the newest version. You can turn that off in Settings. The version from Google Play has no internet permission at all. After a crash you see a report, and nothing is sent until you send it. Parts are removed after a day.
 
 | Permission | Why |
 |---|---|
@@ -43,6 +59,8 @@ Nothing leaves your phone by itself. WAKit has no internet permission, no ads an
 | Keep awake | The video goes on when the screen is off |
 | Notifications | To say that the parts are ready. You can refuse it |
 | Storage, only on Android 9 | To save to the gallery |
+| Internet, only from GitHub | To see that a new version is there |
+| Reading notifications, only from GitHub, and only when you turn it on | Deleted messages |
 
 ## For developers
 
