@@ -38,6 +38,12 @@ class JunkFinder(
                 Junk.entries.find { it.name == mark }?.let { file.id to it }
             }.toMap()
 
+    /** So the next look starts from nothing. */
+    fun forget(
+        files: List<WhatsAppFile>,
+        memory: Memory,
+    ) = files.forEach { memory.prints.remove(it.lookKey) }
+
     /** Each photo is looked at only once: what was found stays in [memory]. The oldest are first. */
     suspend fun look(
         files: List<WhatsAppFile>,

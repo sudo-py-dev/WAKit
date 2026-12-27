@@ -5,17 +5,23 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.R
 import com.wakit.app.folder.AppSwitch
 import com.wakit.app.folder.BeforeFiles
@@ -37,7 +43,7 @@ class CleanActions(
     val onMoveToBin: () -> Unit = {},
     val onPutBack: () -> Unit = {},
     val onEmptyBin: () -> Unit = {},
-    val onFindJunk: () -> Unit = {},
+    val onFindJunk: (again: Boolean) -> Unit = {},
     val onStopMoving: () -> Unit = {},
     val onStopSearch: () -> Unit = {},
     val onMonths: (Int) -> Unit = {},
@@ -61,7 +67,19 @@ val Shelf.title get() =
     }
 
 @get:DrawableRes
-private val Shelf.icon get() = junk?.icon ?: if (this == Shelf.COPIES) R.drawable.ic_copy else kind.icon
+private val Shelf.icon get() =
+    when (this) {
+        Shelf.COPIES -> R.drawable.ic_copy
+        Shelf.BIGGEST -> R.drawable.ic_hard_drive
+        else -> junk?.icon ?: kind.icon
+    }
+
+private val Shelf.tone get() =
+    when (this) {
+        Shelf.COPIES -> Tone.ROSE
+        Shelf.BIGGEST -> Tone.BLUE
+        else -> junk?.tone ?: kind.tone
+    }
 
 /** What is open over the overview. A list of old junk opens over [JUNK]. */
 private enum class Part { OVERVIEW, BIN, JUNK }
@@ -110,10 +128,16 @@ private fun Overview(
     onBack = actions.onBack,
     action = { AppSwitch(state.app, installed, actions.onApp) },
     bottom = {
+        Text(
+            stringResource(R.string.old_junk_about),
+            Modifier.fillMaxWidth().padding(bottom = Space.s),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
         MainButton(
-            R.drawable.ic_cleaning_services,
-            stringResource(R.string.review_biggest),
-            { open(Part.OVERVIEW, Shelf.BIGGEST) },
+            R.drawable.ic_auto_delete,
+            stringResource(R.string.find_old_junk),
+            { open(Part.JUNK, null) },
             enabled = state.files.isNotEmpty(),
         )
     },
@@ -127,14 +151,8 @@ private fun Overview(
             }
         }
         Group {
-            RowCard(
-                R.drawable.ic_auto_delete,
-                stringResource(R.string.old_junk),
-                stringResource(R.string.old_junk_about),
-                { open(Part.JUNK, null) },
-                tone = Tone.AMBER,
-                isInGroup = true,
-            )
+            val biggest = remember(state.files) { state.on(Shelf.BIGGEST) }
+            ShelfRow(Shelf.BIGGEST, biggest) { open(Part.OVERVIEW, Shelf.BIGGEST) }
             ShelfRow(Shelf.COPIES, state.extraCopies.takeIf { state.copies != null }) {
                 open(Part.OVERVIEW, Shelf.COPIES)
             }
@@ -161,7 +179,7 @@ internal fun ShelfRow(
     stringResource(shelf.title),
     files?.let { pluralStringResource(R.plurals.files, it.size, it.size) } ?: stringResource(R.string.comparing),
     onClick,
-    tone = shelf.junk?.tone ?: if (shelf == Shelf.COPIES) Tone.ROSE else shelf.kind.tone,
+    tone = shelf.tone,
     value = files?.let { list -> size(list.sumOf { it.size }) },
     isInGroup = true,
 )

@@ -107,7 +107,6 @@
     <string name="same_file_twice">The same file twice</string>
     <string name="comparing">Comparing files</string>
     <string name="biggest_files">Biggest files</string>
-    <string name="review_biggest">Review the biggest files</string>
     <string name="nothing_chosen">Nothing is chosen for you. You see each file first.</string>
     <string name="bin">Bin</string>
     <string name="no_files">No files here.</string>
@@ -205,7 +204,7 @@
     <string name="rotate_quarter">Turn right</string>
     <string name="degrees">\u2066%1$d°\u2069</string>
     <string name="old_junk">Old junk</string>
-    <string name="old_junk_about">Ads, greetings, stickers and more</string>
+    <string name="old_junk_about">Old ads, greetings, memes, screenshots, blurry photos and stickers</string>
     <string name="older_than">Older than, in months</string>
     <string name="looking_at_photos">Looking at photo %1$d of %2$d</string>
     <string name="junk_is_a_guess">WAKit looks at the photos on your phone and guesses. It can be wrong, so nothing is chosen for you.</string>
@@ -218,6 +217,8 @@
     <string name="go_on">Continue</string>
     <string name="deleting">Deleting %1$d of %2$d</string>
     <string name="saving_of">Saving %1$d of %2$d</string>
+    <string name="find_old_junk">Find old junk</string>
+    <string name="scan_again">Scan again</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>

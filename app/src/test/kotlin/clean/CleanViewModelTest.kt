@@ -311,6 +311,17 @@ class CleanViewModelTest {
                     .on(Shelf.OLD_CARDS)
                     .size,
             )
+            tree.write("WhatsApp Images/c.jpg", "came meanwhile", changed = 3_000)
+            model.findJunk(again = true)
+            advanceUntilIdle()
+            model.findJunk() // the screen asks again when there are other files
+            advanceUntilIdle()
+            assertEquals(
+                2,
+                model.state.value
+                    .on(Shelf.OLD_CARDS)
+                    .size,
+            )
             model.stopSearch()
             model.setMonths(12)
             assertEquals(false, model.state.value.isSearchStopped)

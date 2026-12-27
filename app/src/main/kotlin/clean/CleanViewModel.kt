@@ -89,8 +89,8 @@ class CleanViewModel(
             )
         }
 
-    /** Looks at the old photos that it does not know yet. What it finds is on the screen at once. */
-    fun findJunk() {
+    /** Looks at the old photos that it does not know yet, or [again] at all. What it finds is on the screen at once. */
+    fun findJunk(again: Boolean = false) {
         if (state.value.moving != null || state.value.stage != Stage.READY) return
         searching?.cancel()
         _state.update { it.copy(isSearchStopped = false) }
@@ -98,6 +98,7 @@ class CleanViewModel(
             viewModelScope.launch {
                 val (app, files, before) = state.value.run { Triple(app, files, before) }
                 val memory = memoryOf(app)
+                if (again) finder.forget(files, memory)
 
                 fun show(search: Steps?) =
                     finder.known(files, memory).let { known ->
@@ -110,6 +111,7 @@ class CleanViewModel(
                     withContext(NonCancellable + io) { memory.save() }
                 }
             }
+        if (again) look()
     }
 
     /** What was found until now stays. */

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.ui.theme.AppTheme
@@ -82,7 +83,7 @@ class CleanScreenTest {
     @Test
     fun `Back closes one thing at a time`() {
         show()
-        compose.onNodeWithText("Review the biggest files").performClick()
+        compose.onNodeWithText("Biggest files").performScrollTo().performClick()
         compose.onNodeWithContentDescription(files[0].name, substring = true).performClick()
         compose.onNodeWithText("1 chosen").assertIsDisplayed()
         compose.runOnUiThread { back() }
@@ -90,6 +91,20 @@ class CleanScreenTest {
         assertEquals(emptySet<String>(), state.chosen)
         compose.runOnUiThread { back() }
         compose.onNodeWithText("Clean up").assertIsDisplayed()
+    }
+
+    @Test
+    fun `old junk is one press away, and Scan again looks at all photos`() {
+        val asked = mutableListOf<Boolean>()
+        compose.setContent {
+            AppTheme(Appearance.LIGHT) {
+                CleanScreen(state, listOf(WhatsApp.REGULAR), CleanActions(onFindJunk = { asked += it }))
+            }
+        }
+        compose.onNodeWithText("Find old junk").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Scan again").performClick()
+        assertEquals(listOf(false, true), asked)
     }
 
     @Test

@@ -51,7 +51,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Split video | Preview, length (30, 60, 90, Other), quality, parts, progress | Send to WhatsApp |
 | Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
 | One status | Photo or video, swipe, Post again, Share | Save |
-| Clean up | Space used, five kinds with sizes, Old junk, the same file twice, Bin | Review the biggest files |
+| Clean up | Space used, five kinds with sizes, the biggest files, the same file twice, Bin | Find old junk |
 | Files | Pictures with size and date, nothing chosen before | Move to bin |
 | Open a chat | Country, number, optional message | Open chat |
 | Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |

@@ -55,12 +55,15 @@ internal fun JunkScreen(
             val text = stringResource(R.string.looking_at_photos, state.search.done, state.search.total)
             ProgressLine(text, state.search, actions.onStopSearch)
         } else if (state.isSearchStopped) {
-            SideButton(R.drawable.ic_play_arrow, stringResource(R.string.go_on), actions.onFindJunk)
+            SideButton(R.drawable.ic_play_arrow, stringResource(R.string.go_on), { actions.onFindJunk(false) })
+        } else {
+            SideButton(R.drawable.ic_refresh, stringResource(R.string.scan_again), { actions.onFindJunk(true) })
         }
     },
 ) { modifier ->
-    LaunchedEffect(state.months, state.isCounting, state.moving == null) {
-        if (!state.isSearchStopped) actions.onFindJunk()
+    // While it still counts, the files change all the time
+    LaunchedEffect(state.months, state.files.takeIf { !state.isCounting }, state.moving == null) {
+        if (!state.isSearchStopped) actions.onFindJunk(false)
     }
     Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
         ChoiceCard {

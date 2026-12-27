@@ -104,7 +104,6 @@
     <string name="same_file_twice">אותו קובץ פעמיים</string>
     <string name="comparing">הקבצים מושווים</string>
     <string name="biggest_files">הקבצים הגדולים</string>
-    <string name="review_biggest">מעבר על הקבצים הגדולים</string>
     <string name="nothing_chosen">שום דבר לא נבחר מראש. קודם רואים כל קובץ.</string>
     <string name="bin">פח</string>
     <string name="no_files">אין כאן קבצים.</string>
@@ -201,7 +200,7 @@
     <string name="rotate_quarter">סיבוב ימינה</string>
     <string name="degrees">\u2066%1$d°\u2069</string>
     <string name="old_junk">זבל ישן</string>
-    <string name="old_junk_about">פרסומות, ברכות, סטיקרים ועוד</string>
+    <string name="old_junk_about">פרסומות, ברכות, ממים, צילומי מסך, תמונות מטושטשות וסטיקרים ישנים</string>
     <string name="older_than">ישן יותר מכמה חודשים</string>
     <string name="looking_at_photos">תמונה %1$d מתוך %2$d בבדיקה</string>
     <string name="junk_is_a_guess">WAKit בודקת את התמונות בטלפון שלך ומנחשת. היא יכולה לטעות, לכן שום דבר לא נבחר מראש.</string>
@@ -214,6 +213,8 @@
     <string name="go_on">המשך</string>
     <string name="deleting">מחיקה %1$d מתוך %2$d</string>
     <string name="saving_of">שמירה %1$d מתוך %2$d</string>
+    <string name="find_old_junk">חיפוש זבל ישן</string>
+    <string name="scan_again">סריקה מחדש</string>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>
         <item quantity="two">%d חלקים</item>

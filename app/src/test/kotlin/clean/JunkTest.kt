@@ -60,6 +60,11 @@ class JunkTest {
             read.clear()
             finder.look(files, memory, steps::add)
             assertEquals(listOf("broken"), read)
+            finder.forget(files, memory)
+            assertEquals("Scan again starts from nothing", emptyMap<String, Junk>(), finder.known(files, memory))
+            read.clear()
+            finder.look(files, memory, steps::add)
+            assertEquals(4, read.size)
         }
 
     @Test
