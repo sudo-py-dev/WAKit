@@ -68,7 +68,7 @@ private fun ChosenButtons(
     val restore = pluralStringResource(R.plurals.restore_count, count, count)
     Beside(
         { SideButton(R.drawable.ic_delete_forever, delete, onDelete, it) },
-        { MainButton(R.drawable.ic_restore_from_trash, restore, onRestore, modifier = it) },
+        { MainButton(R.drawable.ic_restore_from_trash, restore, onRestore, it) },
     )
 }
 

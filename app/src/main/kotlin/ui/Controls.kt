@@ -52,8 +52,8 @@ fun MainButton(
     @DrawableRes icon: Int,
     text: String,
     onClick: () -> Unit,
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) = Button(onClick, modifier.fillMaxWidth().heightIn(min = Size.mainButton), enabled, shape = ControlShape) {
     IconAndText(icon, text, MaterialTheme.typography.titleMedium, Size.icon)
 }
