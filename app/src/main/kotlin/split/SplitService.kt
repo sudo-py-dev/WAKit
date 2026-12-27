@@ -13,7 +13,6 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
-import androidx.core.app.ServiceCompat
 import com.wakit.app.MainActivity
 import com.wakit.app.R
 import com.wakit.app.WakitApp
@@ -43,7 +42,7 @@ class SplitService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
-        ServiceCompat.startForeground(this, WORKING, working(app.splitter.state.value), type())
+        showAsWorking(working(app.splitter.state.value))
         awake.acquire(LONGEST_MS)
         if (intent?.action == CANCEL) app.splitter.cancel()
         scope.launch {
@@ -52,7 +51,7 @@ class SplitService : Service() {
                 .map { it to (it.progress * 100).toInt() }
                 .distinctUntilChanged { old, new -> old.second == new.second }
                 .collect { (state, _) -> manager().notify(WORKING, working(state)) }
-            finish()
+            finish(startId)
         }
         return START_NOT_STICKY
     }
@@ -68,7 +67,7 @@ class SplitService : Service() {
         awake.release()
     }
 
-    private fun finish() {
+    private fun finish(startId: Int) {
         val state = app.splitter.state.value
         if (!app.isVisible) {
             when {
@@ -77,7 +76,7 @@ class SplitService : Service() {
                 state.isReady -> result(R.string.parts_ready)
             }
         }
-        stopSelf()
+        stopSelf(startId) // a newer start goes on
     }
 
     private fun result(
@@ -131,13 +130,14 @@ class SplitService : Service() {
 
     private fun manager() = getSystemService(NotificationManager::class.java)
 
-    private fun type() =
-        if (Build.VERSION.SDK_INT >= 35) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
-        } else if (Build.VERSION.SDK_INT >= 29) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-        } else {
-            0
+    /** Not with ServiceCompat: it drops the kind "media processing", and Android 15 closes an app without a kind. */
+    private fun showAsWorking(notification: Notification) =
+        when {
+            Build.VERSION.SDK_INT >= 35 ->
+                startForeground(WORKING, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING)
+            Build.VERSION.SDK_INT >= 29 ->
+                startForeground(WORKING, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            else -> startForeground(WORKING, notification)
         }
 
     companion object {
