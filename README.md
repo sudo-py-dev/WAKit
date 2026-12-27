@@ -85,7 +85,7 @@ Choose a photo. All of it fits in your status, with a blurred, a white, a black 
 
 Press **New pack** and choose 3 to 30 photos, then press **Add to WhatsApp**.
 
-Tap a sticker to crop it, or to turn on **Remove background**. A small model inside WAKit finds the person or thing, on your phone and without internet. Hair and very thin things may not be perfect.
+Tap a sticker to crop it, rotate it, or turn on **Remove background**. A small model inside WAKit finds the person or thing, on your phone and without internet. Hair and very thin things may not be perfect.
 
 ## Deleted messages
 

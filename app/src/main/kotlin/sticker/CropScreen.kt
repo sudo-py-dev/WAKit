@@ -98,13 +98,13 @@ internal fun CropScreen(
                 )
                 if (now.look.shape != Shape.WHOLE) ZoomSlider(now, actions.onLook)
             }
+            TurnCard(now.look, actions.onLook)
             SwitchRow(
                 R.drawable.ic_background_replace,
                 stringResource(R.string.remove_background),
                 stringResource(if (now.isCutting) R.string.removing_background else R.string.remove_background_about),
                 now.look.isCutOut,
-                // What stands out has another size than the photo, so it starts in the middle again
-                { actions.onLook(Look(now.look.shape, isCutOut = it)) },
+                { actions.onLook(now.look.withCutOut(it)) },
                 Tone.ROSE,
             ) { if (now.isCutting) LinearProgressIndicator(Modifier.fillMaxWidth()) }
         }

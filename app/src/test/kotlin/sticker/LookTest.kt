@@ -77,4 +77,33 @@ class LookTest {
             }
         }
     }
+
+    @Test
+    fun `four quarters are one whole turn, and the slider stops on a quarter`() {
+        val turns = generateSequence(Look()) { it.turnedBy(QUARTER) }.take(5).map { it.turn }.toList()
+        assertEquals(listOf(0f, 90f, 180f, -90f, 0f), turns)
+        assertEquals(listOf(90f, -90f, 0f, 80f), listOf(87f, -93f, 3f, 80f).map(::snapped))
+    }
+
+    @Test
+    fun `a turned sticker is never cut at its edge`() {
+        Shape.entries.forEach { shape ->
+            listOf(15f, 45f, 90f, -120f, 180f).forEach { turn ->
+                val sticker = drawn(Look(shape, turn = turn))
+                val edge = (0 until STICKER_PX).flatMap { listOf(it to 3, it to 508, 3 to it, 508 to it) }
+                assertTrue("$shape $turn", edge.all { (x, y) -> Color.alpha(sticker.getPixel(x, y)) == 0 })
+                assertEquals("$shape $turn", 255, Color.alpha(sticker.getPixel(256, 256)))
+            }
+        }
+    }
+
+    @Test
+    fun `a turned photo still goes with the finger`() {
+        val photo = Size(1000, 1000)
+        val upsideDown = Look(Shape.SQUARE, zoom = 2f, turn = 180f).moved(0.1f, 0f, 1f, photo)
+        assertEquals(0.55f, upsideDown.middleX, 0.001f)
+        val onItsSide = Look(Shape.CIRCLE, zoom = 2f, turn = 90f).moved(0.1f, 0f, 1f, photo)
+        assertEquals(0.5f, onItsSide.middleX, 0.001f)
+        assertEquals(0.55f, onItsSide.middleY, 0.001f)
+    }
 }

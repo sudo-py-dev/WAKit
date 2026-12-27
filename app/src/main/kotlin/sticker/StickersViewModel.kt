@@ -109,7 +109,7 @@ class StickersViewModel(
                 val isAsked = _state.value.cropping?.isCutting == true
                 _state.update { it.copy(cropping = it.cropping?.copy(cut = cut)) }
                 if (cut == null && isAsked) {
-                    setLook(Look(now.look.shape))
+                    _state.value.cropping?.let { setLook(it.look.withCutOut(false)) }
                     _state.update { it.copy(result = StickerResult.NotCut) }
                 }
             }
@@ -164,6 +164,9 @@ class StickersViewModel(
         }
 }
 
-private fun Look.toNumbers() = floatArrayOf(shape.ordinal.toFloat(), zoom, middleX, middleY, if (isCutOut) 1f else 0f)
+private fun Look.toNumbers() =
+    floatArrayOf(shape.ordinal.toFloat(), zoom, middleX, middleY, if (isCutOut) 1f else 0f, turn)
 
-private fun FloatArray.toLook() = Look(Shape.entries[this[0].toInt()], this[1], this[2], this[3], this[4] == 1f)
+/** Null when an older version of the app left it. */
+private fun FloatArray.toLook() =
+    if (size == 6) Look(Shape.entries[this[0].toInt()], this[1], this[2], this[3], this[4] == 1f, this[5]) else null

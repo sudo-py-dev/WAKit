@@ -165,14 +165,14 @@
     <string name="delete_pack">Delete the pack</string>
     <string name="delete_pack_title">Delete this pack?</string>
     <string name="delete_pack_about">It also goes away from WhatsApp. Stickers that you sent stay in their chats.</string>
-    <string name="stickers_hint">Tap a sticker to crop or delete it.</string>
+    <string name="stickers_hint">Tap a sticker to change or delete it.</string>
     <string name="sticker_number">Sticker %1$d</string>
     <string name="add_photos">Add photos</string>
     <string name="add_to_whatsapp">Add to WhatsApp</string>
     <string name="pack_added">The pack is in WhatsApp now</string>
     <string name="pack_refused">WhatsApp did not take the pack. Delete the last sticker and try again.</string>
     <string name="pack_full">A pack holds 30 stickers. The rest was not added.</string>
-    <string name="crop">Crop</string>
+    <string name="crop">Edit sticker</string>
     <string name="shape">Shape</string>
     <string name="shape_whole">Whole</string>
     <string name="shape_square">Square</string>
@@ -201,6 +201,9 @@
     <string name="removing_background">Removing the background</string>
     <string name="background_stays">Nothing stands out in this photo, so the background stays.</string>
     <string name="made_with">Made with</string>
+    <string name="rotate">Rotate</string>
+    <string name="rotate_quarter">Turn right</string>
+    <string name="degrees">\u2066%1$d°\u2069</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>

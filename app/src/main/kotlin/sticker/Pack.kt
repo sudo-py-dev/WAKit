@@ -57,6 +57,7 @@ private fun Sticker.toJson() =
         .put("x", look.middleX.toDouble())
         .put("y", look.middleY.toDouble())
         .put("cut", look.isCutOut)
+        .put("turn", look.turn.toDouble())
 
 internal fun packsFrom(json: String): List<Pack> = JSONArray(json).objects().map { it.toPack() }
 
@@ -80,7 +81,9 @@ private fun JSONObject.toSticker() =
                 part("zoom"),
                 part("x"),
                 part("y"),
-                optBoolean("cut"), // a pack of an older version does not have it
+                // A pack of an older version does not have these two
+                optBoolean("cut"),
+                optDouble("turn", 0.0).toFloat(),
             ),
         change = getInt("change"),
     )

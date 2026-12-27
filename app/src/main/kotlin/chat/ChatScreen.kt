@@ -77,8 +77,7 @@ fun ChatScreen(
                 label = { Text(stringResource(R.string.message_optional)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_chat), null) },
                 shape = ControlShape,
-                minLines = 2,
-                maxLines = 6,
+                maxLines = 6, // it grows, so the first line is beside its icon
             )
             Text(stringResource(R.string.chat_privacy), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -119,7 +118,11 @@ private fun NumberField(
     },
     isError = checked == Number.Missing || checked == Number.Wrong,
     // A number reads from left to right in every language
-    textStyle = MaterialTheme.typography.titleLarge.copy(textDirection = TextDirection.Ltr),
+    textStyle =
+        MaterialTheme.typography.titleLarge.copy(
+            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight, // as high as the field below
+            textDirection = TextDirection.Ltr,
+        ),
     singleLine = true,
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Go),
     keyboardActions = KeyboardActions(onGo = { onDone() }),

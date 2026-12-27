@@ -161,14 +161,14 @@
     <string name="delete_pack">מחיקת החבילה</string>
     <string name="delete_pack_title">למחוק את החבילה?</string>
     <string name="delete_pack_about">היא תיעלם גם מ‑WhatsApp. סטיקרים שנשלחו נשארים בצ׳אטים.</string>
-    <string name="stickers_hint">לחיצה על סטיקר חותכת או מוחקת אותו.</string>
+    <string name="stickers_hint">לחיצה על סטיקר פותחת אותו לעריכה או למחיקה.</string>
     <string name="sticker_number">סטיקר %1$d</string>
     <string name="add_photos">הוספת תמונות</string>
     <string name="add_to_whatsapp">הוספה ל‑WhatsApp</string>
     <string name="pack_added">החבילה נמצאת עכשיו ב‑WhatsApp</string>
     <string name="pack_refused">WhatsApp לא קיבל את החבילה. מוחקים את הסטיקר האחרון ומנסים שוב.</string>
     <string name="pack_full">בחבילה יש מקום ל‑30 סטיקרים. השאר לא נוספו.</string>
-    <string name="crop">חיתוך</string>
+    <string name="crop">עריכת סטיקר</string>
     <string name="shape">צורה</string>
     <string name="shape_whole">מלא</string>
     <string name="shape_square">ריבוע</string>
@@ -197,6 +197,9 @@
     <string name="removing_background">הרקע מוסר</string>
     <string name="background_stays">שום דבר לא בולט בתמונה הזאת, אז הרקע נשאר.</string>
     <string name="made_with">נבנה בעזרת</string>
+    <string name="rotate">סיבוב</string>
+    <string name="rotate_quarter">סיבוב ימינה</string>
+    <string name="degrees">\u2066%1$d°\u2069</string>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>
         <item quantity="two">%d חלקים</item>

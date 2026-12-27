@@ -60,6 +60,8 @@ class StickerPicturesTest(
 
     @Test fun cutOut() = crop("sticker-9-cut-out", Crop(isCutOut = true), samplePhoto(300, 400).keepOnly(sampleSure()))
 
+    @Test fun turned() = crop("sticker-10-turned", Crop(Shape.SQUARE, turn = -20f))
+
     @Test fun name() = draw("dialog-6-name") { NameDialog("My stickers", {}, {}) }
 
     private fun crop(

@@ -53,7 +53,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Files | Pictures with size and date, nothing chosen before | Move to bin |
 | Open a chat | Country, number, optional message | Open chat |
 | Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |
-| Stickers | Packs, 3 to 30 photos in each, crop, remove the background | Add to WhatsApp |
+| Stickers | Packs, 3 to 30 photos in each, crop, rotate, remove the background | Add to WhatsApp |
 | Deleted messages (GitHub only) | What it reads, on or off, the list | Turn on |
 | Settings and About | Part length, video quality, which WhatsApp, look, language, updates (GitHub), privacy | none |
 

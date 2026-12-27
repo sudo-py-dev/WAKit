@@ -120,8 +120,8 @@ class PackStoreTest {
     fun `a pack of an older version opens`() {
         val pack = store().start("a", photo())
         val list = File(folder, "packs.json")
-        val old = list.readText().replace(",\"cut\":false", "")
-        assertFalse("cut" in old)
+        val old = list.readText().replace(",\"cut\":false,\"turn\":0", "")
+        assertFalse("cut" in old || "turn" in old)
         list.writeText(old)
         assertEquals(listOf(pack), store().packs.value)
     }
