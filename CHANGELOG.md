@@ -1,12 +1,16 @@
 # Changes
 
-## 1.0.0
+## 1.0.1
 
 - The first version for everybody, with seven tools: Split video, Status saver, Clean up, Open a chat, Fit photo, Stickers and Deleted messages.
 - New in Clean up: Old junk finds old ads, greetings, memes, screenshots, blurry photos and stickers. It guesses on your phone, and you choose what goes.
 - Stop: end a long move, search, save or sticker making at any time, and continue later.
 - New in Stickers: rotate, and remove the background with one press, on your phone and without internet.
 - All of it is free, with no ads and no account, in English and Hebrew.
+
+## 1.0.0
+
+- This number has no app. It was published without its file, and a published version cannot be changed. 1.0.1 is the same app.
 
 ## 0.0.3
 

@@ -27,7 +27,7 @@
 
 <p align="center"><sub>The real screens with sample colors in place of photos, drawn by a test and not on a phone.</sub></p>
 
-> Version 1.0.0 is being tested now. The download works as soon as it is out.
+> Version 1.0.1 is almost here. The download works as soon as it is out.
 
 **Is it safe for my WhatsApp?** Yes. WAKit never signs in to WhatsApp and does not change it. It works with files that you choose, and with what Android lets each app do.
 

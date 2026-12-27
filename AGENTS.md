@@ -49,4 +49,5 @@ Builds: `github` has everything. `play` leaves out what Google Play may refuse, 
 - Files under 200 lines. No duplicate and no dead code.
 - As few permissions as possible. Each one has its reason in the README.
 - The model in `assets/` and the libraries, with their licenses, are in `NOTICE.md`.
+- A published release is locked: its files must be in the draft before it goes out, and its number is never free again. Publish only the draft that `release.yml` made.
 - To add a language: one word in `languages` in `app/build.gradle.kts`, then translate `values/strings.xml`.
