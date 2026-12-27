@@ -146,7 +146,7 @@ private fun BigCard(
 ) = Surface(onClick, Modifier.fillMaxWidth(), shape = RoundedCornerShape(Corner.card), color = color) {
     Column {
         Row(
-            Modifier.heightIn(min = Size.bigButton).padding(Space.l),
+            Modifier.heightIn(min = Size.bigCard).padding(Space.l),
             Arrangement.spacedBy(Space.l),
             Alignment.CenterVertically,
         ) {

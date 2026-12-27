@@ -147,11 +147,18 @@ private fun MessageCard(deleted: Deleted) =
             val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL
             val time = DateUtils.formatDateTime(LocalContext.current, message.at, flags)
             val who = message.sender.takeIf { it != message.chatName }
-            Text(listOfNotNull(who, time).joinToString(" · "), color = quiet, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                listOfNotNull(who, time).joinToString(" · ", transform = ::alone),
+                color = quiet,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
         SelectionContainer { Text(message.text, style = MaterialTheme.typography.bodyLarge) }
         if (deleted.now != null) Text(stringResource(R.string.changed_to, deleted.now), color = quiet)
     }
+
+/** A name in another direction would jump into the middle of the date. */
+private fun alone(text: String) = "\u2068$text\u2069"
 
 /** Android 13 and newer: the way to allow it, step by step. */
 @Composable

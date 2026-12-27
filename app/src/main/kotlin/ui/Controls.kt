@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.offset
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
@@ -53,7 +54,7 @@ fun MainButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) = Button(onClick, Modifier.fillMaxWidth().heightIn(min = Size.mainButton), enabled, shape = ControlShape) {
-    IconAndText(icon, text, MaterialTheme.typography.titleMedium)
+    IconAndText(icon, text, MaterialTheme.typography.titleMedium, Size.icon)
 }
 
 /** Another thing to do here, softer than the main one. */
@@ -87,8 +88,9 @@ private fun IconAndText(
     @DrawableRes icon: Int?,
     text: String,
     style: TextStyle,
+    iconSize: Dp = Size.iconSmall,
 ) {
-    if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = Space.s).size(Size.iconSmall))
+    if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = Space.s).size(iconSize))
     Text(text, style = style, textAlign = TextAlign.Center)
 }
 
@@ -117,7 +119,11 @@ fun Page(
     Column(Modifier.widthIn(max = Size.contentMax).padding(horizontal = Space.l)) {
         Row(
             // The arrow itself, not the space to press around it, is on the line of what is below
-            Modifier.fillMaxWidth().heightIn(min = Size.mainButton).atEdge(start = onBack != null),
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = Size.mainButton)
+                .padding(vertical = Space.xs)
+                .atEdge(start = onBack != null),
             Arrangement.spacedBy(Space.xs),
             Alignment.CenterVertically,
         ) {

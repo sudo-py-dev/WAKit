@@ -48,7 +48,7 @@ fun PictureTile(
 ) {
     Picture(key, icon, Modifier.fillMaxSize(), load = load)
     if (isVideo) {
-        PlayMark(Modifier.align(Alignment.Center).size(Size.iconBig))
+        PlayMark(Modifier.align(Alignment.Center).size(Size.playSmall))
     }
     if (badge != null) Badge(badge, Modifier.align(Alignment.BottomEnd))
     if (isChosen) {

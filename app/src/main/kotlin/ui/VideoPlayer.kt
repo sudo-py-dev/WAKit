@@ -1,6 +1,5 @@
 package com.wakit.app.ui
 
-import android.text.format.DateUtils
 import android.view.View
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
@@ -8,26 +7,10 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,8 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
@@ -48,7 +29,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.wakit.app.R
 import com.wakit.app.ui.theme.OnPicture
-import com.wakit.app.ui.theme.Space
 import kotlinx.coroutines.delay
 
 private const val LOOK_EACH_MS = 200L
@@ -135,53 +115,6 @@ fun VideoPlayer(
                 },
                 onClose = onClose,
             )
-        }
-    }
-}
-
-/** What lies on the video: close, play or pause, and the time. */
-@OptIn(ExperimentalLayoutApi::class) // the room of the bars, also while they are hidden
-@Composable
-internal fun PlayerButtons(
-    isPlaying: Boolean,
-    atMs: Int,
-    allMs: Int,
-    onPlay: () -> Unit,
-    onSeek: (Int) -> Unit,
-    onClose: () -> Unit,
-) = CompositionLocalProvider(LocalContentColor provides OnPicture.sign) {
-    // The bars come back with a swipe, so the buttons are never in their place
-    val bars = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
-    Box(Modifier.fillMaxSize().windowInsetsPadding(bars).padding(Space.l)) {
-        val round = Modifier.background(OnPicture.back, CircleShape)
-        IconAction(R.drawable.ic_close, stringResource(R.string.close), round.align(Alignment.TopStart), onClose)
-        Row(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .background(OnPicture.back, ControlShape)
-                .padding(end = Space.l),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val icon = if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play_arrow
-            IconAction(icon, stringResource(if (isPlaying) R.string.pause else R.string.play), onClick = onPlay)
-            Text(DateUtils.formatElapsedTime(atMs / 1_000L))
-            val name = stringResource(R.string.video_place)
-            val end = allMs.coerceAtLeast(1).toFloat()
-            val slider = rememberSliderState(atMs.toFloat(), trackRange = 0f..end)
-            slider.value = atMs.toFloat().coerceIn(0f, end)
-            Slider(
-                state = slider,
-                onValueChange = { onSeek(it.toInt()) },
-                modifier = Modifier.weight(1f).padding(horizontal = Space.m).semantics { contentDescription = name },
-                colors =
-                    SliderDefaults.colors(
-                        thumbColor = OnPicture.sign,
-                        activeTrackColor = OnPicture.sign,
-                        inactiveTrackColor = OnPicture.line,
-                    ),
-            )
-            Text(DateUtils.formatElapsedTime(allMs / 1_000L))
         }
     }
 }

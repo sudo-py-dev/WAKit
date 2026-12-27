@@ -41,7 +41,7 @@ fun <T> Segments(
             selected = value == chosen,
             onClick = { onChoose(value) },
             shape = SegmentedButtonDefaults.itemShape(index, choices.size, ControlShape),
-            modifier = Modifier.heightIn(min = Size.touchMin),
+            modifier = Modifier.heightIn(min = Size.choice),
         ) { Text(name) }
     }
 }

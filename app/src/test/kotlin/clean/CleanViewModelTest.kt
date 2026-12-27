@@ -14,9 +14,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class) // the memory is written with a part of Android
 class CleanViewModelTest {
     @get:Rule val temporary = TemporaryFolder()
 
@@ -35,7 +38,11 @@ class CleanViewModelTest {
             { 1_700_000_000_000 },
         ) { Memory(File(memory.root, it.name)) }
 
-    private fun settle() = temporary.root.walk().filter { it.isDirectory }.forEach { it.setLastModified(1_000_000) }
+    private fun settle() =
+        temporary.root
+            .walk()
+            .filter { it.isDirectory }
+            .forEach { it.setLastModified(1_000_000) }
 
     @Test
     fun `the next time the files are there at once, and nothing is read twice`() =
@@ -50,7 +57,11 @@ class CleanViewModelTest {
             again.look()
             advanceUntilIdle()
             assertEquals(3, again.state.value.files.size)
-            assertEquals(listOf("b.jpg"), again.state.value.extraCopies.map { it.name })
+            assertEquals(
+                listOf("b.jpg"),
+                again.state.value.extraCopies
+                    .map { it.name },
+            )
             assertEquals(emptyList<String>(), tree.opened)
             assertTrue("${tree.listed}", tree.listed.none { it.startsWith("WhatsApp") || it == "Sent" })
         }
@@ -79,6 +90,17 @@ class CleanViewModelTest {
             repeat(5) { model.look() }
             advanceUntilIdle()
             assertEquals(1, tree.listed.count { it == "WhatsApp Video" })
+        }
+
+    @Test
+    fun `a broken memory only means that it reads again`() =
+        runTest(main.thread) {
+            fill()
+            File(memory.root, WhatsApp.REGULAR.name).writeBytes(byteArrayOf(0, 0, 0, 1, -1, -1, -1, -1))
+            val model = model()
+            model.look()
+            advanceUntilIdle()
+            assertEquals(3, model.state.value.files.size)
         }
 
     private fun fill() {

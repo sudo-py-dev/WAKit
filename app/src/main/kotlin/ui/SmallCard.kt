@@ -32,6 +32,10 @@ fun SmallCard(
     Column(Modifier.padding(Space.l), Arrangement.spacedBy(Space.xs)) {
         IconBadge(icon, tone)
         Text(title, Modifier.padding(top = Space.xs), style = MaterialTheme.typography.titleMedium)
-        Text(about, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            about,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

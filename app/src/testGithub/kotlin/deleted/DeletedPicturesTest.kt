@@ -16,7 +16,10 @@ class DeletedPicturesTest(
     private val some =
         listOf(
             Deleted(message("Dana", "Dana", "See you at 8, do not tell Omer"), null),
-            Deleted(message("Family", "Omer", "A long message that goes over some lines, because people write long."), null),
+            Deleted(
+                message("Family", "Omer", "A long message that goes over some lines, because people write long."),
+                null,
+            ),
             Deleted(message("Work", "Noa", "The meeting is at 9"), "The meeting is at 10"),
         )
 

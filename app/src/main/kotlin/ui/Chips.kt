@@ -38,10 +38,15 @@ class Chip(
 fun Chips(
     chips: List<Chip>,
     inOneLine: Int = chips.size,
-) = Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+) {
     val isBigText = LocalDensity.current.fontScale >= BIG_TEXT
-    chips.chunked(if (isBigText) (inOneLine / 2).coerceAtLeast(1) else inOneLine).forEach { line ->
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) { line.forEach { OneChip(it, Modifier.weight(1f)) } }
+    // A chip is less high than its place to press, and that is already room. Big text fills the place
+    Column(verticalArrangement = Arrangement.spacedBy(if (isBigText) Space.s else Space.none)) {
+        chips.chunked(if (isBigText) (inOneLine / 2).coerceAtLeast(1) else inOneLine).forEach { line ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                line.forEach { OneChip(it, Modifier.weight(1f)) }
+            }
+        }
     }
 }
 
@@ -60,7 +65,7 @@ private fun OneChip(
         contentColor = if (chip.isChosen) colors.onSecondaryContainer else colors.onSurface,
     ) {
         Row(
-            Modifier.heightIn(min = Size.touchMin).padding(horizontal = Space.s),
+            Modifier.heightIn(min = Size.choice).padding(Space.s, Space.xs),
             Arrangement.spacedBy(Space.s, Alignment.CenterHorizontally),
             Alignment.CenterVertically,
         ) {

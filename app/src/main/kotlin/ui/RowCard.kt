@@ -37,11 +37,12 @@ const val BIG_TEXT = 1.5f
 fun RowCard(
     @DrawableRes icon: Int,
     title: String,
-    about: String,
+    about: String?,
     onClick: () -> Unit,
     tone: Tone = Tone.BLUE,
     value: String? = null,
     isInGroup: Boolean = false,
+    @DrawableRes end: Int = R.drawable.ic_chevron_right,
     below: @Composable () -> Unit = {},
 ) = Surface(
     onClick,
@@ -55,11 +56,17 @@ fun RowCard(
             IconBadge(icon, tone)
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(about, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (about != null) {
+                    Text(
+                        about,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 if (value != null && isBigText) Text(value, style = MaterialTheme.typography.titleMedium)
             }
             if (value != null && !isBigText) Text(value, style = MaterialTheme.typography.titleMedium)
-            Icon(painterResource(R.drawable.ic_chevron_right), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(painterResource(end), null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         below()
     }

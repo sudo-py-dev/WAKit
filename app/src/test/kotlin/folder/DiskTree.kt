@@ -17,7 +17,8 @@ class DiskTree(
             Entry(it.path, it.name, it.length(), it.lastModified(), mime, it.isDirectory)
         }
 
-    override fun changed(folder: String) = File(folder).also { if (!it.exists()) throw IOException("gone") }.lastModified()
+    override fun changed(folder: String) =
+        File(folder).also { if (!it.exists()) throw IOException("gone") }.lastModified()
 
     override fun link(id: String) = "content://test$id"
 

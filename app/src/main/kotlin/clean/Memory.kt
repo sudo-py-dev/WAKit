@@ -48,6 +48,8 @@ class Memory(
             }
         } catch (_: IOException) {
             return
+        } catch (_: IllegalArgumentException) {
+            return // a count below zero: the file is broken
         }
     }
 

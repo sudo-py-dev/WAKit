@@ -1,5 +1,8 @@
 package com.wakit.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import com.wakit.app.chat.ChatScreen
 import com.wakit.app.chat.CountryDialog
@@ -27,6 +30,7 @@ import com.wakit.app.status.StatusScreen
 import com.wakit.app.status.StatusState
 import com.wakit.app.status.StatusViewer
 import com.wakit.app.status.sampleStatuses
+import com.wakit.app.ui.theme.OnPicture
 import org.junit.Test
 import java.util.Locale
 
@@ -81,6 +85,14 @@ class ToolPicturesTest(
     @Test fun cleanUp() = draw("clean-1") { CleanScreen(cleaning, both, cleanActions) }
 
     @Test fun comparing() = draw("clean-2-comparing") { CleanScreen(cleaning.copy(copies = null), both, cleanActions) }
+
+    @Test fun counting() =
+        draw("clean-3-counting") { CleanScreen(cleaning.copy(copies = null, isCounting = true), both, cleanActions) }
+
+    @Test fun videoButtons() =
+        draw("status-8-playing") {
+            Box(Modifier.background(OnPicture.screen)) { PlayerButtons(false, 83_000, 210_000, {}, {}, {}) }
+        }
 
     private fun shelf(
         name: String,

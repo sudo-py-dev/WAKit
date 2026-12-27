@@ -23,7 +23,12 @@ suspend fun FileTree.copiesAmong(
     files: List<WhatsAppFile>,
     memory: Memory = Memory(File("")),
 ): List<List<WhatsAppFile>> {
-    val sameSize = files.filter { it.size > 0 }.groupBy { it.size }.values.filter { it.size > 1 }
+    val sameSize =
+        files
+            .filter { it.size > 0 }
+            .groupBy { it.size }
+            .values
+            .filter { it.size > 1 }
     val sameStart =
         sameSize.flatten().sameBy { file ->
             memory.prints.getOrMake(file.startKey) { print(file, BLOCK.toLong()) }?.let { file.size to it }

@@ -43,7 +43,7 @@ fun Message(
     text: String,
     modifier: Modifier = Modifier,
 ) = Centered(modifier) {
-    IconBadge(icon, size = Size.logo)
+    IconBadge(icon, size = Size.hero)
     Text(text, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
 }
 

@@ -22,18 +22,25 @@ object Corner {
     val sheet = 28.dp
 }
 
+/** All in steps of 4. What can be pressed is never under [touchMin], also when it looks smaller. */
 object Size {
     val touchMin = 48.dp
-    val icon = 24.dp
-    val iconSmall = 20.dp
-    val iconBig = 34.dp
-    val badge = 44.dp
-    val thumb = 56.dp
-    val logo = 88.dp
-    val bigButton = 112.dp
+
+    /** What a choice looks like, so it is softer than a button. */
+    val choice = 40.dp
     val mainButton = 56.dp
+    val bigCard = 96.dp
+
+    val iconSmall = 20.dp
+    val icon = 24.dp
+    val badge = 40.dp
+    val thumb = 56.dp
+    val hero = 72.dp
+    val logo = 88.dp
+
+    val playSmall = 36.dp
     val film = 8.dp
-    val bar = 14.dp
+    val bar = 12.dp
     val part = 80.dp
     val tile = 104.dp
     val preview = 112.dp

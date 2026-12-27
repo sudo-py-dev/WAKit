@@ -31,7 +31,14 @@ import kotlinx.coroutines.withContext
 val extraTools: List<@Composable (Modifier, open: () -> Unit) -> Unit> =
     listOf { modifier, open ->
         val about = stringResource(if (isReading()) R.string.deleted_on else R.string.deleted_off)
-        SmallCard(R.drawable.ic_visibility, stringResource(R.string.deleted_messages), about, Tone.AMBER, modifier, open)
+        SmallCard(
+            R.drawable.ic_visibility,
+            stringResource(R.string.deleted_messages),
+            about,
+            Tone.AMBER,
+            modifier,
+            open,
+        )
     }
 
 /** Android's own switch. It is looked at again each time the app comes back. */

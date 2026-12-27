@@ -34,5 +34,5 @@ fun IconBadge(
     Icon(painterResource(icon), null, Modifier.size(size * ICON_PART), sign)
 }
 
-/** How much of the badge the icon fills: 24 of 44. */
-private const val ICON_PART = 0.55f
+/** How much of the badge the icon fills: 24 of 40. */
+private const val ICON_PART = 0.6f

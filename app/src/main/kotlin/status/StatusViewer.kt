@@ -68,7 +68,7 @@ fun StatusViewer(
                 val icon = if (shown.isVideo) R.drawable.ic_movie else R.drawable.ic_image
                 Picture(shown.link, icon, Modifier.fillMaxSize(), ContentScale.Fit) { actions.picture(shown, true) }
                 if (shown.isVideo) {
-                    PlayMark(Modifier.size(Size.logo))
+                    PlayMark(Modifier.size(Size.hero))
                     val play = stringResource(R.string.play)
                     Box(Modifier.fillMaxSize().clickable(onClickLabel = play) { playing = shown.link })
                 }

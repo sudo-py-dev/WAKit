@@ -28,7 +28,12 @@ class MessageStoreTest {
     ): Notification {
         val me = Person.Builder().setName("Me").build()
         val dana = Person.Builder().setName("Dana").build()
-        val style = NotificationCompat.MessagingStyle(me).setConversationTitle(group).setGroupConversation(group != null)
+        val style =
+            NotificationCompat
+                .MessagingStyle(
+                    me,
+                ).setConversationTitle(group)
+                .setGroupConversation(group != null)
         texts.forEach { (text, at) -> style.addMessage(text, at, dana) }
         style.addMessage("My own answer", 1, null as Person?)
         return NotificationCompat
@@ -38,7 +43,8 @@ class MessageStoreTest {
             .build()
     }
 
-    private fun show(vararg texts: Pair<String, Long>) = store.add(messagesIn("com.whatsapp", "1", notification(*texts)))
+    private fun show(vararg texts: Pair<String, Long>) =
+        store.add(messagesIn("com.whatsapp", "1", notification(*texts)))
 
     @Test
     fun `the text stays after the message was deleted, also when the app was closed`() {

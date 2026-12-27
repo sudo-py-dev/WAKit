@@ -19,7 +19,8 @@ data class Deleted(
 )
 
 /** What WhatsApp writes in place of a deleted message. In another language the new text is shown as it is. */
-private val GONE = listOf("This message was deleted", "הודעה זו נמחקה", "ההודעה נמחקה", "ההודעה הזו נמחקה", "ההודעה הזאת נמחקה")
+private val GONE =
+    listOf("This message was deleted", "הודעה זו נמחקה", "ההודעה נמחקה", "ההודעה הזו נמחקה", "ההודעה הזאת נמחקה")
 
 internal fun isGone(text: String) = GONE.any { text.contains(it, ignoreCase = true) }
 
@@ -33,11 +34,16 @@ fun messagesIn(
     notification: Notification,
 ): List<Message> {
     if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return emptyList()
-    val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification) ?: return emptyList()
+    val style =
+        NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification) ?: return emptyList()
     val group = style.conversationTitle?.toString()?.replace(COUNT, "")
     return style.messages.mapNotNull {
         val sender = it.person?.name?.toString() ?: return@mapNotNull null
-        val text = it.text?.toString().orEmpty().ifBlank { return@mapNotNull null }
+        val text =
+            it.text
+                ?.toString()
+                .orEmpty()
+                .ifBlank { return@mapNotNull null }
         val name = group ?: sender
         Message("$app ${notification.shortcutId ?: tag ?: name}", name, sender, it.timestamp, text)
     }

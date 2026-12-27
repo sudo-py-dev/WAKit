@@ -42,7 +42,17 @@ class MessageStore(
     @Synchronized
     fun add(messages: List<Message>) {
         val chat = messages.firstOrNull()?.chat ?: return
-        val seen = readableDatabase.query(SEEN, null, "chat = ?", arrayOf(chat), null, null, null).use { it.all(::message) }
+        val seen =
+            readableDatabase
+                .query(
+                    SEEN,
+                    null,
+                    "chat = ?",
+                    arrayOf(chat),
+                    null,
+                    null,
+                    null,
+                ).use { it.all(::message) }
         val found = replaced(seen, last[chat].orEmpty(), messages)
         last[chat] = messages
         writableDatabase.transaction {
@@ -105,7 +115,16 @@ private fun Message.values() =
 
 private fun message(row: Cursor): Message {
     fun text(name: String) = row.getString(row.getColumnIndexOrThrow(name))
-    return Message(text("chat"), text("name"), text("sender"), row.getLong(row.getColumnIndexOrThrow("at")), text("text"))
+    return Message(
+        text("chat"),
+        text("name"),
+        text("sender"),
+        row.getLong(row.getColumnIndexOrThrow("at")),
+        text("text"),
+    )
 }
 
-private fun <T> Cursor.all(read: (Cursor) -> T): List<T> = generateSequence { takeIf { moveToNext() } }.map(read).toList()
+private fun <T> Cursor.all(read: (Cursor) -> T): List<T> =
+    generateSequence {
+        takeIf { moveToNext() }
+    }.map(read).toList()
