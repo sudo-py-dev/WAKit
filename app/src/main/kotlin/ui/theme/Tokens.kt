@@ -28,6 +28,7 @@ object Size {
 
     /** What a choice looks like, so it is softer than a button. */
     val choice = 40.dp
+    val choiceWithIcon = 88.dp
     val mainButton = 56.dp
     val bigCard = 96.dp
 

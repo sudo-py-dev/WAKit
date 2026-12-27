@@ -2,6 +2,7 @@ package com.wakit.app.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,13 +65,20 @@ private fun OneChip(
         color = if (chip.isChosen) colors.secondaryContainer else colors.surfaceVariant,
         contentColor = if (chip.isChosen) colors.onSecondaryContainer else colors.onSurface,
     ) {
-        Row(
-            Modifier.heightIn(min = Size.choice).padding(Space.s, Space.xs),
-            Arrangement.spacedBy(Space.s, Alignment.CenterHorizontally),
-            Alignment.CenterVertically,
-        ) {
-            if (chip.icon != null) Icon(painterResource(chip.icon), null, Modifier.size(Size.iconSmall))
-            Text(chip.text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        BoxWithConstraints {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = Size.choice).padding(Space.s, Space.xs),
+                Arrangement.spacedBy(Space.s, Alignment.CenterHorizontally),
+                Alignment.CenterVertically,
+            ) {
+                // In a narrow chip the word is more important than its icon
+                if (chip.icon != null &&
+                    this@BoxWithConstraints.maxWidth >= Size.choiceWithIcon
+                ) {
+                    Icon(painterResource(chip.icon), null, Modifier.size(Size.iconSmall))
+                }
+                Text(chip.text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            }
         }
     }
 }
