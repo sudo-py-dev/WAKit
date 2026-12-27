@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import com.wakit.app.fit.samplePhoto
-import com.wakit.app.sticker.Adding
 import com.wakit.app.sticker.Cropping
 import com.wakit.app.sticker.NameDialog
 import com.wakit.app.sticker.Pack
@@ -16,6 +15,7 @@ import com.wakit.app.sticker.StickersState
 import com.wakit.app.sticker.drawSticker
 import com.wakit.app.sticker.keepOnly
 import com.wakit.app.sticker.sampleSure
+import com.wakit.app.work.Steps
 import org.junit.Test
 import com.wakit.app.sticker.Look as Crop
 
@@ -50,7 +50,7 @@ class StickerPicturesTest(
 
     @Test fun tooFew() = show("sticker-4-too-few", StickersState(listOf(short), "b"))
 
-    @Test fun adding() = show("sticker-5-adding", StickersState(listOf(full), "a", Adding(4, 12)))
+    @Test fun adding() = show("sticker-5-adding", StickersState(listOf(full), "a", Steps(4, 12)))
 
     @Test fun whole() = crop("sticker-6-whole", Crop())
 

@@ -39,6 +39,7 @@ import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
+import com.wakit.app.work.Steps
 
 private const val MOST_NAME = 60
 
@@ -48,7 +49,7 @@ private enum class Asking { NAME, DELETE }
 @Composable
 internal fun PackScreen(
     pack: Pack,
-    adding: Adding?,
+    adding: Steps?,
     actions: StickerActions,
 ) {
     var asking by rememberSaveable { mutableStateOf<Asking?>(null) } // why: Compose keeps the open dialog in here
@@ -117,12 +118,12 @@ private fun StickerTile(
 @Composable
 private fun PackButtons(
     pack: Pack,
-    adding: Adding?,
+    adding: Steps?,
     actions: StickerActions,
 ) {
     val photos = stringResource(R.string.add_photos)
     when {
-        adding != null -> AddingPhotos(adding)
+        adding != null -> AddingPhotos(adding, actions.onStop)
         pack.missing > 0 -> {
             Text(
                 pluralStringResource(R.plurals.stickers_missing, pack.missing, pack.missing),

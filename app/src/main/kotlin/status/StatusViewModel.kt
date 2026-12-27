@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
+import com.wakit.app.work.Steps
+import com.wakit.app.work.Tally
+import com.wakit.app.work.eachWhile
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,12 +19,6 @@ import java.io.IOException
 
 enum class Filter { ALL, PHOTOS, VIDEOS }
 
-/** What a save did, told once. */
-data class SaveResult(
-    val saved: Int,
-    val failed: Int,
-)
-
 data class StatusState(
     val app: WhatsApp,
     val stage: Stage = Stage.LOOKING,
@@ -30,9 +27,12 @@ data class StatusState(
     val showsSaved: Boolean = false,
     val filter: Filter = Filter.ALL,
     val chosen: Set<String> = emptySet(),
-    val isSaving: Boolean = false,
-    val result: SaveResult? = null,
+    val saving: Steps? = null,
+    /** What a save did, told once. */
+    val result: Tally? = null,
 ) {
+    val isSaving get() = saving != null
+
     val shown =
         (if (showsSaved) saved else new).filter { filter == Filter.ALL || it.isVideo == (filter == Filter.VIDEOS) }
 }
@@ -77,27 +77,28 @@ class StatusViewModel(
     fun save(statuses: List<Status>) {
         if (state.value.isSaving || statuses.isEmpty()) return
         val app = state.value.app
-        _state.update { it.copy(isSaving = true) }
+        _state.update { it.copy(saving = Steps(0, statuses.size)) }
         viewModelScope.launch {
-            val saved = withContext(io) { statuses.count { trySave(app, it) } }
+            val tally = withContext(io) { statuses.eachWhile(::goOn) { source.save(app, it) } }
             show()
-            _state.update {
-                it.copy(isSaving = false, chosen = emptySet(), result = SaveResult(saved, statuses.size - saved))
-            }
+            // Those that a stop left stay chosen, so one press goes on
+            val left = statuses.drop(tally.tried).map { it.link }.toSet()
+            _state.update { it.copy(saving = null, chosen = left, result = tally.takeIf { tally.tried > 0 }) }
         }
     }
 
-    fun onResultShown() = _state.update { it.copy(result = null) }
+    /** After the status that is being saved now. */
+    fun stopSaving() = _state.update { it.copy(saving = it.saving?.copy(isStopping = true)) }
 
-    private fun trySave(
-        app: WhatsApp,
-        status: Status,
-    ) = try {
-        source.save(app, status)
-        true
-    } catch (_: IOException) {
-        false
+    private fun goOn(
+        done: Int,
+        total: Int,
+    ): Boolean {
+        _state.update { it.copy(saving = it.saving?.copy(done = done, total = total)) }
+        return state.value.saving?.isStopping != true
     }
+
+    fun onResultShown() = _state.update { it.copy(result = null) }
 
     private suspend fun show() {
         val app = state.value.app

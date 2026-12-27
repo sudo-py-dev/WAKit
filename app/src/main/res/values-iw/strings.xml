@@ -210,6 +210,10 @@
     <string name="ads_and_greetings">פרסומות, ברכות וממים</string>
     <string name="screenshots">צילומי מסך</string>
     <string name="blurry_photos">תמונות מטושטשות</string>
+    <string name="stop">עצירה</string>
+    <string name="go_on">המשך</string>
+    <string name="deleting">מחיקה %1$d מתוך %2$d</string>
+    <string name="saving_of">שמירה %1$d מתוך %2$d</string>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>
         <item quantity="two">%d חלקים</item>

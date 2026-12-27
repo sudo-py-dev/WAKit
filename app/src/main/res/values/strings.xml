@@ -214,6 +214,10 @@
     <string name="ads_and_greetings">Ads, greetings and memes</string>
     <string name="screenshots">Screenshots</string>
     <string name="blurry_photos">Blurry photos</string>
+    <string name="stop">Stop</string>
+    <string name="go_on">Continue</string>
+    <string name="deleting">Deleting %1$d of %2$d</string>
+    <string name="saving_of">Saving %1$d of %2$d</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>

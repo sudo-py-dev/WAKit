@@ -3,6 +3,7 @@ package com.wakit.app.clean
 import androidx.core.graphics.createBitmap
 import com.wakit.app.MainThread
 import com.wakit.app.folder.DiskTree
+import com.wakit.app.folder.FileTree
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,13 +28,23 @@ class CleanViewModelTest {
     @get:Rule val main = MainThread()
 
     private val tree by lazy { DiskTree(temporary.root) }
+    private var onMove = {} // why: a test can press Stop in the middle
+    private val watched by lazy {
+        object : FileTree by tree {
+            override fun move(
+                id: String,
+                from: String,
+                to: String,
+            ) = tree.move(id, from, to).also { onMove() }
+        }
+    }
     private val allowed = mutableSetOf(WhatsApp.REGULAR)
 
     @get:Rule val memory = TemporaryFolder()
 
     private fun model() =
         CleanViewModel(
-            { if (it in allowed) tree else null },
+            { if (it in allowed) watched else null },
             WhatsApp.REGULAR,
             main.thread,
             { 1_700_000_000_000 },
@@ -250,5 +261,58 @@ class CleanViewModelTest {
             assertEquals(emptyList<WhatsAppFile>(), again.state.value.on(Shelf.OLD_CARDS))
             assertEquals(1, again.state.value.bin.size)
             assertEquals("The age stays", 6, again.state.value.months)
+        }
+
+    @Test
+    fun `a stop keeps what was moved, and the rest stays chosen to go on`() =
+        runTest(main.thread) {
+            fill()
+            val model = model()
+            model.look()
+            advanceUntilIdle()
+            model.chooseOnly(
+                model.state.value.files
+                    .map { it.id },
+            )
+            onMove = model::stopMoving
+            model.moveToBin()
+            advanceUntilIdle()
+            val stopped = model.state.value
+            assertEquals(1, stopped.bin.size)
+            assertEquals(2, stopped.files.size)
+            assertEquals(stopped.files.map { it.id }.toSet(), stopped.chosen)
+            assertEquals(0, stopped.moved?.failed)
+            assertNull(stopped.moving)
+            onMove = {}
+            model.moveToBin()
+            advanceUntilIdle()
+            assertEquals(3, model.state.value.bin.size)
+        }
+
+    @Test
+    fun `a stopped search waits, until another age or Continue`() =
+        runTest(main.thread) {
+            fill()
+            settle()
+            val model = model()
+            model.setMonths(6)
+            model.look()
+            advanceUntilIdle()
+            model.findJunk()
+            model.stopSearch()
+            advanceUntilIdle()
+            assertTrue(model.state.value.isSearchStopped)
+            assertNull(model.state.value.search)
+            model.findJunk()
+            advanceUntilIdle()
+            assertEquals(
+                1,
+                model.state.value
+                    .on(Shelf.OLD_CARDS)
+                    .size,
+            )
+            model.stopSearch()
+            model.setMonths(12)
+            assertEquals(false, model.state.value.isSearchStopped)
         }
 }

@@ -7,6 +7,7 @@ import com.wakit.app.clean.copiesAmong
 import com.wakit.app.clean.scan
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.status.statuses
+import com.wakit.app.work.Tally
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,9 +51,9 @@ class FolderAccessTest {
             assertEquals(listOf("a b.jpg", "c.jpg"), found.map { it.name }.sorted())
             assertEquals(1, tree.copiesAmong(found).size)
             val bin = Bin(tree)
-            assertEquals(2, bin.put(found).second)
+            assertEquals(Tally(2), bin.put(found).second)
             assertEquals(0, tree.scan().size)
-            assertEquals(2, bin.putBack(bin.files()))
+            assertEquals(Tally(2), bin.putBack(bin.files()))
             assertEquals("same", phone.file("$WHATSAPP/Media/WhatsApp Images/Sent/c.jpg").readText())
             bin.put(tree.scan())
             bin.empty()

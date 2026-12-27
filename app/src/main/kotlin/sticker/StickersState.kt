@@ -1,12 +1,7 @@
 package com.wakit.app.sticker
 
 import android.graphics.Bitmap
-
-/** [done] of [all] photos. */
-data class Adding(
-    val done: Int,
-    val all: Int,
-)
+import com.wakit.app.work.Steps
 
 data class Cropping(
     val sticker: Sticker,
@@ -36,7 +31,7 @@ sealed interface StickerResult {
 data class StickersState(
     val packs: List<Pack>? = null,
     val openId: String? = null,
-    val adding: Adding? = null,
+    val adding: Steps? = null,
     val cropping: Cropping? = null,
     val result: StickerResult? = null,
 ) {

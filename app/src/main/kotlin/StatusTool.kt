@@ -10,11 +10,11 @@ import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.share.sendMedia
-import com.wakit.app.status.SaveResult
 import com.wakit.app.status.Status
 import com.wakit.app.status.StatusActions
 import com.wakit.app.status.StatusState
 import com.wakit.app.status.StatusViewModel
+import com.wakit.app.work.Tally
 import kotlinx.coroutines.launch
 
 const val SMALL_PX = 320
@@ -64,6 +64,7 @@ fun statusActions(
             waiting = statuses.map { it.link }
             save()
         },
+        onStopSaving = model::stopSaving,
         onShare = { send(it, null) },
         onBroken = { scope.launch { say(activity.getString(R.string.video_broken)) } },
         onPostAgain = { send(listOf(it), state.app) },
@@ -71,8 +72,8 @@ fun statusActions(
     )
 }
 
-private fun MainActivity.textFor(result: SaveResult): String {
+private fun MainActivity.textFor(result: Tally): String {
     val (text, count) =
-        if (result.failed > 0) R.plurals.not_saved to result.failed else R.plurals.saved_count to result.saved
+        if (result.failed > 0) R.plurals.not_saved to result.failed else R.plurals.saved_count to result.done
     return resources.getQuantityString(text, count, count)
 }

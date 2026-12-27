@@ -55,6 +55,8 @@ fun cleanActions(
         onPutBack = model::putBackChosen,
         onEmptyBin = model::emptyBin,
         onFindJunk = model::findJunk,
+        onStopMoving = model::stopMoving,
+        onStopSearch = model::stopSearch,
         onMonths = app.settings::setJunkMonths,
         onOpenFile = { file ->
             val isOpen = activity.tryToOpen(viewFile(file.link.toUri(), file.mime))

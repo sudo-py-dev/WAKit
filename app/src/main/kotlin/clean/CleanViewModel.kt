@@ -2,10 +2,11 @@ package com.wakit.app.clean
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wakit.app.folder.FileTree
 import com.wakit.app.folder.Folders
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
+import com.wakit.app.work.GoOn
+import com.wakit.app.work.Steps
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,7 +55,7 @@ class CleanViewModel(
                     val known = withContext(io) { memory.files }
                     _state.update { it.copy(stage = Stage.READY, files = known, isCounting = !memory.isWhole) }
                 }
-                val whole = withContext(few) { orNull { readAll(tree, memory) } }
+                val whole = withContext(few) { orNull { tree.readAll(memory, now, ::showKnown) } }
                 // The folder went away while it was read
                 if (whole == null) return@launch _state.update { it.startingWith(app, Stage.NO_FOLDER) }
                 val (files, bin) = whole
@@ -74,31 +75,31 @@ class CleanViewModel(
             }
     }
 
+    private fun showKnown(files: List<WhatsAppFile>) = _state.update { it.copy(files = files) }
+
     private suspend fun memoryOf(app: WhatsApp): Memory =
         memories[app] ?: withContext(io) { memoryFor(app).apply { load() } }.also { memories[app] = it }
 
-    private suspend fun readAll(
-        tree: FileTree,
-        memory: Memory,
-    ): Pair<List<WhatsAppFile>, List<BinFile>> {
-        val files = tree.scanAndTell(memory, now()) { known -> _state.update { it.copy(files = known) } }
-        val bin = Bin(tree, now)
-        bin.removeOld()
-        return files to bin.files()
-    }
-
-    fun setMonths(months: Int) = _state.update { it.copy(months = months, before = monthsBefore(now(), months)) }
+    fun setMonths(months: Int) =
+        _state.update {
+            it.copy(
+                months = months,
+                before = monthsBefore(now(), months),
+                isSearchStopped = it.isSearchStopped && it.months == months,
+            )
+        }
 
     /** Looks at the old photos that it does not know yet. What it finds is on the screen at once. */
     fun findJunk() {
         if (state.value.moving != null || state.value.stage != Stage.READY) return
         searching?.cancel()
+        _state.update { it.copy(isSearchStopped = false) }
         searching =
             viewModelScope.launch {
                 val (app, files, before) = state.value.run { Triple(app, files, before) }
                 val memory = memoryOf(app)
 
-                fun show(search: Moving?) =
+                fun show(search: Steps?) =
                     finder.known(files, memory).let { known ->
                         _state.update { it.copy(junk = known, search = search) }
                     }
@@ -109,6 +110,12 @@ class CleanViewModel(
                     withContext(NonCancellable + io) { memory.save() }
                 }
             }
+    }
+
+    /** What was found until now stays. */
+    fun stopSearch() {
+        searching?.cancel()
+        _state.update { it.copy(isSearchStopped = true) }
     }
 
     fun choose(app: WhatsApp) {
@@ -126,72 +133,65 @@ class CleanViewModel(
 
     fun moveToBin() {
         val files = state.value.run { files.filter { it.id in chosen } }
-        move(files.size) { bin, onMoved ->
-            val (batch, count) = bin.put(files, onMoved)
-            Moved(count, files.size - count, toBin = true, batch = batch)
+        move(files.size, files.map { it.id }) { bin, goOn ->
+            val (batch, tally) = bin.put(files, goOn)
+            Moved(tally.done, tally.failed, toBin = true, batch = batch)
         }
     }
 
-    fun putBackChosen() = putBack(state.value.run { bin.filter { it.file.id in chosen } })
+    fun putBackChosen() {
+        val files = state.value.run { bin.filter { it.file.id in chosen } }
+        move(files.size, files.map { it.file.id }) { bin, goOn -> bin.back(files, goOn) }
+    }
 
     /** Undo of one move. It looks into the bin itself, because the list on the screen can be old. */
-    fun undo(batch: Long) =
-        move(1) { bin, _ ->
-            val files = bin.files().filter { it.batch == batch }
-            val count = bin.putBack(files)
-            Moved(count, files.size - count, toBin = false)
-        }
+    fun undo(batch: Long) = move(1) { bin, goOn -> bin.back(bin.files().filter { it.batch == batch }, goOn) }
 
-    fun emptyBin() =
-        move(state.value.bin.size) { bin, _ ->
-            bin.empty()
+    fun emptyBin() {
+        _state.update { it.copy(isEmptying = it.moving == null && it.bin.isNotEmpty()) }
+        move(state.value.bin.size) { bin, goOn ->
+            bin.empty(goOn)
             Moved(0, 0, toBin = false)
         }
+    }
+
+    /** After the file that is moving now. */
+    fun stopMoving() = _state.update { it.copy(moving = it.moving?.copy(isStopping = true)) }
 
     fun onMovedShown() = _state.update { it.copy(moved = null) }
 
-    private fun putBack(files: List<BinFile>) =
-        move(files.size) { bin, onMoved ->
-            val count = bin.putBack(files, onMoved)
-            Moved(count, files.size - count, toBin = false)
-        }
+    private suspend fun Bin.back(
+        files: List<BinFile>,
+        goOn: GoOn,
+    ) = putBack(files, goOn).let { Moved(it.done, it.failed, toBin = false) }
+
+    private fun goOn(
+        done: Int,
+        total: Int,
+    ): Boolean {
+        _state.update { it.copy(moving = it.moving?.copy(done = done, total = total)) }
+        return state.value.moving?.isStopping != true
+    }
 
     /** One move at a time. Afterwards it looks again, so the screen shows what is really there. */
     private fun move(
         total: Int,
-        work: suspend (Bin, (Int) -> Unit) -> Moved,
+        ids: List<String> = emptyList(),
+        work: suspend (Bin, GoOn) -> Moved,
     ) {
         if (total == 0 || state.value.moving != null) return
         searching?.cancel()
         looking?.cancel()
         looking = null
-        _state.update { it.copy(moving = Moving(0, total)) }
+        _state.update { it.copy(moving = Steps(0, total)) }
         viewModelScope.launch {
             val app = state.value.app
-            val chosen = state.value.chosen
             val moved =
                 withContext(io) {
-                    orNull {
-                        val tree = folders.find(app) ?: throw IOException("No access")
-                        work(Bin(tree, now)) { done -> _state.update { it.copy(moving = Moving(done, total)) } }
-                    }
+                    orNull { work(Bin(folders.find(app) ?: throw IOException("No access"), now), ::goOn) }
                 } ?: Moved(0, total, toBin = true)
-            _state.update {
-                val gone = if (moved.failed == 0) chosen else emptySet()
-                it.without(gone).copy(
-                    chosen = emptySet(),
-                    moving = null,
-                    moved = moved.takeIf { done -> done.count + done.failed > 0 },
-                )
-            }
+            _state.update { it.after(moved, ids) }
             look()
         }
     }
-
-    private suspend fun <T> orNull(block: suspend () -> T?): T? =
-        try {
-            block()
-        } catch (_: IOException) {
-            null
-        }
 }

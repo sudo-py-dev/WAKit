@@ -7,6 +7,8 @@ import androidx.lifecycle.SavedStateHandle
 import com.wakit.app.MainThread
 import com.wakit.app.fit.samplePhoto
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -176,5 +178,19 @@ class StickersViewModelTest {
             model.deletePack()
             advanceUntilIdle()
             assertEquals(emptyList<Pack>(), model.state.value.packs)
+        }
+
+    @Test
+    fun `a stop keeps the stickers that are made`() =
+        test {
+            val model = model()
+            val watch = launch { model.state.first { it.open?.stickers?.size == 2 }.also { model.stopAdding() } }
+            model.add(List(5) { photo() }, "My stickers")
+            advanceUntilIdle()
+            watch.join()
+            val state = model.state.value
+            assertTrue("${state.open?.stickers?.size}", checkNotNull(state.open).stickers.size in 2..3)
+            assertNull(state.adding)
+            assertNull(state.result)
         }
 }

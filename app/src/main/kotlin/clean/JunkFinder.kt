@@ -1,6 +1,7 @@
 package com.wakit.app.clean
 
 import android.graphics.Bitmap
+import com.wakit.app.work.Steps
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -41,21 +42,21 @@ class JunkFinder(
     suspend fun look(
         files: List<WhatsAppFile>,
         memory: Memory,
-        onStep: (Moving) -> Unit,
+        onStep: (Steps) -> Unit,
     ) {
         val photos = files.filter { it.kind == Kind.PHOTOS && it.mime.startsWith("image/") }
         val new = photos.filter { !memory.prints.containsKey(it.lookKey) }.sortedBy { it.changed }
         if (new.isEmpty()) return
         withContext(io) {
             eye().use { eye ->
-                onStep(Moving(photos.size - new.size, photos.size))
+                onStep(Steps(photos.size - new.size, photos.size))
                 new.chunked(AT_A_TIME).fold(photos.size - new.size) { before, some ->
                     val pictures = coroutineScope { some.map { async { read(it) } }.awaitAll() }
                     // One that cannot be opened is never called junk, and is tried again next time
                     some.zip(pictures).forEach { (file, picture) ->
                         if (picture != null) memory.prints[file.lookKey] = eye.look(picture)?.name ?: FINE
                     }
-                    (before + some.size).also { onStep(Moving(it, photos.size)) }
+                    (before + some.size).also { onStep(Steps(it, photos.size)) }
                 }
             }
         }

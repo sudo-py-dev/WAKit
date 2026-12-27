@@ -2,6 +2,7 @@ package com.wakit.app.clean
 
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
+import com.wakit.app.work.Steps
 
 /** One list of files to look through. */
 enum class Shelf(
@@ -33,11 +34,6 @@ data class Moved(
     val batch: Long? = null,
 )
 
-data class Moving(
-    val done: Int,
-    val total: Int,
-)
-
 data class CleanState(
     val app: WhatsApp,
     val stage: Stage = Stage.LOOKING,
@@ -48,7 +44,9 @@ data class CleanState(
     val chosen: Set<String> = emptySet(),
     /** The first look at these files still goes on, so the numbers grow. */
     val isCounting: Boolean = false,
-    val moving: Moving? = null,
+    val moving: Steps? = null,
+    /** The files leave the bin for good. */
+    val isEmptying: Boolean = false,
     val moved: Moved? = null,
     /** What the photos that were looked at seem to be, by their id. */
     val junk: Map<String, Junk> = emptyMap(),
@@ -56,7 +54,8 @@ data class CleanState(
     val months: Int = 3,
     val before: Long = 0,
     /** The photos that are being looked at. */
-    val search: Moving? = null,
+    val search: Steps? = null,
+    val isSearchStopped: Boolean = false,
 ) {
     fun on(shelf: Shelf): List<WhatsAppFile> =
         when (shelf) {
@@ -88,6 +87,17 @@ data class CleanState(
         val groups = copies?.map { group -> group.filter { it.id !in ids } }?.filter { it.size > 1 }
         return copy(files = left, copies = groups, chosen = chosen - ids)
     }
+
+    /** After a move of the files [ids], in this order. Those that a stop left stay chosen, so one press goes on. */
+    fun after(
+        moved: Moved,
+        ids: List<String>,
+    ) = without(if (moved.failed == 0) ids.take(moved.count).toSet() else emptySet()).copy(
+        chosen = ids.drop(moved.count + moved.failed).toSet(),
+        moving = null,
+        isEmptying = false,
+        moved = moved.takeIf { it.count + it.failed > 0 },
+    )
 
     private companion object {
         const val BIGGEST = 100

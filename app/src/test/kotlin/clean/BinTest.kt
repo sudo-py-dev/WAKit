@@ -1,6 +1,7 @@
 package com.wakit.app.clean
 
 import com.wakit.app.folder.DiskTree
+import com.wakit.app.work.Tally
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -31,10 +32,10 @@ class BinTest {
             val before = tree.everything()
             val bin = Bin(tree) { start }
             val (batch, count) = bin.put(tree.scan())
-            assertEquals(4, count)
+            assertEquals(Tally(4), count)
             assertEquals("Nothing is left outside", emptyList<WhatsAppFile>(), tree.scan())
             assertEquals("Nothing is lost", before.values.sorted(), tree.everything().values.sorted())
-            assertEquals(4, bin.putBack(bin.files().filter { it.batch == batch }))
+            assertEquals(Tally(4), bin.putBack(bin.files().filter { it.batch == batch }))
             assertEquals(before, tree.everything())
             assertFalse(tree.has("${Bin.NAME}/$batch"))
         }
@@ -68,7 +69,7 @@ class BinTest {
             val files = tree.scan()
             tree.delete(files.first().id)
             val (_, count) = Bin(tree) { start }.put(files)
-            assertEquals(3, count)
+            assertEquals(Tally(3, 1), count)
         }
 
     @Test
@@ -78,7 +79,7 @@ class BinTest {
             val bin = Bin(tree) { start }
             bin.put(tree.scan())
             tree.write("WhatsApp Images/a.jpg", "new")
-            assertEquals(0, bin.putBack(bin.files()))
+            assertEquals(Tally(0, 1), bin.putBack(bin.files()))
             assertEquals("new", tree.everything()["WhatsApp Images/a.jpg"])
             assertEquals("The old one waits in the bin", 1, bin.files().size)
         }
@@ -90,7 +91,7 @@ class BinTest {
             val before = tree.everything().values.sorted()
             val bin = Bin(tree) { start }
             try {
-                bin.put(tree.scan()) { if (it == 2) throw CancellationException() }
+                bin.put(tree.scan()) { done, _ -> if (done == 2) throw CancellationException() else true }
             } catch (_: CancellationException) {
                 // that is the point
             }
@@ -139,5 +140,16 @@ class BinTest {
             bin.empty()
             assertEquals(emptyList<BinFile>(), bin.files())
             assertTrue(tree.has("WhatsApp Documents/d.pdf"))
+        }
+
+    @Test
+    fun `a stop while emptying keeps the rest in the bin`() =
+        runTest {
+            fill()
+            val bin = Bin(tree) { start }
+            bin.put(tree.scan())
+            bin.empty { done, _ -> done < 3 }
+            assertEquals(1, bin.files().size)
+            assertEquals(Tally(1), bin.putBack(bin.files()))
         }
 }

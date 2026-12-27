@@ -110,3 +110,23 @@ private fun FileTree.fileOf(
 /** Every file under [folder], always read again. */
 internal suspend fun FileTree.filesIn(folder: String): List<WhatsAppFile> =
     look(folder, "", Memory(File("")), 0) {}.flatMap { it.files }
+
+/** The files, and the bin without what is too old. */
+internal suspend fun FileTree.readAll(
+    memory: Memory,
+    now: () -> Long,
+    onKnown: (List<WhatsAppFile>) -> Unit,
+): Pair<List<WhatsAppFile>, List<BinFile>> {
+    val files = scanAndTell(memory, now(), onKnown)
+    val bin = Bin(this, now)
+    bin.removeOld()
+    return files to bin.files()
+}
+
+/** Null when the folder is gone, or access was taken back. */
+internal suspend fun <T> orNull(block: suspend () -> T?): T? =
+    try {
+        block()
+    } catch (_: IOException) {
+        null
+    }

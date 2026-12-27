@@ -3,13 +3,8 @@ package com.wakit.app.sticker
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -23,9 +18,11 @@ import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.Picture
+import com.wakit.app.ui.ProgressLine
 import com.wakit.app.ui.RowCard
 import com.wakit.app.ui.theme.Space
 import com.wakit.app.ui.theme.Tone
+import com.wakit.app.work.Steps
 
 /** So many stickers of a pack are shown in the list. */
 private const val SHOWN = 5
@@ -35,6 +32,7 @@ class StickerActions(
     val onBack: () -> Unit = {},
     val onOpen: (Pack) -> Unit = {},
     val onPhotos: () -> Unit = {},
+    val onStop: () -> Unit = {},
     val onAddToWhatsApp: () -> Unit = {},
     val onRename: (String) -> Unit = {},
     val onDeletePack: () -> Unit = {},
@@ -67,7 +65,7 @@ private fun PacksScreen(
     onBack = actions.onBack,
     bottom = {
         if (state.adding != null) {
-            AddingPhotos(state.adding)
+            AddingPhotos(state.adding, actions.onStop)
         } else {
             MainButton(R.drawable.ic_add_photo_alternate, stringResource(R.string.new_pack), actions.onPhotos)
         }
@@ -114,10 +112,7 @@ internal fun StickerPicture(
 }
 
 @Composable
-internal fun AddingPhotos(adding: Adding) {
-    Text(
-        stringResource(R.string.making_sticker, adding.done + 1, adding.all),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    LinearProgressIndicator({ adding.done / adding.all.toFloat() }, Modifier.fillMaxWidth().padding(vertical = Space.s))
-}
+internal fun AddingPhotos(
+    steps: Steps,
+    onStop: () -> Unit,
+) = ProgressLine(stringResource(R.string.making_sticker, steps.done + 1, steps.total), steps, onStop)

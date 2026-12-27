@@ -34,6 +34,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | The phone is full | The bin offers **Empty now**, and says it cannot be undone | fullPhoneOffersEmpty, and says that it cannot be undone |
 | The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays, and choosing all takes only its copies |
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
+| You press **Stop** in the middle | What is done stays done, and the rest stays chosen, so one press continues | a stop keeps what was moved, and the rest stays chosen to go on |
 | **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 | Nothing stands out in a sticker photo | The background stays, and a message says why | the background goes away once, and stays when nothing stands out |

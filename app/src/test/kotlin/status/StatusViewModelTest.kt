@@ -4,6 +4,7 @@ import com.wakit.app.MainThread
 import com.wakit.app.folder.DiskTree
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
+import com.wakit.app.work.Tally
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -22,6 +23,8 @@ class StatusViewModelTest {
     private val tree by lazy { DiskTree(temporary.root) }
     private val gallery = mutableListOf<Status>()
 
+    private var onSave = {} // why: a test can press Stop in the middle
+
     private val source =
         object : StatusSource {
             override fun find(app: WhatsApp) =
@@ -38,6 +41,7 @@ class StatusViewModelTest {
                 status: Status,
             ) {
                 if (!tree.has(".Statuses/${status.name}")) throw IOException("gone")
+                onSave()
                 gallery += status.copy(link = "gallery/${status.name}", isSaved = true)
             }
         }
@@ -82,7 +86,7 @@ class StatusViewModelTest {
             model.saveChosen() // a second tap does nothing
             advanceUntilIdle()
             val state = model.state.value
-            assertEquals(SaveResult(2, 1), state.result)
+            assertEquals(Tally(2, 1), state.result)
             assertEquals(listOf(true, true), state.new.map { it.isSaved })
             assertEquals(2, state.saved.size)
             assertEquals(emptySet<String>(), state.chosen)
@@ -111,5 +115,23 @@ class StatusViewModelTest {
             model.choose(WhatsApp.BUSINESS)
             advanceUntilIdle()
             assertEquals(Stage.NO_FOLDER, model.state.value.stage)
+        }
+
+    @Test
+    fun `a stop keeps what is saved, and the rest stays chosen`() =
+        runTest(main.thread) {
+            fill()
+            val model = model()
+            advanceUntilIdle()
+            model.chooseAll()
+            onSave = model::stopSaving
+            model.saveChosen()
+            advanceUntilIdle()
+            assertEquals(Tally(1), model.state.value.result)
+            assertEquals(2, model.state.value.chosen.size)
+            onSave = {}
+            model.saveChosen()
+            advanceUntilIdle()
+            assertEquals(3, gallery.map { it.name }.toSet().size)
         }
 }

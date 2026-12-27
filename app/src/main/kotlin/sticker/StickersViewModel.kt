@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wakit.app.work.Steps
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -51,13 +52,14 @@ class StickersViewModel(
         name: String,
     ) {
         if (photos.isEmpty() || _state.value.adding != null) return
-        _state.update { it.copy(adding = Adding(0, photos.size)) }
+        _state.update { it.copy(adding = Steps(0, photos.size)) }
         viewModelScope.launch {
             var target = _state.value.open // why: the first photo that works makes the new pack
             var broken = 0 // why: counts
             val taken = photos.take(target?.room ?: MOST_STICKERS)
-            taken.forEachIndexed { number, photo ->
-                _state.update { it.copy(adding = Adding(number, taken.size)) }
+            for ((number, photo) in taken.withIndex()) {
+                if (_state.value.adding?.isStopping == true) break
+                _state.update { it.copy(adding = it.adding?.copy(done = number, total = taken.size)) }
                 val now = target
                 val added = trying { if (now == null) store.start(name, photo) else store.add(now.id, photo) }
                 if (added == null) broken++
@@ -67,12 +69,16 @@ class StickersViewModel(
             val result =
                 when {
                     broken > 0 -> StickerResult.Broken(broken)
-                    taken.size < photos.size -> StickerResult.Full
+                    // After a stop the pack may still have room
+                    taken.size < photos.size && _state.value.adding?.isStopping != true -> StickerResult.Full
                     else -> null
                 }
             _state.update { it.copy(adding = null, result = result) }
         }
     }
+
+    /** After the photo that is being made now. */
+    fun stopAdding() = _state.update { it.copy(adding = it.adding?.copy(isStopping = true)) }
 
     fun openCrop(sticker: Sticker) = openCrop(sticker, sticker.look)
 

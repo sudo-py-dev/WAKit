@@ -10,6 +10,7 @@ import com.wakit.app.WakitApp
 import com.wakit.app.fit.samplePhoto
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
+import com.wakit.app.work.Steps
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -51,11 +52,11 @@ class JunkTest {
                     file.name.toIntOrNull()?.let { createBitmap(it, 1) }
                 }) { WidthEye() }
             val memory = Memory(File(""))
-            val steps = mutableListOf<Moving>()
+            val steps = mutableListOf<Steps>()
             finder.look(files, memory, steps::add)
             assertEquals(listOf("broken", "9", "1", "2"), read)
             assertEquals(mapOf("1" to Junk.CARDS, "2" to Junk.SCREENSHOTS), finder.known(files, memory))
-            assertEquals(Moving(4, 4), steps.last())
+            assertEquals(Steps(4, 4), steps.last())
             read.clear()
             finder.look(files, memory, steps::add)
             assertEquals(listOf("broken"), read)

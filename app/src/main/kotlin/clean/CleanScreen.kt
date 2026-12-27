@@ -38,6 +38,8 @@ class CleanActions(
     val onPutBack: () -> Unit = {},
     val onEmptyBin: () -> Unit = {},
     val onFindJunk: () -> Unit = {},
+    val onStopMoving: () -> Unit = {},
+    val onStopSearch: () -> Unit = {},
     val onMonths: (Int) -> Unit = {},
     val onOpenFile: (WhatsAppFile) -> Unit = {},
     val picture: suspend (WhatsAppFile) -> ImageBitmap? = { null },

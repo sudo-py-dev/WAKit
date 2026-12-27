@@ -16,7 +16,6 @@ import com.wakit.app.clean.FilesScreen
 import com.wakit.app.clean.Junk
 import com.wakit.app.clean.JunkScreen
 import com.wakit.app.clean.Kind
-import com.wakit.app.clean.Moving
 import com.wakit.app.clean.Shelf
 import com.wakit.app.clean.sampleFiles
 import com.wakit.app.crash.CrashScreen
@@ -36,6 +35,7 @@ import com.wakit.app.status.StatusState
 import com.wakit.app.status.StatusViewer
 import com.wakit.app.status.sampleStatuses
 import com.wakit.app.ui.theme.OnPicture
+import com.wakit.app.work.Steps
 import org.junit.Test
 import java.util.Locale
 
@@ -75,6 +75,11 @@ class ToolPicturesTest(
             ready.copy(chosen = statuses.take(3).map { it.link }.toSet()),
         )
 
+    @Test fun savingMany() {
+        val chosen = statuses.take(3).map { it.link }.toSet()
+        status("status-9-saving", ready.copy(chosen = chosen, saving = Steps(1, 3)))
+    }
+
     @Test fun noneSaved() = status("status-5-none-saved", ready.copy(showsSaved = true))
 
     @Test fun oneStatus() =
@@ -107,7 +112,12 @@ class ToolPicturesTest(
     @Test fun oldJunk() = draw("clean-4-junk") { JunkScreen(junk, cleanActions, {}) {} }
 
     @Test fun lookingForJunk() =
-        draw("clean-5-looking") { JunkScreen(junk.copy(search = Moving(120, 940)), cleanActions, {}) {} }
+        draw("clean-5-looking") { JunkScreen(junk.copy(search = Steps(120, 940)), cleanActions, {}) {} }
+
+    @Test fun lookStopped() =
+        draw(
+            "clean-6-stopped",
+        ) { JunkScreen(junk.copy(isSearchStopped = true), cleanActions, {}) {} }
 
     @Test fun oldAds() = shelf("files-7-ads", Shelf.OLD_CARDS, junk)
 
@@ -140,13 +150,18 @@ class ToolPicturesTest(
 
     @Test fun copies() = shelf("files-3-copies", Shelf.COPIES)
 
-    @Test fun moving() = shelf("files-4-moving", Shelf.BIGGEST, cleaning.copy(moving = Moving(12, 40)))
+    @Test fun moving() = shelf("files-4-moving", Shelf.BIGGEST, cleaning.copy(moving = Steps(12, 40)))
 
     @Test fun noFiles() = shelf("files-5-none", Shelf.VOICE, CleanState(WhatsApp.REGULAR, Stage.READY))
 
     @Test fun videos() = shelf("files-6-videos", Shelf.VIDEOS)
 
     @Test fun bin() = draw("bin-1") { BinScreen(cleaning, cleanActions) {} }
+
+    @Test fun emptying() =
+        draw("bin-3-emptying") {
+            BinScreen(cleaning.copy(moving = Steps(1, 4), isEmptying = true), cleanActions) {}
+        }
 
     @Test fun binEmpty() = draw("bin-2-empty") { BinScreen(CleanState(WhatsApp.REGULAR), cleanActions) {} }
 

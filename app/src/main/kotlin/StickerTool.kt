@@ -96,6 +96,7 @@ fun StickerTool(
             onBack = ::back,
             onOpen = model::open,
             onPhotos = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
+            onStop = model::stopAdding,
             onAddToWhatsApp = add,
             onRename = model::rename,
             onDeletePack = model::deletePack,

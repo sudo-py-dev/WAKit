@@ -26,12 +26,10 @@ import com.wakit.app.share.WhatsApp
 import com.wakit.app.ui.Chip
 import com.wakit.app.ui.Chips
 import com.wakit.app.ui.IconAction
-import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.PictureTile
 import com.wakit.app.ui.Segments
-import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.rememberFeel
 import com.wakit.app.ui.theme.Size
@@ -47,6 +45,7 @@ class StatusActions(
     val onChooseAll: () -> Unit = {},
     val onChooseNone: () -> Unit = {},
     val onSave: (List<Status>) -> Unit = {},
+    val onStopSaving: () -> Unit = {},
     val onShare: (List<Status>) -> Unit = {},
     val onBroken: () -> Unit = {},
     val onPostAgain: (Status) -> Unit = {},
@@ -177,21 +176,5 @@ private fun StatusGrid(
             isVideo = status.isVideo,
             key = status.link,
         ) { actions.picture(status, false) }
-    }
-}
-
-@Composable
-private fun ChosenButtons(
-    state: StatusState,
-    actions: StatusActions,
-) {
-    val chosen = state.shown.filter { it.link in state.chosen }
-    val share = stringResource(R.string.share)
-    if (state.showsSaved) {
-        MainButton(R.drawable.ic_share, share, { actions.onShare(chosen) })
-    } else {
-        val name = pluralStringResource(R.plurals.save_count, chosen.size, chosen.size)
-        MainButton(R.drawable.ic_download, name, { actions.onSave(chosen) }, enabled = !state.isSaving)
-        SideButton(R.drawable.ic_share, share, { actions.onShare(chosen) })
     }
 }

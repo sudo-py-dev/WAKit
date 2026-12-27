@@ -38,7 +38,12 @@ fun BinScreen(
         bottom = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
-                    state.moving != null -> Progress(state.moving)
+                    state.moving != null ->
+                        MovingLine(
+                            state.moving,
+                            actions,
+                            if (state.isEmptying) R.string.deleting else R.string.moving,
+                        )
                     chosen > 0 ->
                         MainButton(
                             R.drawable.ic_restore_from_trash,

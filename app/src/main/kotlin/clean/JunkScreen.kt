@@ -17,6 +17,8 @@ import com.wakit.app.ui.Chips
 import com.wakit.app.ui.ChoiceCard
 import com.wakit.app.ui.Group
 import com.wakit.app.ui.Page
+import com.wakit.app.ui.ProgressLine
+import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Space
 import com.wakit.app.ui.theme.Tone
 
@@ -49,10 +51,17 @@ internal fun JunkScreen(
     onBack = onClose,
     bottom = {
         // At the bottom, so the rows do not jump when it starts and ends
-        state.search?.let { ProgressLine(stringResource(R.string.looking_at_photos, it.done, it.total), it) }
+        if (state.search != null) {
+            val text = stringResource(R.string.looking_at_photos, state.search.done, state.search.total)
+            ProgressLine(text, state.search, actions.onStopSearch)
+        } else if (state.isSearchStopped) {
+            SideButton(R.drawable.ic_play_arrow, stringResource(R.string.go_on), actions.onFindJunk)
+        }
     },
 ) { modifier ->
-    LaunchedEffect(state.months, state.isCounting, state.moving == null) { actions.onFindJunk() }
+    LaunchedEffect(state.months, state.isCounting, state.moving == null) {
+        if (!state.isSearchStopped) actions.onFindJunk()
+    }
     Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
         ChoiceCard {
             Text(stringResource(R.string.older_than), style = MaterialTheme.typography.titleMedium)

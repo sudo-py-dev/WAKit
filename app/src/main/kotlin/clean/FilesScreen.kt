@@ -1,15 +1,12 @@
 package com.wakit.app.clean
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -21,8 +18,9 @@ import com.wakit.app.ui.LateLoading
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
+import com.wakit.app.ui.ProgressLine
 import com.wakit.app.ui.atEdge
-import com.wakit.app.ui.theme.Space
+import com.wakit.app.work.Steps
 
 /** The files of one kind. Of files that are there twice, the oldest cannot be chosen here. */
 @Composable
@@ -44,7 +42,7 @@ fun FilesScreen(
         onClose = onClose,
         bottom = {
             when {
-                state.moving != null -> Progress(state.moving)
+                state.moving != null -> MovingLine(state.moving, actions)
                 chosen.isNotEmpty() -> {
                     Text(
                         stringResource(R.string.gone_from_chat),
@@ -115,13 +113,8 @@ internal fun ChoosePage(
 }
 
 @Composable
-internal fun Progress(moving: Moving) = ProgressLine(stringResource(R.string.moving, moving.done, moving.total), moving)
-
-@Composable
-internal fun ProgressLine(
-    text: String,
-    moving: Moving,
-) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.s), Alignment.CenterHorizontally) {
-    Text(text)
-    LinearProgressIndicator({ moving.done.toFloat() / moving.total }, Modifier.fillMaxWidth())
-}
+internal fun MovingLine(
+    steps: Steps,
+    actions: CleanActions,
+    @StringRes text: Int = R.string.moving,
+) = ProgressLine(stringResource(text, steps.done, steps.total), steps, actions.onStopMoving)
