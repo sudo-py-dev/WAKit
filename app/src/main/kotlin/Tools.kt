@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -26,6 +27,7 @@ import com.wakit.app.status.StatusViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /** What the tools remember while the app is open. */
 class Models(
@@ -88,6 +90,9 @@ fun rememberFolderPicker(
         }
     }
 }
+
+/** A link that only the app it is sent to can read. */
+fun MainActivity.linkTo(file: File): Uri = FileProvider.getUriForFile(this, "$packageName.files", file)
 
 /** False when no app took it, or the file is gone. */
 fun MainActivity.tryToOpen(intent: Intent): Boolean =

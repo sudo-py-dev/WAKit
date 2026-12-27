@@ -1,5 +1,6 @@
 package com.wakit.app.ui
 
+import androidx.compose.ui.graphics.asImageBitmap
 import com.wakit.app.chat.ChatScreen
 import com.wakit.app.chat.CountryDialog
 import com.wakit.app.chat.countries
@@ -14,6 +15,13 @@ import com.wakit.app.clean.FilesScreen
 import com.wakit.app.clean.Moving
 import com.wakit.app.clean.Shelf
 import com.wakit.app.clean.sampleFiles
+import com.wakit.app.fit.Back
+import com.wakit.app.fit.FitActions
+import com.wakit.app.fit.FitScreen
+import com.wakit.app.fit.FitStage
+import com.wakit.app.fit.FitState
+import com.wakit.app.fit.drawPage
+import com.wakit.app.fit.samplePhoto
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.status.StatusActions
@@ -102,6 +110,25 @@ class ToolPicturesTest(
     @Test fun bin() = draw("bin-1") { BinScreen(cleaning, cleanActions) {} }
 
     @Test fun binEmpty() = draw("bin-2-empty") { BinScreen(CleanState(WhatsApp.REGULAR), cleanActions) {} }
+
+    private fun fit(
+        name: String,
+        state: FitState,
+    ) = draw(name) { FitScreen(state, true, FitActions()) }
+
+    @Test fun fitReady() {
+        val page = drawPage(samplePhoto(400, 300), Back.BLUR).asImageBitmap()
+        fit("fit-1-blurred", FitState(FitStage.READY, page = page))
+    }
+
+    @Test fun fitColor() {
+        val page = drawPage(samplePhoto(300, 400), Back.OWN_COLOR).asImageBitmap()
+        fit("fit-2-color", FitState(FitStage.READY, Back.OWN_COLOR, page))
+    }
+
+    @Test fun fitEmpty() = fit("fit-3-empty", FitState())
+
+    @Test fun fitBroken() = fit("fit-4-broken", FitState(FitStage.FAILED))
 
     @Test fun chat() = draw("chat-1") { ChatScreen("IL", {}) { _, _ -> } }
 

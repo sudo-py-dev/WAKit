@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
+import com.wakit.app.Screen
 import com.wakit.app.split.SplitState
 import com.wakit.app.ui.Beside
 import com.wakit.app.ui.IconAction
@@ -32,6 +33,7 @@ import com.wakit.app.ui.IconBadge
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.RowCard
 import com.wakit.app.ui.SmallCard
+import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
@@ -44,10 +46,7 @@ private const val BADGE_ALPHA = 0.18f
 class HomeActions(
     val onSplit: () -> Unit = {},
     val onLast: () -> Unit = {},
-    val onStatuses: () -> Unit = {},
-    val onCleanUp: () -> Unit = {},
-    val onChat: () -> Unit = {},
-    val onSettings: () -> Unit = {},
+    val onOpen: (Screen) -> Unit = {},
 )
 
 @Composable
@@ -56,7 +55,11 @@ fun HomeScreen(
     actions: HomeActions,
 ) = Page(
     stringResource(R.string.app_name),
-    action = { IconAction(R.drawable.ic_settings, stringResource(R.string.settings), actions.onSettings) },
+    action = {
+        IconAction(R.drawable.ic_settings, stringResource(R.string.settings), Modifier.atEdge(end = true)) {
+            actions.onOpen(Screen.SETTINGS)
+        }
+    },
 ) { modifier ->
     Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
         val colors = MaterialTheme.colorScheme
@@ -75,19 +78,27 @@ fun HomeScreen(
             stringResource(R.string.status_saver_about),
             colors.secondaryContainer,
             colors.surfaceContainer,
-            actions.onStatuses,
+            { actions.onOpen(Screen.STATUS) },
         )
         RowCard(
             R.drawable.ic_cleaning_services,
             stringResource(R.string.clean_up),
             stringResource(R.string.clean_up_about),
-            actions.onCleanUp,
+            { actions.onOpen(Screen.CLEAN) },
             Tone.AMBER,
         )
         Beside(
             {
                 val about = stringResource(R.string.open_chat_about)
-                SmallCard(R.drawable.ic_chat, stringResource(R.string.open_chat), about, Tone.TEAL, it, actions.onChat)
+                SmallCard(R.drawable.ic_chat, stringResource(R.string.open_chat), about, Tone.TEAL, it) {
+                    actions.onOpen(Screen.CHAT)
+                }
+            },
+            {
+                val about = stringResource(R.string.fit_photo_about)
+                SmallCard(R.drawable.ic_fit_screen, stringResource(R.string.fit_photo), about, Tone.VIOLET, it) {
+                    actions.onOpen(Screen.FIT)
+                }
             },
         )
     }

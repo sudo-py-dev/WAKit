@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +28,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.offset
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
@@ -95,32 +95,12 @@ private fun IconAndText(
 @Composable
 fun Beside(vararg parts: @Composable (Modifier) -> Unit) =
     if (LocalDensity.current.fontScale >= BIG_TEXT) {
-        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) { parts.forEach { it(Modifier) } }
+        Column(verticalArrangement = Arrangement.spacedBy(Space.m)) { parts.forEach { it(Modifier.fillMaxWidth()) } }
     } else {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(Space.m)) {
             parts.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
         }
     }
-
-@Composable
-fun AppChip(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    @DrawableRes icon: Int? = null,
-) = FilterChip(
-    selected = selected,
-    onClick = onClick,
-    label = { Text(text, Modifier.padding(vertical = Space.m)) },
-    leadingIcon = icon?.let { { Icon(painterResource(it), null, Modifier.size(Size.iconSmall)) } },
-    shape = ControlShape,
-    colors =
-        FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-        ),
-    border = null,
-)
 
 /** A screen: its title, a middle that can scroll by itself, and the main button always near the thumb. */
 @Composable
@@ -135,13 +115,14 @@ fun Page(
 ) = Box(modifier.windowInsetsPadding(WindowInsets.safeDrawing), Alignment.TopCenter) {
     Column(Modifier.widthIn(max = Size.contentMax).padding(horizontal = Space.l)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = Size.mainButton),
+            // The arrow itself, not the space to press around it, is on the line of what is below
+            Modifier.fillMaxWidth().heightIn(min = Size.mainButton).atEdge(start = onBack != null),
             Arrangement.spacedBy(Space.xs),
             Alignment.CenterVertically,
         ) {
             if (onBack != null) {
                 val icon = if (isChoosing) R.drawable.ic_close else R.drawable.ic_arrow_back
-                IconAction(icon, stringResource(if (isChoosing) R.string.close else R.string.back), onBack)
+                IconAction(icon, stringResource(if (isChoosing) R.string.close else R.string.back), onClick = onBack)
             }
             Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             action()
@@ -161,5 +142,19 @@ fun Page(
 fun IconAction(
     @DrawableRes icon: Int,
     name: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
-) = IconButton(onClick, Modifier.size(Size.touchMin)) { Icon(painterResource(icon), contentDescription = name) }
+) = IconButton(onClick, modifier.size(Size.touchMin)) { Icon(painterResource(icon), contentDescription = name) }
+
+/** Moves the empty space around an icon out of the page, so the icon itself ends on the line of the page. */
+fun Modifier.atEdge(
+    start: Boolean = false,
+    end: Boolean = false,
+) = layout { measurable, limits ->
+    val space = EMPTY_AROUND_ICON.roundToPx()
+    val more = (if (start) space else 0) + (if (end) space else 0)
+    val placed = measurable.measure(limits.offset(horizontal = more))
+    layout((placed.width - more).coerceAtLeast(0), placed.height) { placed.placeRelative(if (start) -space else 0, 0) }
+}
+
+private val EMPTY_AROUND_ICON = (Size.touchMin - Size.icon) / 2

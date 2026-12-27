@@ -46,10 +46,7 @@ class Thumbs(
     ): Bitmap? =
         withContext(few) {
             try {
-                ImageDecoder.decodeBitmap(ImageDecoder.createSource(files, link.toUri())) { decoder, info, _ ->
-                    val size = fitInto(info.size, px)
-                    decoder.setTargetSize(size.width, size.height)
-                }
+                readPhoto(ImageDecoder.createSource(files, link.toUri())) { fitInto(it, px) }
             } catch (_: IOException) {
                 null
             } catch (_: RuntimeException) {

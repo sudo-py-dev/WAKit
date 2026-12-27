@@ -21,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -96,10 +95,7 @@ fun AppRoot(
         val now = app.splitter.state.value
         val job = now.job?.takeIf { now.isReady && !now.isBusy && it.next == Next.SEND } ?: return
         val group = nextGroup(job.sent, job.parts.size)
-        val files =
-            group.map {
-                FileProvider.getUriForFile(activity, "${activity.packageName}.files", app.splitter.file(job, it))
-            }
+        val files = group.map { activity.linkTo(app.splitter.file(job, it)) }
         if (activity.tryToOpen(sendMedia(files, "video/mp4", job.target ?: WhatsApp.REGULAR))) {
             app.splitter.onSent(group.last)
         } else {
@@ -152,6 +148,7 @@ fun AppRoot(
                 smallTool = { screen ->
                     when (screen) {
                         Screen.CHAT -> ChatTool(app, activity, say, stack::back)
+                        Screen.FIT -> FitTool(app, activity, say, stack::back)
                         else -> Unit
                     }
                 },

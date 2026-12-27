@@ -61,7 +61,7 @@ fun <T> MenuButton(
     var isOpen by rememberSaveable { mutableStateOf(false) } // why: Compose keeps the open menu in here
     val now = choices.firstOrNull { it.first == chosen }?.second.orEmpty()
     if (shortIcon != null && LocalDensity.current.fontScale >= BIG_TEXT) {
-        IconAction(shortIcon, "$name, $now") { isOpen = true }
+        IconAction(shortIcon, "$name, $now", Modifier.atEdge(end = true)) { isOpen = true }
     } else {
         FilledTonalButton(
             { isOpen = true },

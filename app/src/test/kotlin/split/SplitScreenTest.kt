@@ -3,6 +3,8 @@ package com.wakit.app.split
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -94,9 +96,10 @@ class SplitScreenTest {
     fun `the quality opens in place, and a press chooses it`() {
         show(SplitState(sampleJob()))
         compose.onNodeWithContentDescription("Video quality, 720p").performClick()
-        compose.onNodeWithText("1080p").performClick()
+        val choice = compose.onNode(hasText("1080p") and hasClickAction())
+        choice.performClick()
         assertEquals(listOf("quality P1080"), pressed)
-        compose.onNodeWithText("1080p").assertDoesNotExist()
+        choice.assertDoesNotExist()
     }
 
     @Test

@@ -36,10 +36,6 @@ object Size {
     val bar = 14.dp
     val part = 80.dp
     val tile = 104.dp
-    val preview = 200.dp
-    val previewLow = 120.dp
+    val preview = 112.dp
     val contentMax = 640.dp
-
-    /** Below this height the preview is smaller, so the choices stay on the screen. */
-    val lowScreen = 640.dp
 }

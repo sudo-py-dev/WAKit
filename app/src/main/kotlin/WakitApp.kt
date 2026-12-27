@@ -24,7 +24,7 @@ class WakitApp : Application() {
     val settings by lazy { SettingsStore(settingsFile, scope) }
     private val parts by lazy { filesDir.resolve("parts") }
     val videos by lazy { VideoFiles(this, parts.resolve(PartFolder.SHARED)) }
-    private val album by lazy { Album(contentResolver) }
+    val album by lazy { Album(contentResolver) }
     val folders by lazy { FolderAccess(contentResolver) }
     val statuses by lazy { WhatsAppStatuses(folders, album) }
     val thumbs by lazy { Thumbs(contentResolver, videos::frame) }

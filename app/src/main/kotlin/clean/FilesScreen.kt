@@ -21,6 +21,7 @@ import com.wakit.app.ui.LateLoading
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
+import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.theme.Space
 
 /** The files of one kind. Of files that are there twice, the oldest cannot be chosen here. */
@@ -97,7 +98,9 @@ internal fun ChoosePage(
         isChoosing = isChoosing,
         action = {
             if (all.isNotEmpty()) {
-                IconAction(R.drawable.ic_select_all, stringResource(R.string.choose_all)) { actions.onChooseOnly(all) }
+                IconAction(R.drawable.ic_select_all, stringResource(R.string.choose_all), Modifier.atEdge(end = true)) {
+                    actions.onChooseOnly(all)
+                }
             }
         },
         bottom = bottom,

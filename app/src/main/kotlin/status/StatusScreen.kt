@@ -3,7 +3,6 @@ package com.wakit.app.status
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -24,7 +23,8 @@ import com.wakit.app.folder.AppSwitch
 import com.wakit.app.folder.BeforeFiles
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
-import com.wakit.app.ui.AppChip
+import com.wakit.app.ui.Chip
+import com.wakit.app.ui.Chips
 import com.wakit.app.ui.IconAction
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
@@ -32,6 +32,7 @@ import com.wakit.app.ui.Page
 import com.wakit.app.ui.PictureTile
 import com.wakit.app.ui.Segments
 import com.wakit.app.ui.SideButton
+import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -83,7 +84,12 @@ private fun StatusList(
         isChoosing = isChoosing,
         action = {
             if (isChoosing) {
-                IconAction(R.drawable.ic_select_all, stringResource(R.string.choose_all), actions.onChooseAll)
+                IconAction(
+                    R.drawable.ic_select_all,
+                    stringResource(R.string.choose_all),
+                    Modifier.atEdge(end = true),
+                    actions.onChooseAll,
+                )
             } else {
                 switch()
             }
@@ -115,18 +121,20 @@ private fun StatusList(
 private fun Choices(
     state: StatusState,
     actions: StatusActions,
-) = Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+) = Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
     val views = listOf(false to stringResource(R.string.statuses_new), true to stringResource(R.string.statuses_saved))
     Segments(views, state.showsSaved, actions.onShowSaved)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-        AppChip(stringResource(R.string.all), state.filter == Filter.ALL, { actions.onFilter(Filter.ALL) })
-        AppChip(stringResource(R.string.photos), state.filter == Filter.PHOTOS, {
-            actions.onFilter(Filter.PHOTOS)
-        }, R.drawable.ic_image)
-        AppChip(stringResource(R.string.videos), state.filter == Filter.VIDEOS, {
-            actions.onFilter(Filter.VIDEOS)
-        }, R.drawable.ic_movie)
-    }
+    Chips(
+        listOf(
+            Chip(stringResource(R.string.all), state.filter == Filter.ALL) { actions.onFilter(Filter.ALL) },
+            Chip(stringResource(R.string.photos), state.filter == Filter.PHOTOS, R.drawable.ic_image) {
+                actions.onFilter(Filter.PHOTOS)
+            },
+            Chip(stringResource(R.string.videos), state.filter == Filter.VIDEOS, R.drawable.ic_movie) {
+                actions.onFilter(Filter.VIDEOS)
+            },
+        ),
+    )
     if (state.shown.isNotEmpty()) {
         Text(stringResource(R.string.statuses_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

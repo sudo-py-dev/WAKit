@@ -17,6 +17,7 @@ import com.wakit.app.split.Quality
 import com.wakit.app.split.SplitActions
 import com.wakit.app.split.SplitScreen
 import com.wakit.app.split.SplitState
+import com.wakit.app.split.VideoSize
 import com.wakit.app.split.Work
 import com.wakit.app.split.sampleJob
 import org.junit.Test
@@ -47,6 +48,11 @@ class PicturesTest(
     @Test fun splitFailed() = split("split-3-failed", SplitState(), Opening.Failed(Problem.NOT_A_VIDEO))
 
     @Test fun splitReady() = split("split-4-ready", SplitState(job))
+
+    @Test fun splitStanding() {
+        val standing = job.copy(video = job.video.copy(durationMs = 115_000, size = VideoSize(1080, 1920)))
+        split("split-9-standing", SplitState(standing, setOf(1, 2)))
+    }
 
     @Test fun splitWorking() = split("split-5-working", SplitState(job, setOf(1), Work.Making(2, 0.4f)))
 
