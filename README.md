@@ -27,8 +27,6 @@
 
 <p align="center"><sub>The real screens with sample colors in place of photos, drawn by a test and not on a phone.</sub></p>
 
-> Version 1.0.1 is almost here. The download works as soon as it is out.
-
 **Is it safe for my WhatsApp?** Yes. WAKit never signs in to WhatsApp and does not change it. It works with files that you choose, and with what Android lets each app do.
 
 | Tool | What you get |
@@ -48,6 +46,10 @@
 3. Press **Install**.
 
 WAKit tells you when a new version is there. **Later** asks again after a day, and **Ignore** waits for the next version. It never installs by itself. A version from another place, such as Google Play, cannot update this one.
+
+**Is it the real one?** Each version is signed with the same key, and a published file can never be changed. To check a file, run `apksigner verify --print-certs WAKit.apk`. The SHA-256 of the certificate is:
+
+`2fe57e66ef1d05d6f238fa92eb5e0bbe5d26fce46ce99f25b26bfef567d2341f`
 
 ## Split a video
 
