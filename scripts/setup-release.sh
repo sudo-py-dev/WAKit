@@ -3,8 +3,8 @@
 set -euo pipefail
 
 repo=sudo-py-dev/WAKit
-description="Split long videos into WhatsApp status parts, save statuses and clean up WhatsApp files. Offline, no ads"
-topics="android,kotlin,jetpack-compose,offline,privacy,whatsapp,status-saver,video-splitter,cleaner,stickers"   # with commas, and add what the app is for
+description="Seven tools for WhatsApp on Android: split long videos for status, save statuses, free space, stickers and more. No ads"
+topics="android,kotlin,jetpack-compose,privacy,whatsapp,status-saver,video-splitter,cleaner,stickers"   # with commas, and add what the app is for
 folder="$HOME/android-keys/WAKit"
 key="$folder/release.p12"
 
