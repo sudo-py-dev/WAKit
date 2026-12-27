@@ -31,6 +31,8 @@ data class SplitState(
     val isBusy get() = work is Work.Making || work is Work.Saving
     val isReady get() = job != null && done.size == job.parts.size
 
+    val firstMissing get() = job?.parts?.firstOrNull { it.number !in done }?.number ?: 1
+
     /** From 0 to 1, over all the parts. */
     val progress: Float
         get() {

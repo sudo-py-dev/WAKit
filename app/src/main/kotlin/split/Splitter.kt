@@ -15,21 +15,6 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-/** Makes one part of the video. */
-fun interface PartMaker {
-    suspend fun make(
-        job: SplitJob,
-        part: Part,
-        out: File,
-        onProgress: (Float) -> Unit,
-    )
-}
-
-/** Copies the finished parts to the gallery. */
-fun interface PartSaver {
-    suspend fun save(parts: List<File>)
-}
-
 /**
  * Splits one video at a time. It belongs to the app and not to a screen, so it goes on when the person leaves.
  * A part is finished when its file has its real name, so what is done is always read from the files.
@@ -132,7 +117,7 @@ class Splitter(
     private fun work() {
         val job = state.value.job ?: return
         val before = running
-        _state.update { it.copy(work = Work.Making(firstMissing(it), 0f)) }
+        _state.update { it.copy(work = Work.Making(it.firstMissing, 0f)) }
         running =
             scope.launch {
                 before?.cancelAndJoin()
@@ -203,12 +188,6 @@ class Splitter(
         val forGallery = if (job.next == Next.SAVE) job.video.durationMs else 0
         return (bytesFor(missing + forGallery, job.quality.sizeOf(job.video.size)) - freeBytes()).coerceAtLeast(0)
     }
-
-    private fun firstMissing(state: SplitState) =
-        state.job
-            ?.parts
-            ?.firstOrNull { it.number !in state.done }
-            ?.number ?: 1
 
     private fun newId() = UUID.randomUUID().toString()
 
