@@ -38,6 +38,7 @@ internal val Kind?.tone get() =
         Kind.VIDEOS -> Tone.BLUE
         Kind.PHOTOS -> Tone.VIOLET
         Kind.VOICE -> Tone.AMBER
+        Kind.STICKERS -> Tone.ROSE
         Kind.DOCUMENTS, null -> Tone.TEAL
     }
 
@@ -47,6 +48,7 @@ internal val Kind?.icon get() =
         Kind.VIDEOS -> R.drawable.ic_movie
         Kind.PHOTOS -> R.drawable.ic_image
         Kind.VOICE -> R.drawable.ic_mic
+        Kind.STICKERS -> R.drawable.ic_sticky_note_2
         Kind.DOCUMENTS, null -> R.drawable.ic_description
     }
 

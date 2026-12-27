@@ -37,6 +37,8 @@ class CleanActions(
     val onMoveToBin: () -> Unit = {},
     val onPutBack: () -> Unit = {},
     val onEmptyBin: () -> Unit = {},
+    val onFindJunk: () -> Unit = {},
+    val onMonths: (Int) -> Unit = {},
     val onOpenFile: (WhatsAppFile) -> Unit = {},
     val picture: suspend (WhatsAppFile) -> ImageBitmap? = { null },
 )
@@ -48,12 +50,19 @@ val Shelf.title get() =
         Shelf.PHOTOS -> R.string.photos
         Shelf.VOICE -> R.string.voice_messages
         Shelf.DOCUMENTS -> R.string.documents
+        Shelf.STICKERS, Shelf.OLD_STICKERS -> R.string.stickers
+        Shelf.OLD_CARDS -> R.string.ads_and_greetings
+        Shelf.OLD_SCREENSHOTS -> R.string.screenshots
+        Shelf.OLD_BLURRY -> R.string.blurry_photos
         Shelf.COPIES -> R.string.same_file_twice
         Shelf.BIGGEST -> R.string.biggest_files
     }
 
 @get:DrawableRes
-private val Shelf.icon get() = if (this == Shelf.COPIES) R.drawable.ic_copy else kind.icon
+private val Shelf.icon get() = junk?.icon ?: if (this == Shelf.COPIES) R.drawable.ic_copy else kind.icon
+
+/** What is open over the overview. A list of old junk opens over [JUNK]. */
+private enum class Part { OVERVIEW, BIN, JUNK }
 
 @Composable
 fun CleanScreen(
@@ -62,27 +71,29 @@ fun CleanScreen(
     actions: CleanActions,
 ) {
     var shelf by rememberSaveable { mutableStateOf<Shelf?>(null) } // why: Compose keeps what is open in here
-    var showsBin by rememberSaveable { mutableStateOf(false) } // why: the same
+    var part by rememberSaveable { mutableStateOf(Part.OVERVIEW) } // why: the same
 
     fun open(
-        next: Shelf?,
-        bin: Boolean = false,
+        nextPart: Part,
+        next: Shelf? = null,
     ) {
         actions.onChooseOnly(emptyList())
         shelf = next
-        showsBin = bin
+        part = nextPart
     }
 
-    BackHandler(shelf != null || showsBin) { open(null) }
     val shown = shelf
+    val back = { open(if (shown?.junk == null) Part.OVERVIEW else Part.JUNK) }
+    BackHandler(shown != null || part != Part.OVERVIEW, back)
     when {
         state.stage != Stage.READY ->
             BeforeFiles(stringResource(R.string.clean_up), state.stage, actions.onBack, actions.onOpenFolder) {
                 AppSwitch(state.app, installed, actions.onApp)
             }
-        showsBin -> BinScreen(state, actions) { open(null) }
-        shown != null -> FilesScreen(shown, state, actions) { open(null) }
-        else -> Overview(state, installed, actions, { open(null, bin = true) }) { open(it) }
+        shown != null -> FilesScreen(shown, state, actions, back)
+        part == Part.BIN -> BinScreen(state, actions, back)
+        part == Part.JUNK -> JunkScreen(state, actions, back) { open(Part.JUNK, it) }
+        else -> Overview(state, installed, actions, ::open)
     }
 }
 
@@ -91,8 +102,7 @@ private fun Overview(
     state: CleanState,
     installed: List<WhatsApp>,
     actions: CleanActions,
-    onBin: () -> Unit,
-    onShelf: (Shelf) -> Unit,
+    open: (Part, Shelf?) -> Unit,
 ) = Page(
     stringResource(R.string.clean_up),
     onBack = actions.onBack,
@@ -101,7 +111,7 @@ private fun Overview(
         MainButton(
             R.drawable.ic_cleaning_services,
             stringResource(R.string.review_biggest),
-            { onShelf(Shelf.BIGGEST) },
+            { open(Part.OVERVIEW, Shelf.BIGGEST) },
             enabled = state.files.isNotEmpty(),
         )
     },
@@ -111,16 +121,26 @@ private fun Overview(
         Group {
             Shelf.entries.filter { it.kind != null }.forEach { shelf ->
                 val files = remember(state.files) { state.on(shelf) }
-                ShelfRow(shelf, files) { onShelf(shelf) }
+                ShelfRow(shelf, files) { open(Part.OVERVIEW, shelf) }
             }
         }
         Group {
-            ShelfRow(Shelf.COPIES, state.extraCopies.takeIf { state.copies != null }) { onShelf(Shelf.COPIES) }
+            RowCard(
+                R.drawable.ic_auto_delete,
+                stringResource(R.string.old_junk),
+                stringResource(R.string.old_junk_about),
+                { open(Part.JUNK, null) },
+                tone = Tone.AMBER,
+                isInGroup = true,
+            )
+            ShelfRow(Shelf.COPIES, state.extraCopies.takeIf { state.copies != null }) {
+                open(Part.OVERVIEW, Shelf.COPIES)
+            }
             RowCard(
                 R.drawable.ic_delete,
                 stringResource(R.string.bin),
                 pluralStringResource(R.plurals.files, state.bin.size, state.bin.size),
-                onBin,
+                { open(Part.BIN, null) },
                 value = size(state.bin.sumOf { it.file.size }),
                 isInGroup = true,
             )
@@ -130,7 +150,7 @@ private fun Overview(
 
 /** Null files: the app still counts. */
 @Composable
-private fun ShelfRow(
+internal fun ShelfRow(
     shelf: Shelf,
     files: List<WhatsAppFile>?,
     onClick: () -> Unit,
@@ -139,7 +159,7 @@ private fun ShelfRow(
     stringResource(shelf.title),
     files?.let { pluralStringResource(R.plurals.files, it.size, it.size) } ?: stringResource(R.string.comparing),
     onClick,
-    tone = if (shelf == Shelf.COPIES) Tone.ROSE else shelf.kind.tone,
+    tone = shelf.junk?.tone ?: if (shelf == Shelf.COPIES) Tone.ROSE else shelf.kind.tone,
     value = files?.let { list -> size(list.sumOf { it.size }) },
     isInGroup = true,
 )

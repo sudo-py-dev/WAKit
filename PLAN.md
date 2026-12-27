@@ -34,6 +34,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | The phone is full | The bin offers **Empty now**, and says it cannot be undone | fullPhoneOffersEmpty, and says that it cannot be undone |
 | The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays, and choosing all takes only its copies |
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
+| **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 | Nothing stands out in a sticker photo | The background stays, and a message says why | the background goes away once, and stays when nothing stands out |
 | A new version is on GitHub | A small card on the first screen, with Download and Later. Never in the Google Play version | a new version is shown until Later |
@@ -49,7 +50,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Split video | Preview, length (30, 60, 90, Other), quality, parts, progress | Send to WhatsApp |
 | Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
 | One status | Photo or video, swipe, Post again, Share | Save |
-| Clean up | Space used, five kinds with sizes, Bin | Review the biggest files |
+| Clean up | Space used, five kinds with sizes, Old junk, the same file twice, Bin | Review the biggest files |
 | Files | Pictures with size and date, nothing chosen before | Move to bin |
 | Open a chat | Country, number, optional message | Open chat |
 | Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |
@@ -100,10 +101,11 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 - Access to **one folder** that you pick, never to all files. Play rarely allows the other way
 - Videos and photos come from Android's own picker, with no permission
 - Google's Media3 library makes the parts
+- Old junk: Google's MobileNetV3 and three taught sums find ads, greetings, memes and screenshots. On 1600 ordinary photos about 1 of 100 was listed by mistake. On 166 pictures sorted by eye it found 89% of ads, 58% of greetings and memes, and 86% of screenshots. Blurry is measured, stickers are known by their folder. Nothing is chosen for the person. **Ways looked at:** ML Kit (sends usage numbers), Gemini Nano (only on a few phones)
 - The small U-2-Net model removes a background on the phone. **Ways looked at:** Google's ML Kit (sends usage numbers), by hand with a finger (slow)
 - Android 9 and newer. MIT, no ads, no tracking
 - Repository `sudo-py-dev/WAKit`, public
-- In Clean up, stickers, wallpapers, statuses and chat backups are never offered
+- In Clean up, wallpapers, statuses and chat backups are never offered
 
 ## Known limits
 

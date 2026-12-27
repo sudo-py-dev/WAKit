@@ -26,7 +26,7 @@ class Memory(
 ) {
     val folders = ConcurrentHashMap<String, Folder>()
 
-    /** The fingerprints of files that were compared. */
+    /** The fingerprints of files that were compared, and what is on the photos that were looked at. */
     val prints = ConcurrentHashMap<String, String>()
 
     /** True after one whole look. Until then the numbers are still growing. */
@@ -53,9 +53,13 @@ class Memory(
         }
     }
 
-    /** Only what is still there is kept. A full phone is no reason to stop: next time it reads again. */
+    /**
+     * Only what is still there is kept. A full phone is no reason to stop: next time it reads again. Two
+     * kinds of work save here, so one waits for the other.
+     */
+    @Synchronized
     fun save(shown: Collection<WhatsAppFile> = files) {
-        val used = shown.flatMapTo(HashSet()) { listOf(it.startKey, it.wholeKey) }
+        val used = shown.flatMapTo(HashSet()) { listOf(it.startKey, it.wholeKey, it.lookKey) }
         prints.keys.retainAll(used)
         val target = AtomicFile(file)
         try {
@@ -88,6 +92,7 @@ class Memory(
 /** A file that was changed gets a new key, so its old fingerprint is never used. */
 internal val WhatsAppFile.startKey get() = "s $size $changed $id"
 internal val WhatsAppFile.wholeKey get() = "w $size $changed $id"
+internal val WhatsAppFile.lookKey get() = "l $size $changed $id"
 
 private fun DataOutputStream.write(folder: Folder) {
     writeUTF(folder.id)

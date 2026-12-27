@@ -118,10 +118,10 @@ class BinTest {
         }
 
     @Test
-    fun `statuses, stickers, hidden files and the bin are never offered`() =
+    fun `statuses, wallpapers, hidden files and the bin are never offered`() =
         runTest {
             tree.write(".Statuses/s.jpg")
-            tree.write("WhatsApp Stickers/s.webp")
+            tree.write("WallPaper/w.jpg")
             tree.write("WhatsApp Images/.nomedia")
             tree.write("WhatsApp Images/Private/p.jpg")
             tree.write("WhatsApp Business Video/b.mp4")

@@ -22,7 +22,7 @@ app/src/main/kotlin/
   ...Tool                   Android for one tool: messages, sharing, permission
   home/  settings/          one folder for each feature
   folder/                   access to WhatsApp's folder, and what is in it (FileTree)
-  status/  clean/           Status saver, and Clean up with its Bin and Memory (what was read before)
+  status/  clean/           Status saver, and Clean up with its Bin and Memory (what was read before). JunkFinder looks at old photos with JunkModel
   chat/  fit/  sticker/     Open a chat, Fit photo, Stickers (StickerProvider is what WhatsApp reads, CutOut removes the background)
   crash/                    the screen after a crash, in a process of its own
   split/                    SplitPlan (where to cut), Splitter (the work), Media3PartMaker (one part), its screens

@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
     private val clean by viewModels<CleanViewModel> {
         viewModelFactory {
             initializer {
-                CleanViewModel(app.folders, usualWhatsApp()) {
+                CleanViewModel(app.folders, usualWhatsApp(), finder = app.junkFinder) {
                     Memory(app.noBackupFilesDir.resolve("clean/${it.name}"))
                 }
             }

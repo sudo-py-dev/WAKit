@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wakit.app.clean.CleanActions
 import com.wakit.app.clean.CleanState
 import com.wakit.app.clean.CleanViewModel
@@ -27,6 +28,11 @@ fun cleanActions(
     val feel = rememberFeel()
     val openFolder = rememberFolderPicker(app.folders, activity, say, model::look)
     WhileShown(stack.top == Screen.CLEAN, model::look)
+    val months =
+        app.settings.state
+            .collectAsStateWithLifecycle()
+            .value.junkMonths
+    LaunchedEffect(months) { model.setMonths(months) }
     LaunchedEffect(state.moved) {
         val moved = state.moved ?: return@LaunchedEffect
         model.onMovedShown()
@@ -48,6 +54,8 @@ fun cleanActions(
         onMoveToBin = model::moveToBin,
         onPutBack = model::putBackChosen,
         onEmptyBin = model::emptyBin,
+        onFindJunk = model::findJunk,
+        onMonths = app.settings::setJunkMonths,
         onOpenFile = { file ->
             val isOpen = activity.tryToOpen(viewFile(file.link.toUri(), file.mime))
             if (!isOpen) scope.launch { say(activity.getString(R.string.share_failed)) }

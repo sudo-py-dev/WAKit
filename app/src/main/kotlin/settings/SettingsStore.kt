@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.wakit.app.clean.JUNK_MONTHS
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.split.PART_SECONDS
 import com.wakit.app.split.Quality
@@ -30,6 +31,7 @@ data class Settings(
     val quality: Quality = Quality.P720,
     /** Null means: ask each time. */
     val sendWith: WhatsApp? = null,
+    val junkMonths: Int = 3,
 )
 
 class SettingsStore(
@@ -51,6 +53,8 @@ class SettingsStore(
 
     fun setSendWith(value: WhatsApp?) = change { it[SEND_WITH] = value?.name.orEmpty() }
 
+    fun setJunkMonths(value: Int) = change { it[JUNK] = value }
+
     private fun change(edit: (MutablePreferences) -> Unit) =
         scope.launch {
             try {
@@ -68,6 +72,7 @@ class SettingsStore(
             partSeconds = saved[PART]?.takeIf { it in PART_SECONDS } ?: first.partSeconds,
             quality = Quality.entries.find { it.name == saved[QUALITY] } ?: first.quality,
             sendWith = WhatsApp.entries.find { it.name == saved[SEND_WITH] },
+            junkMonths = saved[JUNK]?.takeIf { it in JUNK_MONTHS } ?: first.junkMonths,
         )
     }
 
@@ -76,6 +81,7 @@ class SettingsStore(
         val LANGUAGE = stringPreferencesKey("language")
         val PART = intPreferencesKey("partSeconds")
         val QUALITY = stringPreferencesKey("quality")
+        val JUNK = intPreferencesKey("junkMonths")
         val SEND_WITH = stringPreferencesKey("sendWith")
     }
 }

@@ -1,5 +1,6 @@
 package com.wakit.app.clean
 
+import androidx.core.graphics.createBitmap
 import com.wakit.app.MainThread
 import com.wakit.app.folder.DiskTree
 import com.wakit.app.folder.Stage
@@ -36,6 +37,7 @@ class CleanViewModelTest {
             WhatsApp.REGULAR,
             main.thread,
             { 1_700_000_000_000 },
+            JunkFinder(main.thread, { file -> createBitmap(1, 1).takeIf { file.name != "a.jpg" } }) { WidthEye() },
         ) { Memory(File(memory.root, it.name)) }
 
     private fun settle() =
@@ -217,5 +219,36 @@ class CleanViewModelTest {
             advanceUntilIdle()
             assertEquals(emptyList<BinFile>(), model.state.value.bin)
             assertEquals(1, tree.everything().size)
+        }
+
+    @Test
+    fun `old junk is found, kept for the next time, and can go to the bin`() =
+        runTest(main.thread) {
+            fill()
+            settle()
+            val model = model()
+            model.setMonths(6)
+            model.look()
+            advanceUntilIdle()
+            model.findJunk()
+            advanceUntilIdle()
+            val found = model.state.value.on(Shelf.OLD_CARDS)
+            assertEquals(listOf("b.jpg"), found.map { it.name })
+            assertNull(model.state.value.search)
+            assertEquals("Nothing is chosen for the person", emptySet<String>(), model.state.value.chosen)
+
+            val again = model()
+            again.setMonths(6)
+            again.look()
+            advanceUntilIdle()
+            again.chooseOnly(found.map { it.id })
+            again.findJunk()
+            advanceUntilIdle()
+            assertEquals(found, again.state.value.on(Shelf.OLD_CARDS))
+            again.moveToBin()
+            advanceUntilIdle()
+            assertEquals(emptyList<WhatsAppFile>(), again.state.value.on(Shelf.OLD_CARDS))
+            assertEquals(1, again.state.value.bin.size)
+            assertEquals("The age stays", 6, again.state.value.months)
         }
 }

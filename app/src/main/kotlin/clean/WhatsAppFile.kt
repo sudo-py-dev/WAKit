@@ -1,6 +1,6 @@
 package com.wakit.app.clean
 
-enum class Kind { VIDEOS, PHOTOS, VOICE, DOCUMENTS }
+enum class Kind { VIDEOS, PHOTOS, VOICE, DOCUMENTS, STICKERS }
 
 /** [path] starts in WhatsApp's media folder: `WhatsApp Images/Sent/photo.jpg`. */
 data class WhatsAppFile(
@@ -16,12 +16,13 @@ data class WhatsAppFile(
     val kind get() = kindOf(path.substringBefore('/'))
 }
 
-/** Null for folders that are left alone, such as stickers and wallpapers. */
+/** Null for folders that are left alone, such as wallpapers and profile photos. */
 fun kindOf(folder: String): Kind? =
     when (folder.removePrefix("WhatsApp ").removePrefix("Business ")) {
         "Video", "Video Notes", "Animated Gifs" -> Kind.VIDEOS
         "Images" -> Kind.PHOTOS
         "Voice Notes", "Audio" -> Kind.VOICE
         "Documents" -> Kind.DOCUMENTS
+        "Stickers" -> Kind.STICKERS
         else -> null
     }

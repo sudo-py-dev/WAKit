@@ -10,9 +10,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -20,14 +17,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-private const val GROW_MS = 400L
-
 /** Shows WhatsApp's files, and moves only those that the person chose. */
 class CleanViewModel(
     private val folders: Folders,
     app: WhatsApp,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
+    private val finder: JunkFinder,
     private val memoryFor: (WhatsApp) -> Memory,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CleanState(app))
@@ -37,6 +33,8 @@ class CleanViewModel(
     private val few = io.limitedParallelism(4)
 
     private var looking: Job? = null // why: a newer look, or a move, replaces the older one
+
+    private var searching: Job? = null // why: another age, or a move, replaces the older search
 
     private val memories = mutableMapOf<WhatsApp, Memory>()
 
@@ -50,7 +48,7 @@ class CleanViewModel(
             viewModelScope.launch {
                 val app = state.value.app
                 val tree = withContext(io) { orNull { folders.find(app) } }
-                if (tree == null) return@launch _state.update { CleanState(app, Stage.NO_FOLDER, moved = it.moved) }
+                if (tree == null) return@launch _state.update { it.startingWith(app, Stage.NO_FOLDER) }
                 val memory = memoryOf(app)
                 if (state.value.stage != Stage.READY) {
                     val known = withContext(io) { memory.files }
@@ -58,7 +56,7 @@ class CleanViewModel(
                 }
                 val whole = withContext(few) { orNull { readAll(tree, memory) } }
                 // The folder went away while it was read
-                if (whole == null) return@launch _state.update { CleanState(app, Stage.NO_FOLDER, moved = it.moved) }
+                if (whole == null) return@launch _state.update { it.startingWith(app, Stage.NO_FOLDER) }
                 val (files, bin) = whole
                 val ids = files.map { it.id }.toSet() + bin.map { it.file.id }
                 _state.update {
@@ -66,7 +64,8 @@ class CleanViewModel(
                 }
                 withContext(io) { memory.save(files) }
                 try {
-                    val copies = withContext(few) { tree.copiesAmong(files, memory) }
+                    val copies =
+                        withContext(few) { tree.copiesAmong(files.filter { it.kind != Kind.STICKERS }, memory) }
                     _state.update { it.copy(copies = copies) }
                 } finally {
                     // What was compared until now is kept, also when a move stops it
@@ -81,32 +80,43 @@ class CleanViewModel(
     private suspend fun readAll(
         tree: FileTree,
         memory: Memory,
-    ): Pair<List<WhatsAppFile>, List<BinFile>> =
-        coroutineScope {
-            val growing =
-                if (memory.isWhole) {
-                    null
-                } else {
-                    launch {
-                        while (true) {
-                            delay(GROW_MS)
-                            val known = memory.files
-                            _state.update { it.copy(files = known) }
-                        }
+    ): Pair<List<WhatsAppFile>, List<BinFile>> {
+        val files = tree.scanAndTell(memory, now()) { known -> _state.update { it.copy(files = known) } }
+        val bin = Bin(tree, now)
+        bin.removeOld()
+        return files to bin.files()
+    }
+
+    fun setMonths(months: Int) = _state.update { it.copy(months = months, before = monthsBefore(now(), months)) }
+
+    /** Looks at the old photos that it does not know yet. What it finds is on the screen at once. */
+    fun findJunk() {
+        if (state.value.moving != null || state.value.stage != Stage.READY) return
+        searching?.cancel()
+        searching =
+            viewModelScope.launch {
+                val (app, files, before) = state.value.run { Triple(app, files, before) }
+                val memory = memoryOf(app)
+
+                fun show(search: Moving?) =
+                    finder.known(files, memory).let { known ->
+                        _state.update { it.copy(junk = known, search = search) }
                     }
+                try {
+                    finder.look(files.filter { it.changed in 1..<before }, memory, ::show)
+                } finally {
+                    show(null)
+                    withContext(NonCancellable + io) { memory.save() }
                 }
-            val files = tree.scan(memory, now())
-            growing?.cancelAndJoin()
-            val bin = Bin(tree, now)
-            bin.removeOld()
-            files to bin.files()
-        }
+            }
+    }
 
     fun choose(app: WhatsApp) {
         if (app == state.value.app || state.value.moving != null) return
+        searching?.cancel()
         looking?.cancel()
         looking = null
-        _state.value = CleanState(app)
+        _state.update { it.startingWith(app).copy(moved = null) }
         look()
     }
 
@@ -152,6 +162,7 @@ class CleanViewModel(
         work: suspend (Bin, (Int) -> Unit) -> Moved,
     ) {
         if (total == 0 || state.value.moving != null) return
+        searching?.cancel()
         looking?.cancel()
         looking = null
         _state.update { it.copy(moving = Moving(0, total)) }

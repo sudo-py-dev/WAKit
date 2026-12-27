@@ -4,15 +4,19 @@ import com.wakit.app.folder.Entry
 import com.wakit.app.folder.FileTree
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
 
 /** A folder that changed less than this ago can change again in the same moment, so it is read again next time. */
 private const val SETTLED_MS = 5_000L
 private const val UNSURE = -1L
+private const val GROW_MS = 400L
 
 /**
  * All files that can be cleaned. Hidden ones, statuses and the bin are not among them. Several folders are read at a
@@ -33,6 +37,27 @@ suspend fun FileTree.scan(
         memory.folders.keys.retainAll(found.mapTo(HashSet()) { it.id })
         memory.isWhole = true
         found.flatMap { it.files }
+    }
+
+/** The same, and [onKnown] gets the growing list a few times each second, until the first whole look is done. */
+suspend fun FileTree.scanAndTell(
+    memory: Memory,
+    now: Long,
+    onKnown: (List<WhatsAppFile>) -> Unit,
+): List<WhatsAppFile> =
+    coroutineScope {
+        val growing =
+            if (memory.isWhole) {
+                null
+            } else {
+                launch {
+                    while (true) {
+                        delay(GROW_MS)
+                        onKnown(memory.files)
+                    }
+                }
+            }
+        scan(memory, now).also { growing?.cancelAndJoin() }
     }
 
 /** A folder and all that is in it. One that went away meanwhile is simply not there. */

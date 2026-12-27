@@ -35,7 +35,7 @@
 |---|---|
 | Split video | A long video as status parts, in order |
 | Status saver | Photos and videos of statuses, in your gallery |
-| Clean up | Free space, with a bin for 7 days |
+| Clean up | Free space and find old junk, with a bin for 7 days |
 | Open a chat | A chat with a number you did not save |
 | Fit photo | A whole photo in your status |
 | Stickers | Packs from your photos, also without the background |
@@ -72,6 +72,8 @@ Saved ones are in your gallery, in the album WAKit. Nothing is saved by itself.
 ## Clean up
 
 See what uses the space, and choose files yourself. Of files that are there twice, the oldest stays. Deleted files wait 7 days in the bin, and **Undo** brings them back. The bin is inside WhatsApp's folder, so removing WhatsApp removes it too. A deleted file does not open in its chat any more.
+
+**Old junk** lists old ads, greetings, memes, screenshots, blurry photos and stickers. You choose how old they are. A small model inside WAKit looks at the photos on your phone, without internet. It is a guess: it misses some, and about 1 of 100 ordinary photos can be listed by mistake. So nothing is chosen for you.
 
 ## Open a chat
 

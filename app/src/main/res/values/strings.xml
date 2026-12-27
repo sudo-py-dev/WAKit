@@ -204,6 +204,16 @@
     <string name="rotate">Rotate</string>
     <string name="rotate_quarter">Turn right</string>
     <string name="degrees">\u2066%1$d°\u2069</string>
+    <string name="old_junk">Old junk</string>
+    <string name="old_junk_about">Ads, greetings, stickers and more</string>
+    <string name="older_than">Older than, in months</string>
+    <string name="looking_at_photos">Looking at photo %1$d of %2$d</string>
+    <string name="junk_is_a_guess">WAKit looks at the photos on your phone and guesses. It can be wrong, so nothing is chosen for you.</string>
+    <string name="junk_hint">Look at each one, it can be wrong. Tap to choose. Hold to open.</string>
+    <string name="sticker_files_hint">A sticker you delete can also go from old chats and your favorites. Tap to choose.</string>
+    <string name="ads_and_greetings">Ads, greetings and memes</string>
+    <string name="screenshots">Screenshots</string>
+    <string name="blurry_photos">Blurry photos</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>

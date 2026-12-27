@@ -6,13 +6,23 @@ import com.wakit.app.share.WhatsApp
 /** One list of files to look through. */
 enum class Shelf(
     val kind: Kind? = null,
+    val junk: Junk? = null,
 ) {
     VIDEOS(Kind.VIDEOS),
     PHOTOS(Kind.PHOTOS),
     VOICE(Kind.VOICE),
     DOCUMENTS(Kind.DOCUMENTS),
+    STICKERS(Kind.STICKERS),
+    OLD_CARDS(junk = Junk.CARDS),
+    OLD_SCREENSHOTS(junk = Junk.SCREENSHOTS),
+    OLD_BLURRY(junk = Junk.BLURRY),
+    OLD_STICKERS(junk = Junk.STICKERS),
     COPIES,
     BIGGEST,
+    ;
+
+    /** Better known by their pictures than by their names. */
+    val isPictures get() = junk != null || kind == Kind.VIDEOS || kind == Kind.PHOTOS || kind == Kind.STICKERS
 }
 
 /** What a move did, told once. [batch] can be undone. */
@@ -40,16 +50,37 @@ data class CleanState(
     val isCounting: Boolean = false,
     val moving: Moving? = null,
     val moved: Moved? = null,
+    /** What the photos that were looked at seem to be, by their id. */
+    val junk: Map<String, Junk> = emptyMap(),
+    /** Junk is at least so old: [months], which means from before the moment [before]. */
+    val months: Int = 3,
+    val before: Long = 0,
+    /** The photos that are being looked at. */
+    val search: Moving? = null,
 ) {
     fun on(shelf: Shelf): List<WhatsAppFile> =
         when (shelf) {
             Shelf.COPIES -> copies.orEmpty().flatten()
             Shelf.BIGGEST -> files.sortedByDescending { it.size }.take(BIGGEST)
-            else -> files.filter { it.kind == shelf.kind }.sortedByDescending { it.size }
+            else ->
+                files
+                    .filter { if (shelf.junk == null) it.kind == shelf.kind else isOld(it, shelf.junk) }
+                    .sortedByDescending { it.size }
         }
+
+    private fun isOld(
+        file: WhatsAppFile,
+        kind: Junk,
+    ) = file.changed in 1..<before && (if (file.kind == Kind.STICKERS) Junk.STICKERS else junk[file.id]) == kind
 
     /** Everything but the oldest of each group. Only these can go without losing anything. */
     val extraCopies by lazy { copies.orEmpty().flatMap { it.drop(1) } }
+
+    /** Nothing is known of the files, and what the person was told or chose for all apps stays. */
+    fun startingWith(
+        app: WhatsApp,
+        stage: Stage = Stage.LOOKING,
+    ) = CleanState(app, stage, moved = moved, months = months, before = before)
 
     /** Without files that are not there any more, so nothing is shown or counted twice. */
     fun without(ids: Set<String>): CleanState {

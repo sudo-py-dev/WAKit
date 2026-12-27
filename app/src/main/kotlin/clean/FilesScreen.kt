@@ -32,7 +32,7 @@ fun FilesScreen(
     actions: CleanActions,
     onClose: () -> Unit,
 ) {
-    val files = remember(state.files, state.copies, shelf) { state.on(shelf) }
+    val files = remember(state.files, state.copies, state.junk, state.before, shelf) { state.on(shelf) }
     val free = remember(files) { if (shelf == Shelf.COPIES) state.extraCopies else files }
     val ids = remember(free) { free.map { it.id }.toSet() }
     val chosen = files.filter { it.id in state.chosen }
@@ -66,10 +66,16 @@ fun FilesScreen(
                 Centered(modifier) { LateLoading(stringResource(R.string.comparing)) }
             files.isEmpty() -> Message(R.drawable.ic_check, stringResource(R.string.no_files), modifier)
             else -> {
-                val hint = if (shelf == Shelf.COPIES) R.string.copies_hint else R.string.files_hint
+                val hint =
+                    when {
+                        shelf == Shelf.COPIES -> R.string.copies_hint
+                        shelf == Shelf.STICKERS || shelf == Shelf.OLD_STICKERS -> R.string.sticker_files_hint
+                        shelf.junk != null -> R.string.junk_hint
+                        else -> R.string.files_hint
+                    }
                 val kept = stringResource(R.string.kept)
                 val note = @Composable { file: WhatsAppFile -> if (file.id in ids) null else kept }
-                if (shelf == Shelf.VIDEOS || shelf == Shelf.PHOTOS) {
+                if (shelf.isPictures) {
                     FileGrid(files, stringResource(hint), state, actions, modifier, note)
                 } else {
                     FileList(files, stringResource(hint), state, actions, modifier, { it.id in ids }, note)
@@ -109,8 +115,13 @@ internal fun ChoosePage(
 }
 
 @Composable
-internal fun Progress(moving: Moving) =
-    Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.s), Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.moving, moving.done, moving.total))
-        LinearProgressIndicator({ moving.done.toFloat() / moving.total }, Modifier.fillMaxWidth())
-    }
+internal fun Progress(moving: Moving) = ProgressLine(stringResource(R.string.moving, moving.done, moving.total), moving)
+
+@Composable
+internal fun ProgressLine(
+    text: String,
+    moving: Moving,
+) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.s), Alignment.CenterHorizontally) {
+    Text(text)
+    LinearProgressIndicator({ moving.done.toFloat() / moving.total }, Modifier.fillMaxWidth())
+}

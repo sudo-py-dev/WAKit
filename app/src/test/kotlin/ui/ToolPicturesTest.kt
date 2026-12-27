@@ -13,6 +13,9 @@ import com.wakit.app.clean.CleanActions
 import com.wakit.app.clean.CleanScreen
 import com.wakit.app.clean.CleanState
 import com.wakit.app.clean.FilesScreen
+import com.wakit.app.clean.Junk
+import com.wakit.app.clean.JunkScreen
+import com.wakit.app.clean.Kind
 import com.wakit.app.clean.Moving
 import com.wakit.app.clean.Shelf
 import com.wakit.app.clean.sampleFiles
@@ -90,6 +93,25 @@ class ToolPicturesTest(
 
     @Test fun counting() =
         draw("clean-3-counting") { CleanScreen(cleaning.copy(copies = null, isCounting = true), both, cleanActions) }
+
+    private val junk =
+        files.filter { it.kind == Kind.PHOTOS }.let { photos ->
+            val stickers = photos.take(3).map { it.copy(id = "s${it.id}", path = "WhatsApp Stickers/${it.name}") }
+            cleaning.copy(
+                files = files + stickers,
+                junk = photos.mapIndexed { i, it -> it.id to listOf(Junk.CARDS, Junk.SCREENSHOTS)[i % 2] }.toMap(),
+                before = Long.MAX_VALUE,
+            )
+        }
+
+    @Test fun oldJunk() = draw("clean-4-junk") { JunkScreen(junk, cleanActions, {}) {} }
+
+    @Test fun lookingForJunk() =
+        draw("clean-5-looking") { JunkScreen(junk.copy(search = Moving(120, 940)), cleanActions, {}) {} }
+
+    @Test fun oldAds() = shelf("files-7-ads", Shelf.OLD_CARDS, junk)
+
+    @Test fun oldStickers() = shelf("files-8-stickers", Shelf.OLD_STICKERS, junk)
 
     @Test fun crash() =
         draw(

@@ -1,0 +1,75 @@
+package com.wakit.app.clean
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import com.wakit.app.R
+import com.wakit.app.ui.Chip
+import com.wakit.app.ui.Chips
+import com.wakit.app.ui.ChoiceCard
+import com.wakit.app.ui.Group
+import com.wakit.app.ui.Page
+import com.wakit.app.ui.theme.Space
+import com.wakit.app.ui.theme.Tone
+
+@get:DrawableRes
+internal val Junk.icon get() =
+    when (this) {
+        Junk.CARDS -> R.drawable.ic_campaign
+        Junk.SCREENSHOTS -> R.drawable.ic_mobile
+        Junk.BLURRY -> R.drawable.ic_blur_on
+        Junk.STICKERS -> R.drawable.ic_sticky_note_2
+    }
+
+internal val Junk.tone get() =
+    when (this) {
+        Junk.CARDS -> Tone.AMBER
+        Junk.SCREENSHOTS -> Tone.BLUE
+        Junk.BLURRY -> Tone.TEAL
+        Junk.STICKERS -> Tone.ROSE
+    }
+
+/** Old files that look like junk, by kind. The person looks through each kind and chooses. */
+@Composable
+internal fun JunkScreen(
+    state: CleanState,
+    actions: CleanActions,
+    onClose: () -> Unit,
+    onShelf: (Shelf) -> Unit,
+) = Page(
+    stringResource(R.string.old_junk),
+    onBack = onClose,
+    bottom = {
+        // At the bottom, so the rows do not jump when it starts and ends
+        state.search?.let { ProgressLine(stringResource(R.string.looking_at_photos, it.done, it.total), it) }
+    },
+) { modifier ->
+    LaunchedEffect(state.months, state.isCounting, state.moving == null) { actions.onFindJunk() }
+    Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
+        ChoiceCard {
+            Text(stringResource(R.string.older_than), style = MaterialTheme.typography.titleMedium)
+            Chips(
+                JUNK_MONTHS.map { months ->
+                    Chip("%d".format(months), state.months == months) {
+                        actions.onMonths(months)
+                    }
+                },
+            )
+            Text(stringResource(R.string.junk_is_a_guess), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Group {
+            Shelf.entries.filter { it.junk != null }.forEach { shelf ->
+                val files = remember(state.files, state.junk, state.before) { state.on(shelf) }
+                ShelfRow(shelf, files) { onShelf(shelf) }
+            }
+        }
+    }
+}
