@@ -10,6 +10,7 @@ import com.wakit.app.clean.CleanViewModel
 import com.wakit.app.clean.Moved
 import com.wakit.app.clean.isVideo
 import com.wakit.app.share.viewFile
+import com.wakit.app.ui.rememberFeel
 import kotlinx.coroutines.launch
 
 /** Connects Clean up with Android: the folder, the message with Undo, and opening a file. */
@@ -23,6 +24,7 @@ fun cleanActions(
     say: Say,
 ): CleanActions {
     val scope = rememberCoroutineScope()
+    val feel = rememberFeel()
     val openFolder = rememberFolderPicker(app.folders, activity, say, model::look)
     WhileShown(stack.top == Screen.CLEAN, model::look)
     LaunchedEffect(state.moved) {
@@ -31,14 +33,17 @@ fun cleanActions(
         scope.launch {
             val batch = moved.batch?.takeIf { moved.count > 0 }
             val undo = if (batch == null) null else activity.getString(R.string.undo)
-            if (say(activity.textFor(moved), undo) && batch != null) model.undo(batch)
+            if (say(activity.textFor(moved), undo, isGood = moved.failed == 0) && batch != null) model.undo(batch)
         }
     }
     return CleanActions(
         onBack = stack::back,
         onOpenFolder = { openFolder(state.app) },
         onApp = model::choose,
-        onToggle = model::toggle,
+        onToggle = { id ->
+            feel.turned(id !in state.chosen)
+            model.toggle(id)
+        },
         onChooseOnly = model::chooseOnly,
         onMoveToBin = model::moveToBin,
         onPutBack = model::putBackChosen,

@@ -33,6 +33,7 @@ import com.wakit.app.ui.PictureTile
 import com.wakit.app.ui.Segments
 import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.atEdge
+import com.wakit.app.ui.rememberFeel
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -153,14 +154,23 @@ private fun StatusGrid(
     horizontalArrangement = Arrangement.spacedBy(Space.s),
 ) {
     items(state.shown, key = { it.link }) { status ->
+        val feel = rememberFeel()
+        val isChosen = status.link in state.chosen
         val kind = stringResource(if (status.isVideo) R.string.video else R.string.photo)
         val saved = stringResource(R.string.saved)
         val isMarked = status.isSaved && !state.showsSaved
         PictureTile(
             spoken = if (isMarked) "$kind, $saved" else kind,
             icon = if (status.isVideo) R.drawable.ic_movie else R.drawable.ic_image,
-            isChosen = status.link in state.chosen,
-            onClick = { if (state.chosen.isEmpty()) onOpen(status) else actions.onToggle(status) },
+            isChosen = isChosen,
+            onClick = {
+                if (state.chosen.isEmpty()) {
+                    onOpen(status)
+                } else {
+                    feel.turned(!isChosen)
+                    actions.onToggle(status)
+                }
+            },
             onHold = { actions.onToggle(status) },
             holdName = stringResource(R.string.choose),
             badge = if (isMarked) saved else null,

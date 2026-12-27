@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.wakit.app.R
 import com.wakit.app.ui.QuietButton
+import com.wakit.app.ui.rememberFeel
 import com.wakit.app.ui.theme.Corner
 import kotlin.math.roundToInt
 
@@ -32,6 +33,7 @@ fun LengthDialog(
             steps = (PART_SECONDS.last - PART_SECONDS.first) / STEP - 1,
             trackRange = PART_SECONDS.first.toFloat()..PART_SECONDS.last.toFloat(),
         )
+    val feel = rememberFeel()
     val chosen = slider.value.roundToInt()
     val title = stringResource(R.string.part_length)
     AlertDialog(
@@ -42,7 +44,10 @@ fun LengthDialog(
                 Text(stringResource(R.string.seconds, chosen), style = MaterialTheme.typography.headlineMedium)
                 Slider(
                     state = slider,
-                    onValueChange = { slider.value = it },
+                    onValueChange = {
+                        if (it != slider.value) feel.step()
+                        slider.value = it
+                    },
                     modifier =
                         Modifier.semantics {
                             contentDescription =

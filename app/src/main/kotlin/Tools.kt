@@ -24,6 +24,7 @@ import com.wakit.app.folder.FolderAccess
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.split.SplitViewModel
 import com.wakit.app.status.StatusViewModel
+import com.wakit.app.ui.Feel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -36,15 +37,18 @@ class Models(
     val clean: CleanViewModel,
 )
 
-/** Shows one message at a time. The new one replaces the old one. */
+/** Shows one message at a time, and the finger feels it. The new one replaces the old one. */
 class Say(
     private val snackbar: SnackbarHostState,
+    private val feel: Feel,
 ) {
-    /** True when the person pressed [button]. */
+    /** True when the person pressed [button]. Most messages say what did not work. */
     suspend operator fun invoke(
         text: String,
         button: String? = null,
+        isGood: Boolean = false,
     ): Boolean {
+        feel.ended(isGood)
         snackbar.currentSnackbarData?.dismiss()
         val length = if (button == null) SnackbarDuration.Short else SnackbarDuration.Long
         return snackbar.showSnackbar(text, button, duration = length) == SnackbarResult.ActionPerformed

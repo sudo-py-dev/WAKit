@@ -24,6 +24,7 @@ import com.wakit.app.ui.ChoiceCard
 import com.wakit.app.ui.IconBadge
 import com.wakit.app.ui.RowCard
 import com.wakit.app.ui.SideButton
+import com.wakit.app.ui.rememberFeel
 import com.wakit.app.ui.theme.Space
 
 /** The browser gets the file, so WAKit needs no permission to install apps. */
@@ -61,11 +62,15 @@ fun UpdateRows(
     onLook: () -> Unit,
     onDownload: (Release) -> Unit,
 ) = SettingsGroup(stringResource(R.string.updates)) {
+    val feel = rememberFeel()
     RowCard(
         R.drawable.ic_mobile_arrow_down,
         stringResource(R.string.update_by_itself),
         stringResource(R.string.update_by_itself_about),
-        { onTurn(!state.isOn) },
+        {
+            feel.turned(!state.isOn)
+            onTurn(!state.isOn)
+        },
         isInGroup = true,
         modifier =
             Modifier.semantics {

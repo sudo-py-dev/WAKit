@@ -68,7 +68,7 @@ fun FitTool(
                 FitResult.Saved -> R.string.photo_saved
                 FitResult.Failed -> R.string.problem_save
             }
-        if (message != null) scope.launch { say(activity.getString(message)) }
+        if (message != null) scope.launch { say(activity.getString(message), isGood = result == FitResult.Saved) }
     }
     val actions = FitActions(::close, ::choose, model::setBack, send, save)
     FitScreen(state, installedWhatsApps(activity).isNotEmpty(), actions)

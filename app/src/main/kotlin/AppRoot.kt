@@ -37,6 +37,7 @@ import com.wakit.app.share.sendMedia
 import com.wakit.app.split.Next
 import com.wakit.app.split.SplitActions
 import com.wakit.app.split.nextGroup
+import com.wakit.app.ui.rememberFeel
 import com.wakit.app.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
@@ -61,7 +62,8 @@ fun AppRoot(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val installed = installedWhatsApps(activity)
-    val say = remember(snackbar) { Say(snackbar) }
+    val feel = rememberFeel()
+    val say = remember(snackbar, feel) { Say(snackbar, feel) }
 
     fun tell(text: Int) = scope.launch { say(activity.getString(text)) }
 

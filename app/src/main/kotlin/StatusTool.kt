@@ -49,7 +49,7 @@ fun statusActions(
     LaunchedEffect(state.result) {
         val result = state.result ?: return@LaunchedEffect
         model.onResultShown()
-        scope.launch { say(activity.textFor(result)) }
+        scope.launch { say(activity.textFor(result), isGood = result.failed == 0) }
     }
     return StatusActions(
         onBack = stack::back,

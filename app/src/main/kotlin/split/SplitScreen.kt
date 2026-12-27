@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
 import com.wakit.app.ui.Centered
+import com.wakit.app.ui.FeelTheEnd
 import com.wakit.app.ui.LateLoading
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
@@ -29,6 +30,7 @@ fun SplitScreen(
     actions: SplitActions,
 ) {
     val job = state.job
+    FeelTheEnd(state.isBusy, state.isGood)
     when {
         opening == Opening.Now ->
             Page(stringResource(R.string.split_video), onBack = actions.onBack) {

@@ -57,9 +57,13 @@ private fun OneChip(
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val feel = rememberFeel()
     Surface(
         selected = chip.isChosen,
-        onClick = chip.onClick,
+        onClick = {
+            if (!chip.isChosen) feel.step()
+            chip.onClick()
+        },
         modifier = modifier.semantics { role = Role.RadioButton },
         shape = ControlShape,
         color = if (chip.isChosen) colors.secondaryContainer else colors.surfaceVariant,

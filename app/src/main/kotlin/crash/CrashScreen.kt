@@ -25,6 +25,7 @@ import com.wakit.app.ui.ChoiceCard
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.SideButton
+import com.wakit.app.ui.rememberFeel
 import com.wakit.app.ui.theme.Space
 
 /** Says what happened, and shows the whole report before anybody gets it. */
@@ -37,6 +38,7 @@ fun CrashScreen(
 ) {
     var isCopied by rememberSaveable { mutableStateOf(false) } // why: Compose keeps it in here
     var hasNoBrowser by rememberSaveable { mutableStateOf(false) } // why: the same
+    val feel = rememberFeel()
     Page(
         stringResource(R.string.crash_title),
         bottom = {
@@ -54,6 +56,7 @@ fun CrashScreen(
                     val text = stringResource(if (isCopied) R.string.copied else R.string.copy)
                     SideButton(icon, text, {
                         onCopy()
+                        feel.ended(isGood = true)
                         isCopied = true
                     }, it)
                 },

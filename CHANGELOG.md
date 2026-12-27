@@ -7,6 +7,7 @@
 - Stickers: make packs for WhatsApp from your photos.
 - Deleted messages: see the text of a message that was deleted. Only in the version from GitHub, and off until you turn it on.
 - A new look, with bigger icons and even sizes. A status video fills the whole screen.
+- Small vibrations when you choose, and when something is done or did not work.
 - Clean up opens at once, and reads only what is new.
 - The version from GitHub says when a new version is there.
 - After a crash you see a report, and nothing is sent until you send it.

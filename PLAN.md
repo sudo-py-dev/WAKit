@@ -38,6 +38,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 
 | A new version is on GitHub | A small card on the first screen, with Download and Later. Never in the Google Play version | a new version is shown until Later |
 | No internet, or a strange answer | Nothing is shown. Only "Check for updates" says so | no internet is quiet, and asked again |
+| A finger chooses, or something ends | A small vibration of the phone itself: a step, on or off, done, did not work. None for a simple press | a choice is felt once |
 | WAKit crashes | A calm screen with the report: Open again, Copy, Report on GitHub. Nothing is sent by itself | the report has no message of the error |
 
 ## Screens

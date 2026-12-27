@@ -31,6 +31,15 @@ data class SplitState(
     val isBusy get() = work is Work.Making || work is Work.Saving
     val isReady get() = job != null && done.size == job.parts.size
 
+    /** How the work ended. Null when it goes on, or the person stopped it. */
+    val isGood: Boolean?
+        get() =
+            when {
+                work is Work.Stopped -> false
+                !isBusy && isReady && (job?.saved == true || job?.next == Next.SEND) -> true
+                else -> null
+            }
+
     val firstMissing get() = job?.parts?.firstOrNull { it.number !in done }?.number ?: 1
 
     /** From 0 to 1, over all the parts. */

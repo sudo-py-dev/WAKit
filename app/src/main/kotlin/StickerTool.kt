@@ -43,8 +43,11 @@ fun StickerTool(
     val state by model.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
-    fun tell(text: String) {
-        scope.launch { say(text) }
+    fun tell(
+        text: String,
+        isGood: Boolean = false,
+    ) {
+        scope.launch { say(text, isGood = isGood) }
     }
 
     val picker =
@@ -54,7 +57,7 @@ fun StickerTool(
     val whatsApp =
         rememberLauncherForActivityResult(StartActivityForResult()) { answer ->
             when {
-                answer.resultCode == Activity.RESULT_OK -> tell(activity.getString(R.string.pack_added))
+                answer.resultCode == Activity.RESULT_OK -> tell(activity.getString(R.string.pack_added), isGood = true)
                 answer.data.isRefusal() -> tell(activity.getString(R.string.pack_refused))
             }
         }
