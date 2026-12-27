@@ -1,0 +1,4 @@
+tensorflow==2.22.1
+ai-edge-litert==2.1.2
+numpy
+pillow
