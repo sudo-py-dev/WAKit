@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -31,8 +32,10 @@ class StickersViewModelTest {
 
     private val files = RuntimeEnvironment.getApplication().contentResolver
     private val saved = SavedStateHandle()
+    private var cut: (Bitmap) -> Bitmap? = ::middleOf // why: each test has its own answer
 
-    private fun model() = StickersViewModel(PackStore(File(temp.root, "stickers"), files), saved, main.thread)
+    private fun model() =
+        StickersViewModel(PackStore(File(temp.root, "stickers"), files, { cut(it) }), saved, main.thread)
 
     private fun photo(): Uri {
         val file = File(temp.root, "photo.png")
@@ -109,6 +112,49 @@ class StickersViewModelTest {
                     ?.look,
             )
             assertNull(again.state.value.cropping)
+        }
+
+    @Test
+    fun `the background goes away once, and stays when nothing stands out`() =
+        test {
+            var asked = 0 // why: counts
+            cut = {
+                asked++
+                middleOf(it)
+            }
+            val model = model()
+            model.add(listOf(photo()), "My stickers")
+            advanceUntilIdle()
+
+            fun now() = checkNotNull(model.state.value.cropping)
+
+            suspend fun open() {
+                model.openCrop(checkNotNull(model.state.value.open).stickers[0])
+                advanceUntilIdle()
+            }
+            open()
+            model.setLook(Look(Shape.CIRCLE, isCutOut = true))
+            assertTrue(now().isCutting)
+            advanceUntilIdle()
+            assertEquals(30, now().shown.width)
+            model.setLook(Look(Shape.CIRCLE))
+            assertEquals(60, now().shown.width)
+            model.setLook(Look(isCutOut = true))
+            model.finishCrop()
+            advanceUntilIdle()
+            open()
+            assertEquals(30, now().shown.width)
+            assertEquals("It is kept, not made again", 1, asked)
+
+            cut = { null }
+            model.add(listOf(photo()), "")
+            advanceUntilIdle()
+            model.openCrop(checkNotNull(model.state.value.open).stickers[1])
+            advanceUntilIdle()
+            model.setLook(Look(Shape.SQUARE, isCutOut = true))
+            advanceUntilIdle()
+            assertEquals(StickerResult.NotCut, model.state.value.result)
+            assertEquals(Look(Shape.SQUARE), now().look)
         }
 
     @Test

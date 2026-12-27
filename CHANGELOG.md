@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.0
+
+- The first version for everybody, with seven tools: Split video, Status saver, Clean up, Open a chat, Fit photo, Stickers and Deleted messages.
+- New in Stickers: remove the background with one press, on your phone and without internet.
+- All of it is free, with no ads and no account, in English and Hebrew.
+
 ## 0.0.3
 
 - Open a chat with a number that is not in your contacts.

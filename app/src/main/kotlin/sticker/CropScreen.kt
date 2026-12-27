@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -41,8 +42,10 @@ import com.wakit.app.ui.DeleteDialog
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.SideButton
+import com.wakit.app.ui.SwitchRow
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Space
+import com.wakit.app.ui.theme.Tone
 
 /** The sticker takes this part of the height, so the shapes are seen with it. */
 private const val STICKER_PART = 0.42f
@@ -95,6 +98,15 @@ internal fun CropScreen(
                 )
                 if (now.look.shape != Shape.WHOLE) ZoomSlider(now, actions.onLook)
             }
+            SwitchRow(
+                R.drawable.ic_background_replace,
+                stringResource(R.string.remove_background),
+                stringResource(if (now.isCutting) R.string.removing_background else R.string.remove_background_about),
+                now.look.isCutOut,
+                // What stands out has another size than the photo, so it starts in the middle again
+                { actions.onLook(Look(now.look.shape, isCutOut = it)) },
+                Tone.ROSE,
+            ) { if (now.isCutting) LinearProgressIndicator(Modifier.fillMaxWidth()) }
         }
     }
     if (isAsking) {
@@ -119,7 +131,7 @@ private fun CropArea(
         } else {
             Modifier.pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
-                    val photo = newest.photo
+                    val photo = newest.shown
                     val size = android.util.Size(photo.width, photo.height)
                     onLook(newest.look.moved(pan.x / this.size.width, pan.y / this.size.height, zoom, size))
                 }
@@ -137,7 +149,7 @@ private fun CropArea(
                 .aspectRatio(1f)
                 .then(moves)
                 .semantics { contentDescription = name },
-        ) { drawIntoCanvas { it.nativeCanvas.drawSticker(now.photo, now.look, size.minDimension) } }
+        ) { drawIntoCanvas { it.nativeCanvas.drawSticker(now.shown, now.look, size.minDimension) } }
     }
 }
 
@@ -155,7 +167,7 @@ private fun ZoomSlider(
     Slider(
         state = slider,
         onValueChange = {
-            val size = android.util.Size(now.photo.width, now.photo.height)
+            val size = android.util.Size(now.shown.width, now.shown.height)
             onLook(now.look.moved(0f, 0f, it / now.look.zoom, size))
         },
         modifier = Modifier.semantics { contentDescription = name },

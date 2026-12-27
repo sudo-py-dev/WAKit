@@ -25,6 +25,8 @@ data class Look(
     val zoom: Float = 1f,
     val middleX: Float = 0.5f,
     val middleY: Float = 0.5f,
+    /** The photo has no background. */
+    val isCutOut: Boolean = false,
 ) {
     /** The part of the photo that is seen. It never leaves the photo. */
     fun windowOn(photo: Size): RectF {
@@ -69,7 +71,12 @@ fun Canvas.drawSticker(
     val left = (STICKER_PX - from.width() * scale) / 2
     val top = (STICKER_PX - from.height() * scale) / 2
     val to = RectF(left, top, STICKER_PX - left, STICKER_PX - top)
-    val round = if (look.shape == Shape.CIRCLE) inside / 2 else ROUND
+    val round =
+        when {
+            look.shape == Shape.CIRCLE -> inside / 2
+            look.shape == Shape.WHOLE && look.isCutOut -> 0f // or a hand in the corner is cut
+            else -> ROUND
+        }
     val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     paint.shader =
         BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {

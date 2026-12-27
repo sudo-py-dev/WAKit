@@ -1,5 +1,6 @@
 package com.wakit.app.ui
 
+import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import com.wakit.app.fit.samplePhoto
@@ -13,6 +14,8 @@ import com.wakit.app.sticker.StickerActions
 import com.wakit.app.sticker.StickersScreen
 import com.wakit.app.sticker.StickersState
 import com.wakit.app.sticker.drawSticker
+import com.wakit.app.sticker.keepOnly
+import com.wakit.app.sticker.sampleSure
 import org.junit.Test
 import com.wakit.app.sticker.Look as Crop
 
@@ -53,10 +56,18 @@ class StickerPicturesTest(
 
     @Test fun circle() = crop("sticker-7-circle", Crop(Shape.CIRCLE, 1.5f))
 
+    @Test fun cutting() = crop("sticker-8-cutting", Crop(isCutOut = true))
+
+    @Test fun cutOut() = crop("sticker-9-cut-out", Crop(isCutOut = true), samplePhoto(300, 400).keepOnly(sampleSure()))
+
     @Test fun name() = draw("dialog-6-name") { NameDialog("My stickers", {}, {}) }
 
     private fun crop(
         name: String,
         look: Crop,
-    ) = show(name, StickersState(listOf(full), "a", cropping = Cropping(full.stickers[0], samplePhoto(300, 400), look)))
+        cut: Bitmap? = null,
+    ) = show(
+        name,
+        StickersState(listOf(full), "a", cropping = Cropping(full.stickers[0], samplePhoto(300, 400), look, cut)),
+    )
 }

@@ -23,7 +23,7 @@ app/src/main/kotlin/
   home/  settings/          one folder for each feature
   folder/                   access to WhatsApp's folder, and what is in it (FileTree)
   status/  clean/           Status saver, and Clean up with its Bin and Memory (what was read before)
-  chat/  fit/  sticker/     Open a chat, Fit photo, Stickers (StickerProvider is what WhatsApp reads)
+  chat/  fit/  sticker/     Open a chat, Fit photo, Stickers (StickerProvider is what WhatsApp reads, CutOut removes the background)
   crash/                    the screen after a crash, in a process of its own
   split/                    SplitPlan (where to cut), Splitter (the work), Media3PartMaker (one part), its screens
   share/                    WhatsApp and its intents, and the album in the gallery
@@ -46,4 +46,5 @@ Builds: `github` has everything. `play` leaves out what Google Play may refuse, 
 - `val`, not `var`. No `!!`. An exception has a `// why:` note.
 - Files under 200 lines. No duplicate and no dead code.
 - As few permissions as possible. Each one has its reason in the README.
+- The model in `assets/` and the libraries, with their licenses, are in `NOTICE.md`.
 - To add a language: one word in `languages` in `app/build.gradle.kts`, then translate `values/strings.xml`.

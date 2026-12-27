@@ -196,6 +196,11 @@
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="report_on_github">Report on GitHub</string>
+    <string name="remove_background">Remove background</string>
+    <string name="remove_background_about">Only the person or thing stays. It is done on your phone.</string>
+    <string name="removing_background">Removing the background</string>
+    <string name="background_stays">Nothing stands out in this photo, so the background stays.</string>
+    <string name="made_with">Made with</string>
     <plurals name="parts">
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>

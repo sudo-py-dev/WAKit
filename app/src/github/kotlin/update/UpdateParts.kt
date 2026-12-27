@@ -4,17 +4,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextDirection
 import com.wakit.app.R
 import com.wakit.app.settings.REPOSITORY
 import com.wakit.app.settings.SettingsGroup
@@ -22,9 +17,8 @@ import com.wakit.app.settings.SettingsRow
 import com.wakit.app.ui.Beside
 import com.wakit.app.ui.ChoiceCard
 import com.wakit.app.ui.IconBadge
-import com.wakit.app.ui.RowCard
 import com.wakit.app.ui.SideButton
-import com.wakit.app.ui.rememberFeel
+import com.wakit.app.ui.SwitchRow
 import com.wakit.app.ui.theme.Space
 
 /** The browser gets the file, so WAKit needs no permission to install apps. */
@@ -44,7 +38,8 @@ fun UpdateCard(
                 Text(
                     release.news,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
+                    // The news are in English, also in a Hebrew app
+                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                 )
             }
         }
@@ -62,22 +57,13 @@ fun UpdateRows(
     onLook: () -> Unit,
     onDownload: (Release) -> Unit,
 ) = SettingsGroup(stringResource(R.string.updates)) {
-    val feel = rememberFeel()
-    RowCard(
+    SwitchRow(
         R.drawable.ic_mobile_arrow_down,
         stringResource(R.string.update_by_itself),
         stringResource(R.string.update_by_itself_about),
-        {
-            feel.turned(!state.isOn)
-            onTurn(!state.isOn)
-        },
+        state.isOn,
+        onTurn,
         isInGroup = true,
-        modifier =
-            Modifier.semantics {
-                role = Role.Switch
-                toggleableState = ToggleableState(state.isOn)
-            },
-        control = { Switch(state.isOn, onCheckedChange = null) },
     )
     val newer = state.newer
     if (newer != null) {

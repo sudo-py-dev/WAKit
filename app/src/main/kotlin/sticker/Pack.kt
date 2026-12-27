@@ -15,6 +15,11 @@ data class Sticker(
 ) {
     val file get() = "$id-$change.webp"
     val source get() = "$id.photo"
+
+    /** The photo without its background, ready to draw. */
+    val cut get() = "$id.cut"
+    val shown get() = if (look.isCutOut) cut else source
+    val files get() = setOf(file, source, shown)
 }
 
 /** [version] rises with each change, and WhatsApp reads the pack again. */
@@ -30,7 +35,7 @@ data class Pack(
 
     /** The icon is made from the first sticker. */
     val tray get() = stickers.firstOrNull()?.let { "tray-${it.id}-${it.change}.png" }
-    val files get() = stickers.flatMap { listOf(it.file, it.source) } + listOfNotNull(tray)
+    val files get() = stickers.flatMap { it.files } + listOfNotNull(tray)
 }
 
 internal fun List<Pack>.toJson(): String = JSONArray(map { it.toJson() }).toString()
@@ -51,6 +56,7 @@ private fun Sticker.toJson() =
         .put("zoom", look.zoom.toDouble())
         .put("x", look.middleX.toDouble())
         .put("y", look.middleY.toDouble())
+        .put("cut", look.isCutOut)
 
 internal fun packsFrom(json: String): List<Pack> = JSONArray(json).objects().map { it.toPack() }
 
@@ -68,7 +74,14 @@ private fun JSONObject.toPack() =
 private fun JSONObject.toSticker() =
     Sticker(
         id = getInt("id"),
-        look = Look(Shape.valueOf(getString("shape")), part("zoom"), part("x"), part("y")),
+        look =
+            Look(
+                Shape.valueOf(getString("shape")),
+                part("zoom"),
+                part("x"),
+                part("y"),
+                optBoolean("cut"), // a pack of an older version does not have it
+            ),
         change = getInt("change"),
     )
 

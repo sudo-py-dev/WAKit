@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule: { interval: weekly }
     groups: { libraries: { patterns: ["*"] } }
+    ignore:                     # 2.x is bigger, and leaves out phones with 32 bits
+      - { dependency-name: "com.google.ai.edge.litert:litert", update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

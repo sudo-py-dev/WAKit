@@ -1,6 +1,5 @@
 package com.wakit.app.sticker
 
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -13,43 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 private const val PACK = "pack"
 private const val STICKER = "sticker"
 private const val LOOK = "look"
-
-/** [done] of [all] photos. */
-data class Adding(
-    val done: Int,
-    val all: Int,
-)
-
-data class Cropping(
-    val sticker: Sticker,
-    val photo: Bitmap,
-    val look: Look,
-)
-
-sealed interface StickerResult {
-    /** So many photos could not be opened. */
-    data class Broken(
-        val count: Int,
-    ) : StickerResult
-
-    data object Full : StickerResult
-
-    data object Failed : StickerResult
-}
-
-data class StickersState(
-    val packs: List<Pack>? = null,
-    val openId: String? = null,
-    val adding: Adding? = null,
-    val cropping: Cropping? = null,
-    val result: StickerResult? = null,
-) {
-    val open get() = packs?.find { it.id == openId }
-}
 
 class StickersViewModel(
     private val store: PackStore,
@@ -60,6 +27,7 @@ class StickersViewModel(
     val state = _state.asStateFlow()
 
     private var opening: Job? = null // why: a new press stops the one before
+    private var cutting: Job? = null // why: the same
 
     init {
         viewModelScope.launch {
@@ -121,18 +89,36 @@ class StickersViewModel(
                 saved[STICKER] = sticker.id
                 saved[LOOK] = look.toNumbers()
                 _state.update { it.copy(cropping = Cropping(sticker, photo, look)) }
+                cutIfAsked(packId)
             }
     }
 
     fun setLook(look: Look) {
         saved[LOOK] = look.toNumbers()
         _state.update { it.copy(cropping = it.cropping?.copy(look = look)) }
+        _state.value.openId?.let(::cutIfAsked)
+    }
+
+    private fun cutIfAsked(packId: String) {
+        val now = _state.value.cropping?.takeIf { it.isCutting } ?: return
+        if (cutting?.isActive == true) return
+        cutting =
+            viewModelScope.launch {
+                val cut = trying { store.cut(packId, now.sticker) ?: throw IOException("Nothing stands out") }
+                // The person may have turned it off meanwhile
+                val isAsked = _state.value.cropping?.isCutting == true
+                _state.update { it.copy(cropping = it.cropping?.copy(cut = cut)) }
+                if (cut == null && isAsked) {
+                    setLook(Look(now.look.shape))
+                    _state.update { it.copy(result = StickerResult.NotCut) }
+                }
+            }
     }
 
     /** Back does the same as Done, so nothing is lost. */
     fun finishCrop() =
         closeCrop { packId, now ->
-            store.crop(packId, now.sticker.id, now.look)
+            store.crop(packId, now.sticker.id, now.look, now.cut)
         }
 
     fun removeSticker() = closeCrop { packId, now -> store.remove(packId, now.sticker.id) }
@@ -140,6 +126,7 @@ class StickersViewModel(
     private fun closeCrop(then: (String, Cropping) -> Unit) {
         val now = _state.value.cropping ?: return
         val packId = _state.value.openId ?: return
+        cutting?.cancel()
         saved[STICKER] = null
         saved[LOOK] = null
         _state.update { it.copy(cropping = null) }
@@ -177,6 +164,6 @@ class StickersViewModel(
         }
 }
 
-private fun Look.toNumbers() = floatArrayOf(shape.ordinal.toFloat(), zoom, middleX, middleY)
+private fun Look.toNumbers() = floatArrayOf(shape.ordinal.toFloat(), zoom, middleX, middleY, if (isCutOut) 1f else 0f)
 
-private fun FloatArray.toLook() = Look(Shape.entries[this[0].toInt()], this[1], this[2], this[3])
+private fun FloatArray.toLook() = Look(Shape.entries[this[0].toInt()], this[1], this[2], this[3], this[4] == 1f)

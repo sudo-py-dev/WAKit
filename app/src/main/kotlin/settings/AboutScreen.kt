@@ -63,6 +63,11 @@ fun AboutScreen(
                 onLink("$REPOSITORY/blob/main/LICENSE")
             }
             SettingsRow(
+                R.drawable.ic_description,
+                stringResource(R.string.made_with),
+                end = R.drawable.ic_open_in_new,
+            ) { onLink("$REPOSITORY/blob/main/NOTICE.md") }
+            SettingsRow(
                 R.drawable.ic_privacy_tip,
                 stringResource(R.string.privacy),
                 stringResource(R.string.privacy_text),

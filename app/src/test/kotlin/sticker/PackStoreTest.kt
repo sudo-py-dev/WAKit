@@ -29,7 +29,7 @@ class PackStoreTest {
     private val files = RuntimeEnvironment.getApplication().contentResolver
     private val folder by lazy { File(temp.root, "stickers") }
 
-    private fun store() = PackStore(folder, files) { 5 }
+    private fun store() = PackStore(folder, files, ::middleOf) { 5 }
 
     private fun photo(): Uri {
         val file = File(temp.root, "photo.png")
@@ -94,6 +94,36 @@ class PackStoreTest {
                     .stickers[0],
             )
         assertEquals(300 to 400, photo.width to photo.height)
+    }
+
+    @Test
+    fun `without its background it stays, also after the app was closed, and the photo comes back`() {
+        val store = store()
+        val pack = store.start("a", photo())
+
+        fun sticker(from: PackStore) =
+            from.packs.value
+                .single()
+                .stickers
+                .single()
+
+        store.crop(pack.id, 1, Look(isCutOut = true))
+        val again = store()
+        assertTrue(sticker(again).look.isCutOut)
+        assertEquals(150, again.cut(pack.id, sticker(again))?.width)
+        assertEquals(300, again.photo(pack.id, sticker(again)).width)
+        again.crop(pack.id, 1, Look())
+        assertFalse(sticker(again).cut in File(folder, pack.id).list().orEmpty())
+    }
+
+    @Test
+    fun `a pack of an older version opens`() {
+        val pack = store().start("a", photo())
+        val list = File(folder, "packs.json")
+        val old = list.readText().replace(",\"cut\":false", "")
+        assertFalse("cut" in old)
+        list.writeText(old)
+        assertEquals(listOf(pack), store().packs.value)
     }
 
     @Test

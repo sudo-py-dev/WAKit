@@ -192,6 +192,11 @@
     <string name="copy">העתקה</string>
     <string name="copied">הועתק</string>
     <string name="report_on_github">דיווח ב-GitHub</string>
+    <string name="remove_background">הסרת הרקע</string>
+    <string name="remove_background_about">רק האדם או החפץ נשארים. זה קורה בטלפון שלך.</string>
+    <string name="removing_background">הרקע מוסר</string>
+    <string name="background_stays">שום דבר לא בולט בתמונה הזאת, אז הרקע נשאר.</string>
+    <string name="made_with">נבנה בעזרת</string>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>
         <item quantity="two">%d חלקים</item>

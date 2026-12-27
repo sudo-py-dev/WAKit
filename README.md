@@ -2,11 +2,52 @@
 
 <h1 align="center">WAKit</h1>
 
-<p align="center"><b>Post a long video to your WhatsApp status, in parts that fit.</b></p>
+<p align="center"><b>Seven tools for WhatsApp: split long videos for your status, save statuses, free space, and more.</b></p>
 
 <p align="center">Free, no ads, no account · Android 9 and newer · English and Hebrew</p>
 
-WAKit is being built. The first version for everybody comes when all tools are ready. Still to come: chats without saving a number, photos that fit a status, stickers, and deleted messages. Today it splits videos, saves statuses and cleans up. There is no download yet.
+<p align="center">
+  <a href="https://github.com/sudo-py-dev/WAKit/releases/latest/download/WAKit.apk"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#problems">Problems</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sudo-py-dev/WAKit/releases/latest"><img src="https://img.shields.io/github/v/release/sudo-py-dev/WAKit" alt="Latest release"></a>
+  <a href="https://github.com/sudo-py-dev/WAKit/actions/workflows/ci.yml"><img src="https://github.com/sudo-py-dev/WAKit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="240" alt="The first screen with all seven tools">
+  <img src="docs/screenshots/split.png" width="240" alt="A video of 3:25 in four parts, ready to send">
+  <img src="docs/screenshots/clean.png" width="240" alt="Clean up in dark mode, with the space each kind of file uses">
+</p>
+
+<p align="center"><sub>The real screens with sample colors in place of photos, drawn by a test and not on a phone.</sub></p>
+
+> Version 1.0.0 is being tested now. The download works as soon as it is out.
+
+**Is it safe for my WhatsApp?** Yes. WAKit never signs in to WhatsApp and does not change it. It works with files that you choose, and with what Android lets each app do.
+
+| Tool | What you get |
+|---|---|
+| Split video | A long video as status parts, in order |
+| Status saver | Photos and videos of statuses, in your gallery |
+| Clean up | Free space, with a bin for 7 days |
+| Open a chat | A chat with a number you did not save |
+| Fit photo | A whole photo in your status |
+| Stickers | Packs from your photos, also without the background |
+| Deleted messages | The text of a message that was deleted |
+
+## Install
+
+1. [Download WAKit.apk](https://github.com/sudo-py-dev/WAKit/releases/latest/download/WAKit.apk) on your phone and open it.
+2. Android asks if your browser may install apps: press **Settings**, allow it, and go back.
+3. Press **Install**.
+
+WAKit tells you when a new version is there. It never installs by itself. A version from another place, such as Google Play, cannot update this one.
 
 ## Split a video
 
@@ -42,7 +83,9 @@ Choose a photo. All of it fits in your status, with a blurred, a white, a black 
 
 ## Stickers
 
-Press **New pack** and choose 3 to 30 photos. Crop them if you like, then press **Add to WhatsApp**.
+Press **New pack** and choose 3 to 30 photos, then press **Add to WhatsApp**.
+
+Tap a sticker to crop it, or to turn on **Remove background**. A small model inside WAKit finds the person or thing, on your phone and without internet. Hair and very thin things may not be perfect.
 
 ## Deleted messages
 
@@ -62,10 +105,21 @@ Your files and messages never leave your phone by themselves. No ads and no trac
 | Internet, only from GitHub | To see that a new version is there |
 | Reading notifications, only from GitHub, and only when you turn it on | Deleted messages |
 
+## Problems
+
+| What you see | What helps |
+|---|---|
+| Status saver is empty | Watch the status in WhatsApp first. Then open Status saver again |
+| The folder is not right | Press **Use this folder** without opening another one |
+| A part is too long for WhatsApp | Choose a shorter length, such as 30 seconds |
+| WhatsApp does not take the stickers | A pack needs at least 3. Update WhatsApp, then try again |
+| No vibration | Turn on **Touch feedback** in Android's settings |
+| WAKit closed by itself | Press **Report on GitHub** on the next screen, or [write here](https://github.com/sudo-py-dev/WAKit/issues/new/choose) |
+
 ## For developers
 
 Java 21 and the Android SDK. Run `scripts/init.sh`, then read [AGENTS.md](AGENTS.md).
 
 ## License
 
-[MIT](LICENSE). WAKit is not made by WhatsApp and does not belong to it.
+[MIT](LICENSE), and [what WAKit is made with](NOTICE.md). WAKit is not made by WhatsApp and does not belong to it.

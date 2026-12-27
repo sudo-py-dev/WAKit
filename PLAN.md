@@ -35,7 +35,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays, and choosing all takes only its copies |
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
-
+| Nothing stands out in a sticker photo | The background stays, and a message says why | the background goes away once, and stays when nothing stands out |
 | A new version is on GitHub | A small card on the first screen, with Download and Later. Never in the Google Play version | a new version is shown until Later |
 | No internet, or a strange answer | Nothing is shown. Only "Check for updates" says so | no internet is quiet, and asked again |
 | A finger chooses, or something ends | A small vibration of the phone itself: a step, on or off, done, did not work. None for a simple press | a choice is felt once |
@@ -53,7 +53,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Files | Pictures with size and date, nothing chosen before | Move to bin |
 | Open a chat | Country, number, optional message | Open chat |
 | Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |
-| Stickers | Packs, 3 to 30 photos in each, crop | Add to WhatsApp |
+| Stickers | Packs, 3 to 30 photos in each, crop, remove the background | Add to WhatsApp |
 | Deleted messages (GitHub only) | What it reads, on or off, the list | Turn on |
 | Settings and About | Part length, video quality, which WhatsApp, look, language, updates (GitHub), privacy | none |
 
@@ -100,8 +100,9 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 - Access to **one folder** that you pick, never to all files. Play rarely allows the other way
 - Videos and photos come from Android's own picker, with no permission
 - Google's Media3 library makes the parts
+- The small U-2-Net model removes a background on the phone. **Ways looked at:** Google's ML Kit (sends usage numbers), by hand with a finger (slow)
 - Android 9 and newer. MIT, no ads, no tracking
-- Repository `sudo-py-dev/WAKit`, private now. The user makes it public
+- Repository `sudo-py-dev/WAKit`, public
 - In Clean up, stickers, wallpapers, statuses and chat backups are never offered
 
 ## Known limits
@@ -123,4 +124,4 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 | 0.0.1 | Split video, only for you | A real video is posted from your phone, in order |
 | 0.0.2 | Status saver, Clean up with the bin | Save, delete and undo work on your phone |
 | 0.0.3 | Open a chat, Fit photo, Stickers, Deleted messages, updates and crash reports | Each one tried |
-| 0.1.0 | First public version, GitHub, then Google Play | All of step 6 passed |
+| 1.0.0 | Remove background. First public version, GitHub, then Google Play | All of step 6 passed |

@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
 import android.os.Build
 import android.os.Looper
+import com.wakit.app.BuildConfig
 import com.wakit.app.WakitApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,7 +59,7 @@ class SplitServiceTest {
     }
 
     @Test
-    fun `the app cannot use the internet`() {
+    fun `the internet is only asked for updates`() {
         val asked =
             app.packageManager
                 .getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
@@ -66,6 +67,8 @@ class SplitServiceTest {
                 .orEmpty()
                 .toList()
         val network = listOf(Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE)
-        assertEquals(emptyList<String>(), asked.filter { it in network })
+        // The GitHub app looks for a new version. Google Play brings its own
+        val allowed = if (BuildConfig.FLAVOR == "github") listOf(Manifest.permission.INTERNET) else emptyList()
+        assertEquals(allowed, asked.filter { it in network })
     }
 }

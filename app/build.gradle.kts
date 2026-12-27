@@ -15,8 +15,10 @@ android {
         applicationId = "com.wakit.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.0.3"
+        versionCode = 4
+        versionName = "1.0.0"
+        // Phones, and the few computers with Android. The rest only makes the app bigger
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "LANGUAGES", "\"${languages.joinToString(",")}\"")
     }
     androidResources {
@@ -28,6 +30,7 @@ android {
         includeInApk = false // F-Droid does not accept Google's encrypted list
         includeInBundle = false
     }
+    packaging { jniLibs { useLegacyPackaging = true } } // packed, so the download is half as big
     buildFeatures {
         compose = true
         buildConfig = true
@@ -93,6 +96,7 @@ dependencies {
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.datastore)
+    implementation(libs.litert)
     implementation(libs.media3.effect)
     implementation(libs.media3.transformer)
 

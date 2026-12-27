@@ -112,6 +112,7 @@ private fun MainActivity.textOf(result: StickerResult) =
         is StickerResult.Broken ->
             resources.getQuantityString(R.plurals.photos_broken, result.count, result.count)
         StickerResult.Full -> getString(R.string.pack_full)
+        StickerResult.NotCut -> getString(R.string.background_stays)
         StickerResult.Failed -> getString(R.string.problem_save)
     }
 

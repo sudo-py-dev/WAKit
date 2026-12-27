@@ -23,6 +23,7 @@ private val SOURCE = Size(1024, 1024)
 class PackStore(
     private val folder: File,
     private val files: ContentResolver,
+    private val cutOut: CutOut,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val list = AtomicFile(File(folder, "packs.json"))
@@ -55,10 +56,15 @@ class PackStore(
     fun photo(
         packId: String,
         sticker: Sticker,
-    ): Bitmap {
-        val source = file(packId, sticker.source) ?: throw IOException("Gone")
-        return readPhoto(ImageDecoder.createSource(source), toDraw = true) { it }
-    }
+    ): Bitmap = read(file(packId, sticker.source) ?: throw IOException("Gone"))
+
+    /** The photo without its background. Null when nothing stands out in it. */
+    fun cut(
+        packId: String,
+        sticker: Sticker,
+    ): Bitmap? = file(packId, sticker.cut)?.let(::read) ?: cutOut.cut(photo(packId, sticker))
+
+    private fun read(photo: File) = readPhoto(ImageDecoder.createSource(photo), toDraw = true) { it }
 
     /** The first photo starts the pack. When it is broken, no empty pack stays. */
     @Synchronized
@@ -86,11 +92,13 @@ class PackStore(
         )
     }
 
+    /** [cut] is the photo without its background, when it is there already. */
     @Synchronized
     fun crop(
         packId: String,
         stickerId: Int,
         look: Look,
+        cut: Bitmap? = null,
     ) {
         val pack = find(packId) ?: return
         val old = pack.stickers.find { it.id == stickerId } ?: return
@@ -98,7 +106,12 @@ class PackStore(
         val new = old.copy(look = look, change = old.change + 1)
         keep(
             pack.copy(stickers = pack.stickers.map { if (it.id == stickerId) new else it }),
-            mapOf(new.file to stickerFile(photo(packId, old), look)),
+            if (look.isCutOut) {
+                val shown = cut ?: cut(packId, old) ?: throw IOException("Nothing stands out")
+                mapOf(new.file to stickerFile(shown, look), new.cut to shown.toSource())
+            } else {
+                mapOf(new.file to stickerFile(photo(packId, old), look))
+            },
         )
     }
 
@@ -134,8 +147,7 @@ class PackStore(
         val first = pack.stickers.firstOrNull()
         val tray = pack.tray?.let { File(home, it) }
         if (first != null && tray != null && !tray.isFile) {
-            val photo = readPhoto(ImageDecoder.createSource(File(home, first.source)), toDraw = true) { it }
-            tray.writeBytes(trayFile(photo, first.look))
+            tray.writeBytes(trayFile(read(File(home, first.shown)), first.look))
         }
         val next = pack.copy(version = pack.version + 1)
         val isNew = find(pack.id) == null
