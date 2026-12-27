@@ -204,7 +204,7 @@
     <string name="rotate_quarter">Turn right</string>
     <string name="degrees">\u2066%1$d°\u2069</string>
     <string name="old_junk">Old junk</string>
-    <string name="old_junk_about">Old ads, greetings, memes, screenshots, blurry photos and stickers</string>
+    <string name="old_junk_about">Ads, greetings, memes and more</string>
     <string name="older_than">Older than, in months</string>
     <string name="looking_at_photos">Looking at photo %1$d of %2$d</string>
     <string name="junk_is_a_guess">WAKit looks at the photos on your phone and guesses. It can be wrong, so nothing is chosen for you.</string>

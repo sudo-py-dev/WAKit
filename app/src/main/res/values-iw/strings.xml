@@ -200,7 +200,7 @@
     <string name="rotate_quarter">סיבוב ימינה</string>
     <string name="degrees">\u2066%1$d°\u2069</string>
     <string name="old_junk">זבל ישן</string>
-    <string name="old_junk_about">פרסומות, ברכות, ממים, צילומי מסך, תמונות מטושטשות וסטיקרים ישנים</string>
+    <string name="old_junk_about">פרסומות, ברכות, ממים ועוד</string>
     <string name="older_than">ישן יותר מכמה חודשים</string>
     <string name="looking_at_photos">תמונה %1$d מתוך %2$d בבדיקה</string>
     <string name="junk_is_a_guess">WAKit בודקת את התמונות בטלפון שלך ומנחשת. היא יכולה לטעות, לכן שום דבר לא נבחר מראש.</string>
