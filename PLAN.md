@@ -38,7 +38,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 | Nothing stands out in a sticker photo | The background stays, and a message says why | the background goes away once, and stays when nothing stands out |
-| A new version is on GitHub | A small card on the first screen, with Download and Later. Never in the Google Play version | a new version is shown until Later |
+| A new version is on GitHub | A pop-up over the first screen: Download, Later (asks again after a day) or Ignore (until the next version). Never in the Google Play version | it asks once a day, Later is for a day, and Ignore is until the next version |
 | No internet, or a strange answer | Nothing is shown. Only "Check for updates" says so | no internet is quiet, and asked again |
 | A finger chooses, or something ends | A small vibration of the phone itself: a step, on or off, done, did not work. None for a simple press | a choice is felt once |
 | WAKit crashes | A calm screen with the report: Open again, Copy, Report on GitHub. Nothing is sent by itself | the report has no message of the error |
@@ -47,7 +47,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 
 | Screen | What is on it | Main button |
 |---|---|---|
-| Tools | Split video and Status saver big, Clean up, four small tools, Settings | Split video |
+| Tools | Split video big, with the last video inside its card, Status saver, Clean up, four small tools, Settings | Split video |
 | Split video | Preview, length (30, 60, 90, Other), quality, parts, progress | Send to WhatsApp |
 | Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
 | One status | Photo or video, swipe, Post again, Share | Save |

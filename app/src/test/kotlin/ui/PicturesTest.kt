@@ -41,6 +41,9 @@ class PicturesTest(
             "home-2-busy",
         ) { HomeScreen(SplitState(job, setOf(1), Work.Making(2, 0.4f)), HomeActions()) }
 
+    @Test fun homeReady() =
+        draw("home-3-ready") { HomeScreen(SplitState(job, job.parts.map { it.number }.toSet()), HomeActions()) }
+
     @Test fun splitEmpty() = split("split-1-empty", SplitState())
 
     @Test fun splitOpening() = split("split-2-opening", SplitState(), Opening.Now)

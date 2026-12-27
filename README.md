@@ -47,7 +47,7 @@
 2. Android asks if your browser may install apps: press **Settings**, allow it, and go back.
 3. Press **Install**.
 
-WAKit tells you when a new version is there. It never installs by itself. A version from another place, such as Google Play, cannot update this one.
+WAKit tells you when a new version is there. **Later** asks again after a day, and **Ignore** waits for the next version. It never installs by itself. A version from another place, such as Google Play, cannot update this one.
 
 ## Split a video
 
@@ -120,7 +120,7 @@ Your files and messages never leave your phone by themselves. No ads and no trac
 
 ## For developers
 
-Java 21 and the Android SDK. Run `scripts/init.sh`, then read [AGENTS.md](AGENTS.md).
+Java 21 and the Android SDK. Run `scripts/init.sh`, then read [AGENTS.md](AGENTS.md). How the Old junk model was taught is in [training](training).
 
 ## License
 

@@ -24,7 +24,7 @@ private val EACH = TimeUnit.DAYS.toMillis(1)
 
 enum class Answer { NONE, LOOKING, NEWEST, FAILED }
 
-/** [newer] is a version that is newer than this app. [isHidden]: the person pressed "Later". */
+/** [newer] is a version that is newer than this app. [isHidden]: the person pressed "Later" or "Ignore". */
 data class UpdateState(
     val isOn: Boolean = true,
     val newer: Release? = null,
@@ -45,6 +45,7 @@ class Updates(
 
     /** At most once a day. A new install waits a day too: it is the newest already. */
     fun lookIfDue() {
+        _state.update { read().copy(answer = it.answer) } // "Later" may be over
         if (!state.value.isOn) return
         if (!saved.contains(LAST)) return saved.edit { putLong(LAST, now()) }
         if (now() - saved.getLong(LAST, 0) !in 0..<EACH) look()
@@ -76,18 +77,28 @@ class Updates(
         _state.update { it.copy(isOn = isOn) }
     }
 
-    /** Until the next version. */
-    fun later() {
-        saved.edit { putString(HIDDEN, state.value.newer?.version) }
+    /** For a day. */
+    fun later() =
+        hide {
+            putString(LATER, it)
+            putLong(LATER_AT, now())
+        }
+
+    /** Until the next version. Settings still shows this one. */
+    fun ignore() = hide { putString(IGNORED, it) }
+
+    private fun hide(save: SharedPreferences.Editor.(version: String?) -> Unit) {
+        saved.edit { save(state.value.newer?.version) }
         _state.update { it.copy(isHidden = true) }
     }
 
     private fun read(): UpdateState {
         val version = saved.getString(VERSION, null)?.takeIf { isNewer(it, current) }
+        val isLater = version == saved.getString(LATER, null) && now() - saved.getLong(LATER_AT, 0) in 0..<EACH
         return UpdateState(
             isOn = saved.getBoolean(ON, true),
             newer = version?.let { Release(it, saved.getString(NEWS, null).orEmpty()) },
-            isHidden = version != null && version == saved.getString(HIDDEN, null),
+            isHidden = version != null && (isLater || version == saved.getString(IGNORED, null)),
         )
     }
 
@@ -96,7 +107,9 @@ class Updates(
         private const val LAST = "last"
         private const val VERSION = "version"
         private const val NEWS = "news"
-        private const val HIDDEN = "hidden"
+        private const val LATER = "later"
+        private const val LATER_AT = "laterAt"
+        private const val IGNORED = "ignored"
 
         @Volatile
         private var only: Updates? = null // why: the first screen and Settings show the same answer

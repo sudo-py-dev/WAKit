@@ -43,7 +43,7 @@ class UpdatesTest {
     }
 
     @Test
-    fun `a new version is shown until Later, and it asks once a day`() =
+    fun `it asks once a day, Later is for a day, and Ignore is until the next version`() =
         runTest {
             val updates = updates()
             updates.lookIfDue()
@@ -58,6 +58,21 @@ class UpdatesTest {
             assertEquals(Release("0.0.10", "Quicker"), updates.state.value.newer)
             updates.later()
             assertTrue("Also after a new start", updates().state.value.isHidden)
+            time += TimeUnit.DAYS.toMillis(1)
+            updates.lookIfDue()
+            runCurrent()
+            assertFalse("Asked again after a day", updates.state.value.isHidden)
+            updates.ignore()
+            time += TimeUnit.DAYS.toMillis(9)
+            updates.lookIfDue()
+            runCurrent()
+            assertTrue("Ignored for good", updates().state.value.isHidden)
+            assertEquals(
+                "Settings still has it",
+                "0.0.10",
+                updates.state.value.newer
+                    ?.version,
+            )
             answer = { release("v0.0.11") }
             updates.look()
             runCurrent()

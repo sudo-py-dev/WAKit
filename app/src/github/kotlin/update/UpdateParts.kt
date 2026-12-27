@@ -1,54 +1,54 @@
 package com.wakit.app.update
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import com.wakit.app.R
 import com.wakit.app.settings.REPOSITORY
 import com.wakit.app.settings.SettingsGroup
 import com.wakit.app.settings.SettingsRow
-import com.wakit.app.ui.Beside
-import com.wakit.app.ui.ChoiceCard
 import com.wakit.app.ui.IconBadge
-import com.wakit.app.ui.SideButton
+import com.wakit.app.ui.QuietButton
 import com.wakit.app.ui.SwitchRow
-import com.wakit.app.ui.theme.Space
+import com.wakit.app.ui.theme.Corner
 
 /** The browser gets the file, so WAKit needs no permission to install apps. */
 val Release.download get() = "$REPOSITORY/releases/download/v$version/WAKit.apk"
 
+/** Closing it in any other way is "Later". */
 @Composable
-fun UpdateCard(
+fun UpdateDialog(
     release: Release,
+    onIgnore: () -> Unit,
     onLater: () -> Unit,
     onDownload: () -> Unit,
-) = ChoiceCard {
-    Row(horizontalArrangement = Arrangement.spacedBy(Space.l), verticalAlignment = Alignment.CenterVertically) {
-        IconBadge(R.drawable.ic_mobile_arrow_down)
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.update_title, release.version), style = MaterialTheme.typography.titleMedium)
-            if (release.news.isNotEmpty()) {
-                Text(
-                    release.news,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // The news are in English, also in a Hebrew app
-                    style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                )
-            }
-        }
-    }
-    Beside(
-        { SideButton(R.drawable.ic_close, stringResource(R.string.later), onLater, it) },
-        { SideButton(R.drawable.ic_download, stringResource(R.string.download), onDownload, it) },
-    )
-}
+) = AlertDialog(
+    onDismissRequest = onLater,
+    icon = { IconBadge(R.drawable.ic_mobile_arrow_down) },
+    title = { Text(stringResource(R.string.update_title, release.version), textAlign = TextAlign.Center) },
+    text = {
+        Text(
+            release.news.ifEmpty { stringResource(R.string.update_no_news) },
+            Modifier.verticalScroll(rememberScrollState()),
+            // The news are in English, also in a Hebrew app
+            style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+        )
+    },
+    confirmButton = { QuietButton(stringResource(R.string.download), onDownload) },
+    dismissButton = {
+        QuietButton(stringResource(R.string.later), onLater)
+        QuietButton(stringResource(R.string.ignore), onIgnore)
+    },
+    shape = RoundedCornerShape(Corner.sheet),
+)
 
 @Composable
 fun UpdateRows(

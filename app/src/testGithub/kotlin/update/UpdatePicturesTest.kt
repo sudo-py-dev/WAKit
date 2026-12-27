@@ -1,11 +1,8 @@
 package com.wakit.app.update
 
-import com.wakit.app.home.HomeActions
-import com.wakit.app.home.HomeScreen
 import com.wakit.app.settings.Settings
 import com.wakit.app.settings.SettingsActions
 import com.wakit.app.settings.SettingsScreen
-import com.wakit.app.split.SplitState
 import com.wakit.app.ui.Look
 import com.wakit.app.ui.Pictures
 import org.junit.Test
@@ -15,7 +12,7 @@ class UpdatePicturesTest(
 ) : Pictures(look) {
     private val new = Release("0.1.0", "The first version for everybody, with all tools.")
 
-    @Test fun card() = draw("home-3-update") { HomeScreen(SplitState(), HomeActions()) { UpdateCard(new, {}) {} } }
+    @Test fun dialog() = draw("dialog-8-update") { UpdateDialog(new, {}, {}) {} }
 
     private fun rows(
         name: String,

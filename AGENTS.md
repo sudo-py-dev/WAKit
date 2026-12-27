@@ -32,6 +32,7 @@ app/src/main/kotlin/
 app/src/github/kotlin/
   Extra, UpdateTool         what `play` has only as empty functions of the same names
   deleted/  update/         Deleted messages, and the question to GitHub for a new version
+training/                   how the model of Old junk was taught, with its pictures as a list (Python, not in the app)
 ```
 
 Builds: `github` has everything. `play` leaves out what Google Play may refuse, and has no internet permission. Its empty functions are in `app/src/play/kotlin/Extra.kt`.

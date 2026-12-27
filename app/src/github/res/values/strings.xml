@@ -18,7 +18,9 @@
     <string name="no_settings">Android did not open its settings.</string>
     <string name="updates">Updates</string>
     <string name="update_title">WAKit %1$s is ready</string>
+    <string name="update_no_news">Small repairs.</string>
     <string name="later">Later</string>
+    <string name="ignore">Ignore</string>
     <string name="download">Download</string>
     <string name="update_by_itself">Check by itself</string>
     <string name="update_by_itself_about">Once a day. It asks only GitHub, and sends nothing about you.</string>
