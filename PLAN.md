@@ -1,0 +1,114 @@
+# WAKit plan
+
+One sentence: tools for people who use WhatsApp a lot, on the phone only, with no ads and no account.
+**Must work perfectly:** a long video becomes status parts, in order, with nothing lost or repeated.
+**Will not do:** post by itself, save statuses by itself, read chats, change WhatsApp, upload anything, delete a file nobody chose.
+
+## One use, from start to end
+
+You open WAKit and press **Split video**. You choose a video of 3:25. You see it, with 60 s chosen, and 4 parts below it. You press **Send to WhatsApp**. The parts are prepared, and you may leave the app: a notification says when they are ready. WhatsApp opens with all 4 parts in order. You choose **My status** and send. A video can also come in through **Share** from the gallery.
+
+## When this happens, the app does that
+
+| When | Then | Test |
+|---|---|---|
+| The rest is shorter than 1 second | The last cut moves back a little, so no part is only one frame | oneFrameIsNoPart |
+| The last part is 2 seconds | It stays its own part, nothing is cut | lastPartOfTwoSecondsStays |
+| Splitting stops halfway | Finished parts stay, the rest continues when the app opens | stoppedSplitContinues |
+| The screen goes off while it works | The phone stays awake until the parts are ready | the phone stays awake while it works |
+| You press Cancel | The unfinished parts are removed, the original is never touched | cancelKeepsOriginal |
+| One part fails | It is tried once more, then a clear message with **Try again**. Finished parts stay | failedPartIsTriedAgain |
+| You change the length after parts were made | The parts are made again, never mixed | newLengthMakesAllPartsAgain |
+| Quality is 1080p, but the video is smaller | It keeps its own size, never made bigger | smallVideoIsNeverMadeBigger |
+| The phone cannot make a part in the original quality | It says so, and offers the best one that works | tooHighQualityOffersLower |
+| You change the quality after parts were made | The parts are made again, never mixed | newQualityMakesAllPartsAgain |
+| Too little space | It says how much is needed, before it starts | tooLittleSpaceIsSaidFirst |
+| The video is shorter than one part | One part, ready to send | shortVideoIsOnePart |
+| More parts than WhatsApp takes at once | They are sent in groups: "Send 1 to 30", then the next | manyPartsGoInGroups |
+| WhatsApp is not installed | **Save to gallery** becomes the main button | noWhatsAppSavesToGallery |
+| Both WhatsApps are installed | You choose which. The last choice is remembered | bothAppsAsk |
+| No access to WhatsApp's folder, or it was taken away | Status saver and Clean up show one button that opens the right folder. All else works | noFolderStillSplits |
+| A status expires unsaved | It leaves **New** too. There is no hidden copy | expiredStatusLeavesNew |
+| You save the same status twice | One copy, and it says Saved | savedTwiceIsOneCopy |
+| You delete in Clean up | The files go to the bin for 7 days, with Undo | deletedGoesToBin |
+| The phone is full | The bin offers **Empty now**, and says it cannot be undone | fullPhoneOffersEmpty |
+| The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays |
+| A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
+| A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
+
+## Screens
+
+| Screen | What is on it | Main button |
+|---|---|---|
+| Tools | Split video and Status saver big, Clean up, four small tools, Settings | Split video |
+| Split video | Preview, length (30, 60, 90, Other), quality, parts, progress | Send to WhatsApp |
+| Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
+| One status | Photo or video, swipe, Post again, Share | Save |
+| Clean up | Space used, five kinds with sizes, Bin | Review the biggest files |
+| Files | Pictures with size and date, nothing chosen before | Move to bin |
+| Open a chat | Country, number, optional message | Open chat |
+| Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |
+| Stickers | Packs, 3 to 30 photos in each, crop | Add to WhatsApp |
+| Deleted messages (GitHub only) | What it reads, on or off, the list | Turn on |
+| Settings and About | Part length, video quality, which WhatsApp, look, language, updates (GitHub), privacy | none |
+
+## What is saved
+
+| Thing | What it holds | Until when | Leaves the phone? |
+|---|---|---|---|
+| Video parts | Finished parts | 24 hours, or until you save them | Only when you send |
+| Saved statuses | Copies in the gallery | Until you delete them | Only when you send |
+| Bin | Moved WhatsApp files | 7 days | No |
+| Messages from notifications | Text, sender, time | 30 days, or **Delete all** | No, and never in a backup |
+| Sticker packs | The stickers | Until you delete them | Only to WhatsApp |
+
+## Look
+
+From: look A, "Cutting room", chosen by the user from `docs/design/board.png`. Never WhatsApp's logo or its icon.
+Style: cool and exact, like a video editor. Solid surfaces, controls 12dp, cards 16dp, film frames on the main button.
+Icon: number 2, a white status ring in three parts around a yellow play button (`#FFC95C`), on cobalt `#2747D9`.
+
+| Color | Light | Dark |
+|---|---|---|
+| Background | `#F3F5F9` | `#10141E` |
+| Card | `#FFFFFF` | `#1A2030` |
+| Text | `#141B2D` | `#E6EAF4` |
+| Second text | `#56607A` | `#A0A9BF` |
+| Main, text on it | `#2747D9`, `#FFFFFF` | `#A9B8FF`, `#101B4D` |
+| Second button, text on it | `#DCE3FF`, `#14246E` | `#28335F`, `#DCE3FF` |
+| Lines | `#DDE2EC` | `#2B3346` |
+
+## Decided
+
+- Name WAKit, id `com.wakit.app`. English and Hebrew
+- GitHub and Google Play from one project, in two versions, as in WAReply. Deleted messages is only in the GitHub one
+- Exact cuts. **Ways looked at:** make each part anew (exact, slower, **chosen**); copy without change (seconds, but cuts are off); ask each time (one more choice)
+- Video quality in Settings: 720p (first choice), 1080p, or same as the original
+- Regular and Business. Others can download it only when all tools are ready
+
+## Decided for you
+
+- Access to **one folder** that you pick, never to all files. Play rarely allows the other way
+- Videos and photos come from Android's own picker, with no permission
+- Google's Media3 library makes the parts
+- Android 9 and newer. MIT, no ads, no tracking
+- Repository `sudo-py-dev/WAKit`, private now. The user makes it public
+
+## Known limits
+
+- WhatsApp makes videos smaller when it posts them, so a higher quality may not be seen in the status. It helps for parts saved to the gallery
+- WhatsApp decides how long a status may be, and reports differ (60 or 90 s). So the length can be changed
+- A status can be saved only after you watched it in WhatsApp
+- WhatsApp may move its folder, or Android may close it. Then Status saver and Clean up stop until an update
+- A file deleted here cannot be opened in its chat any more
+- Deleted messages: only text, only from when it is on, only if a notification came
+- The bin is inside WhatsApp's folder, so it works on a full phone. Removing WhatsApp removes the bin too
+
+## Versions
+
+| Version | What | Done when |
+|---|---|---|
+| 0.0.1 | Split video, only for you | A real video is posted from your phone, in order |
+| 0.0.2 | Status saver, Clean up with the bin | Save, delete and undo work on your phone |
+| 0.0.3 | Open a chat, Fit photo, Stickers, Deleted messages, updates and crash reports | Each one tried |
+| 0.1.0 | First public version, GitHub, then Google Play | All of step 6 passed |

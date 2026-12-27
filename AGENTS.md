@@ -1,0 +1,40 @@
+# WAKit
+
+Tools for WhatsApp on Android. What it does, and what comes in which version, is in `PLAN.md`. Change the plan first, then the code.
+
+## Commands
+
+```bash
+./gradlew ktlintFormat                                   # style
+./gradlew testGithubDebugUnitTest --tests '*SplitterTest*'
+./gradlew testGithubDebugUnitTest --tests '*PicturesTest*' -Plooks=LIGHT,SMALL_BIG_TEXT   # pictures in build/pictures
+./gradlew ktlintCheck testGithubDebugUnitTest lintGithubRelease assembleGithubRelease assembleGithubPreview
+```
+
+`assembleGithubPreview` makes the test app: the small code of the release, its own id, and the public key `test.p12`. Never sign a release with that key.
+
+## Tree
+
+```
+app/src/main/kotlin/
+  MainActivity, AppRoot     Android: the picker, permissions, WhatsApp, links
+  AppScreens                which screen is on top, and Back
+  home/  settings/          one folder for each feature
+  split/                    SplitPlan (where to cut), Splitter (the work), Media3PartMaker (one part), its screens
+  share/                    WhatsApp and its intents
+  ui/                       parts used by two screens or more, and theme/
+```
+
+Builds: `github` has everything. `play` leaves out what Google Play may refuse.
+
+## Rules
+
+- Screens draw state and send events. `Splitter` belongs to the app, not to a screen.
+- Every moment of a video is in exactly one part. `SplitPlanTest` checks it for thousands of lengths.
+- A part is finished when its file has its real name. New settings get a new folder, so parts never mix.
+- The original video is only read.
+- Sizes, colors and times are in `ui/theme`. Texts are in `strings.xml`, in English and Hebrew, in the same commit.
+- `val`, not `var`. No `!!`. An exception has a `// why:` note.
+- Files under 200 lines. No duplicate and no dead code.
+- As few permissions as possible. Each one has its reason in the README.
+- To add a language: one word in `languages` in `app/build.gradle.kts`, then translate `values/strings.xml`.

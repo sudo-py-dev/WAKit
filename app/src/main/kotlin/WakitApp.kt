@@ -1,0 +1,44 @@
+package com.wakit.app
+
+import android.app.Application
+import androidx.datastore.preferences.preferencesDataStore
+import com.wakit.app.settings.SettingsStore
+import com.wakit.app.split.Gallery
+import com.wakit.app.split.Media3PartMaker
+import com.wakit.app.split.PartFolder
+import com.wakit.app.split.SplitService
+import com.wakit.app.split.Splitter
+import com.wakit.app.split.VideoFiles
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+
+private val Application.settingsFile by preferencesDataStore("settings")
+
+/** What lives as long as the app: the settings, and the video that is being split. */
+class WakitApp : Application() {
+    private val scope = MainScope()
+    val settings by lazy { SettingsStore(settingsFile, scope) }
+    private val parts by lazy { filesDir.resolve("parts") }
+    val videos by lazy { VideoFiles(this, parts.resolve(PartFolder.SHARED)) }
+    val splitter by lazy {
+        Splitter(
+            folder = parts,
+            maker = Media3PartMaker(this),
+            saver = Gallery(contentResolver),
+            scope = scope,
+            io = Dispatchers.IO,
+            freeBytes = { filesDir.usableSpace },
+            onWork = { SplitService.start(this) },
+        )
+    }
+
+    var isVisible = false // why: set only by the one activity, and read when the work ends
+
+    /** Ends when the last video is back. Nothing is opened before that. */
+    val restored by lazy { splitter.restore() }
+
+    override fun onCreate() {
+        super.onCreate()
+        restored.start()
+    }
+}

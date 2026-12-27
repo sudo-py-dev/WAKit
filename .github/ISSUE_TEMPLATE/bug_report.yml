@@ -1,0 +1,40 @@
+name: Bug report
+description: Something works incorrectly, but the app doesn't close.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What you expected, and what happened instead. Please leave out private data.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Open Settings
+        2. Tap Language
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: WAKit version
+      description: In Settings, under About.
+      placeholder: "0.0.1"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: Google Pixel 9, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
