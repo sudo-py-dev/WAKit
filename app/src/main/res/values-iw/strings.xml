@@ -200,9 +200,13 @@
     <string name="degrees">\u2066%1$d°\u2069</string>
     <string name="old_junk">זבל ישן</string>
     <string name="old_junk_about">פרסומות, ברכות, ממים ועוד</string>
-    <string name="older_than">ישן יותר מכמה חודשים</string>
+    <string name="old_junk_found">זבל ישן שנמצא</string>
+    <string name="older_than">%1$s, בני %2$s ומעלה</string>
+    <string name="year">שנה</string>
+    <string name="short_months">%1$d ח׳</string>
+    <string name="short_year">שנה</string>
     <string name="looking_at_photos">תמונה %1$d מתוך %2$d בבדיקה</string>
-    <string name="junk_is_a_guess">WAKit בודקת את התמונות בטלפון שלך ומנחשת. היא יכולה לטעות, לכן שום דבר לא נבחר מראש.</string>
+    <string name="junk_is_a_guess">ניחוש שנעשה בטלפון שלך. שום דבר לא נבחר מראש.</string>
     <string name="junk_hint">כדאי לבדוק כל אחת, אפשר לטעות. לחיצה בוחרת. לחיצה ארוכה פותחת.</string>
     <string name="sticker_files_hint">סטיקר שנמחק יכול להיעלם גם מצ׳אטים ישנים ומהמועדפים. לחיצה בוחרת.</string>
     <string name="ads_and_greetings">פרסומות, ברכות וממים</string>
@@ -214,6 +218,11 @@
     <string name="saving_of">שמירה %1$d מתוך %2$d</string>
     <string name="find_old_junk">חיפוש זבל ישן</string>
     <string name="scan_again">סריקה מחדש</string>
+    <plurals name="months">
+        <item quantity="one">חודש</item>
+        <item quantity="two">חודשיים</item>
+        <item quantity="other">%d חודשים</item>
+    </plurals>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>
         <item quantity="two">%d חלקים</item>

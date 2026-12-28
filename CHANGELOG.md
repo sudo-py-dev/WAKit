@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.4
+
+- Old junk has a new top: how much was found, and one bar for how old it has to be.
+
 ## 1.0.3
 
 - Update inside the app: press Update, and WAKit gets the new version. Android asks you before it is installed.

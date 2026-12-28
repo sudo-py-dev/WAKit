@@ -118,6 +118,13 @@ private fun Palette.colors() =
         onTertiaryFixedVariant = onMain,
     )
 
+/** A blue card that stands out, the same in light and dark. */
+object Blue {
+    val start = Color(0xFF3657E6)
+    val end = Color(0xFF1B34AE)
+    val text = Color.White
+}
+
 internal fun colorsFor(dark: Boolean) = (if (dark) Dark else Light).colors()
 
 private val AppType =

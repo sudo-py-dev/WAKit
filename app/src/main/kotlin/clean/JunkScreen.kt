@@ -5,16 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
-import com.wakit.app.ui.Chip
-import com.wakit.app.ui.Chips
-import com.wakit.app.ui.ChoiceCard
 import com.wakit.app.ui.Group
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.ProgressLine
@@ -66,22 +61,11 @@ internal fun JunkScreen(
         if (!state.isSearchStopped) actions.onFindJunk(false)
     }
     Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
-        ChoiceCard {
-            Text(stringResource(R.string.older_than), style = MaterialTheme.typography.titleMedium)
-            Chips(
-                JUNK_MONTHS.map { months ->
-                    Chip("%d".format(months), state.months == months) {
-                        actions.onMonths(months)
-                    }
-                },
-            )
-            Text(stringResource(R.string.junk_is_a_guess), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        val shelves = Shelf.entries.filter { it.junk != null }
+        val found = remember(state.files, state.junk, state.before) { shelves.associateWith(state::on) }
+        JunkCard(found.values.flatten(), state.months, actions.onMonths)
         Group {
-            Shelf.entries.filter { it.junk != null }.forEach { shelf ->
-                val files = remember(state.files, state.junk, state.before) { state.on(shelf) }
-                ShelfRow(shelf, files) { onShelf(shelf) }
-            }
+            found.forEach { (shelf, files) -> ShelfRow(shelf, files) { onShelf(shelf) } }
         }
     }
 }
