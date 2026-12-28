@@ -43,6 +43,16 @@ class UpdatesTest {
     }
 
     @Test
+    fun `the news are the first sentence of each point, and no word is cut`() {
+        val long = "word ".repeat(60).trim()
+        val body = """- Restore, or Delete. Before, only 1.0.1 did it.\r\n- $long\r\n\r\n"""
+        val news = releaseIn("""{"tag_name": "v1.0.2", "body": "$body"}""")?.news.orEmpty()
+        assertEquals("Restore, or Delete.", news.first())
+        assertEquals(2, news.size)
+        assertTrue(news.last(), news.last().endsWith("word…") && news.last().length <= 121)
+    }
+
+    @Test
     fun `it asks once a day, Later is for a day, and Ignore is until the next version`() =
         runTest {
             val updates = updates()

@@ -3,7 +3,7 @@ package com.wakit.app.update
 import org.json.JSONException
 import org.json.JSONObject
 
-private const val MOST_LETTERS = 160
+private const val MOST_LETTERS = 120
 private const val MOST_NEWS = 4
 
 /** [version] is always three numbers, so a link made of it can only lead to our own page. */
@@ -27,8 +27,14 @@ private fun newsIn(notes: String): List<String> =
         .lines()
         .map { it.trim() }
         .filter { it.isNotEmpty() && !it.startsWith("#") }
-        .map { it.trimStart('-', '*', ' ').take(MOST_LETTERS) }
+        .map { short(it.trimStart('-', '*', ' ')) }
         .take(MOST_NEWS)
+
+/** The first sentence. When that is long too, it ends after a whole word. */
+private fun short(point: String): String {
+    val sentence = point.substringBefore(". ").let { if (it.length < point.length) "$it." else it }
+    return if (sentence.length <= MOST_LETTERS) sentence else sentence.take(MOST_LETTERS).substringBeforeLast(' ') + "…"
+}
 
 /** By number: 0.0.10 is newer than 0.0.9. */
 fun isNewer(
