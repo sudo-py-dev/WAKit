@@ -31,7 +31,7 @@ app/src/main/kotlin/
   ui/                       parts used by two screens or more, and theme/
 app/src/github/kotlin/
   Extra, UpdateTool         what `play` has only as empty functions of the same names
-  deleted/  update/         Deleted messages, and the question to GitHub for a new version
+  deleted/  update/         Deleted messages, and new versions from GitHub (UpdateInstaller gives them to Android)
 training/                   how the model of Old junk was taught, with its pictures as a list (Python, not in the app)
 ```
 

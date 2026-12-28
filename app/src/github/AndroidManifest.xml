@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Asks GitHub for the number of the newest version. Google Play updates its own app -->
+    <!-- Asks GitHub for the number of the newest version, and gets it. Google Play updates its own app -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only its own updates, only after "Update" is pressed, and Android asks each time -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application>
         <!-- Off until the person turns it on in Android's settings. Only Android can call it -->

@@ -45,7 +45,7 @@
 2. Android asks if your browser may install apps: press **Settings**, allow it, and go back.
 3. Press **Install**.
 
-WAKit tells you when a new version is there. **Later** asks again after a day, and **Ignore** waits for the next version. It never installs by itself. A version from another place, such as Google Play, cannot update this one.
+WAKit tells you when a new version is there. **Later** asks again after a day, and **Ignore** waits for the next version. **Update** downloads it inside WAKit, and Android asks you before it is installed. The first time, Android also asks if WAKit may install its updates. A version from another place, such as Google Play, cannot update this one.
 
 **Is it the real one?** Each version is signed with the same key, and a published file can never be changed. To check a file, run `apksigner verify --print-certs WAKit.apk`. The SHA-256 of the certificate is:
 
@@ -97,7 +97,7 @@ Only in the version from GitHub, because Google Play may refuse it. It is off un
 
 ## Privacy
 
-Your files and messages never leave your phone by themselves. No ads and no tracking. WAKit cannot open your chats. Only Deleted messages, when you turn it on, reads WhatsApp's notifications. The version from GitHub uses the internet for one thing: once a day it asks GitHub for the number of the newest version. You can turn that off in Settings. The version from Google Play has no internet permission at all. After a crash you see a report, and nothing is sent until you send it. Parts are removed after a day.
+Your files and messages never leave your phone by themselves. No ads and no tracking. WAKit cannot open your chats. Only Deleted messages, when you turn it on, reads WhatsApp's notifications. The version from GitHub uses the internet only for updates: once a day it asks GitHub for the number of the newest version. You can turn that off in Settings. When you press **Update**, it also downloads the new version from there. The version from Google Play has no internet permission at all. After a crash you see a report, and nothing is sent until you send it. Parts are removed after a day.
 
 | Permission | Why |
 |---|---|
@@ -106,7 +106,8 @@ Your files and messages never leave your phone by themselves. No ads and no trac
 | Keep awake | The video goes on when the screen is off |
 | Notifications | To say that the parts are ready. You can refuse it |
 | Storage, only on Android 9 | To save to the gallery |
-| Internet, only from GitHub | To see that a new version is there |
+| Internet, only from GitHub | To see that a new version is there, and to get it |
+| Install apps, only from GitHub | Its own updates, after you press **Update**. Android asks each time |
 | Reading notifications, only from GitHub, and only when you turn it on | Deleted messages |
 
 ## Problems

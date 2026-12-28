@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.3
+
+- Update inside the app: press Update, and WAKit gets the new version. Android asks you before it is installed.
+
 ## 1.0.2
 
 - A clearer bin: choose files, then press Restore or Delete. Before, chosen files could only be restored.

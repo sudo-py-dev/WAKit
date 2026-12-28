@@ -42,6 +42,9 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 | Nothing stands out in a sticker photo | The background stays, and a message says why | the background goes away once, and stays when nothing stands out |
 | A new version is on GitHub | A pop-up over the first screen: Download, Later (asks again after a day) or Ignore (until the next version). Never in the Google Play version | it asks once a day, Later is for a day, and Ignore is until the next version |
+| You press **Update** | WAKit downloads the new version and shows how far it is. Android asks before it installs, and takes only this app with the same key | the whole file goes to Android, and Android's question is shown |
+| Android does not let WAKit install yet | The sheet says so and opens the switch. Nothing is downloaded before | nothing is downloaded before Android allows it |
+| The download breaks off, or Android refuses the file | It says so, with **Try again** and **Open in the browser** | a file that ends too early, or that Android refuses, says that it did not work |
 | No internet, or a strange answer | Nothing is shown. Only "Check for updates" says so | no internet is quiet, and asked again |
 | A finger chooses, or something ends | A small vibration of the phone itself: a step, on or off, done, did not work. None for a simple press | a choice is felt once |
 | WAKit crashes | A calm screen with the report: Open again, Copy, Report on GitHub. Nothing is sent by itself | the report has no message of the error |

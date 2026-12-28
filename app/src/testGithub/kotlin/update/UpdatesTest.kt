@@ -55,7 +55,7 @@ class UpdatesTest {
                 runCurrent()
             }
             assertEquals(1, asked)
-            assertEquals(Release("0.0.10", "Quicker"), updates.state.value.newer)
+            assertEquals(Release("0.0.10", listOf("Quicker", "More")), updates.state.value.newer)
             updates.later()
             assertTrue("Also after a new start", updates().state.value.isHidden)
             time += TimeUnit.DAYS.toMillis(1)

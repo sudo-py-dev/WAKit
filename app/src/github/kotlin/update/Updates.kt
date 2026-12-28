@@ -18,7 +18,7 @@ import java.net.URI
 import java.util.concurrent.TimeUnit
 
 private const val LATEST = "https://api.github.com/repos/sudo-py-dev/WAKit/releases/latest"
-private const val WAIT_MS = 10_000
+internal const val WAIT_MS = 10_000
 private const val MOST_LETTERS = 200_000
 private val EACH = TimeUnit.DAYS.toMillis(1)
 
@@ -32,7 +32,7 @@ data class UpdateState(
     val answer: Answer = Answer.NONE,
 )
 
-/** Asks GitHub for the number of the newest version, and nothing else. It never installs. */
+/** Asks GitHub for the number of the newest version, and nothing else. */
 class Updates(
     private val saved: SharedPreferences,
     private val current: String,
@@ -66,7 +66,7 @@ class Updates(
             saved.edit {
                 putLong(LAST, now())
                 putString(VERSION, release?.version)
-                putString(NEWS, release?.news)
+                putString(NEWS, release?.news?.joinToString("\n"))
             }
             _state.value = read().copy(answer = Answer.NEWEST)
         }
@@ -97,7 +97,17 @@ class Updates(
         val isLater = version == saved.getString(LATER, null) && now() - saved.getLong(LATER_AT, 0) in 0..<EACH
         return UpdateState(
             isOn = saved.getBoolean(ON, true),
-            newer = version?.let { Release(it, saved.getString(NEWS, null).orEmpty()) },
+            newer =
+                version?.let {
+                    Release(
+                        it,
+                        saved
+                            .getString(NEWS, null)
+                            .orEmpty()
+                            .lines()
+                            .filter(String::isNotEmpty),
+                    )
+                },
             isHidden = version != null && (isLater || version == saved.getString(IGNORED, null)),
         )
     }

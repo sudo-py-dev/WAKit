@@ -1,31 +1,22 @@
 package com.wakit.app.settings
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.BuildConfig
 import com.wakit.app.R
+import com.wakit.app.ui.AppIcon
 import com.wakit.app.ui.Page
-import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 
@@ -42,7 +33,7 @@ fun AboutScreen(
             Arrangement.spacedBy(Space.s),
             Alignment.CenterHorizontally,
         ) {
-            Logo()
+            AppIcon(Size.logo)
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(
                 stringResource(R.string.version, BuildConfig.VERSION_NAME),
@@ -76,13 +67,3 @@ fun AboutScreen(
         }
     }
 }
-
-/** The launcher icon. Its drawing is made for a mask, so only the middle two thirds are shown. */
-@Composable
-private fun Logo() =
-    Box(
-        Modifier.size(Size.logo).clip(RoundedCornerShape(Corner.sheet)).background(colorResource(R.color.icon)),
-        Alignment.Center,
-    ) {
-        Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(Size.logo * 1.5f))
-    }
