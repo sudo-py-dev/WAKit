@@ -93,6 +93,19 @@ fun HomeScreen(
                     actions.onOpen(Screen.STICKERS)
                 }
             },
+            {
+                SmallCard(
+                    R.drawable.ic_swap_horiz,
+                    stringResource(R.string.telegram_stickers),
+                    stringResource(R.string.telegram_stickers_about),
+                    Tone.TEAL,
+                    it,
+                ) {
+                    actions.onOpen(Screen.TELEGRAM)
+                }
+            },
+        )
+        Beside(
             *extraTools
                 .map<_, @Composable (Modifier) -> Unit> { tool -> { tool(it) { actions.onOpen(Screen.EXTRA) } } }
                 .toTypedArray(),

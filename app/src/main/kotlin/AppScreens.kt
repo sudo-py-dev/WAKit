@@ -24,7 +24,7 @@ import com.wakit.app.status.StatusActions
 import com.wakit.app.status.StatusScreen
 import com.wakit.app.status.StatusState
 
-enum class Screen { HOME, SPLIT, STATUS, CLEAN, CHAT, FIT, STICKERS, EXTRA, SETTINGS, ABOUT }
+enum class Screen { HOME, SPLIT, STATUS, CLEAN, CHAT, FIT, STICKERS, TELEGRAM, EXTRA, SETTINGS, ABOUT }
 
 /** The screens on top of each other. Back takes the last one away, and it stays after rotation. */
 class ScreenStack(
@@ -91,7 +91,7 @@ fun AppScreens(
         Screen.SPLIT -> SplitScreen(shown.opening, shown.split, shown.installed.isNotEmpty(), splitActions)
         Screen.STATUS -> StatusScreen(shown.status, shown.installed, statusActions)
         Screen.CLEAN -> CleanScreen(shown.clean, shown.installed, cleanActions)
-        Screen.CHAT, Screen.FIT, Screen.STICKERS, Screen.EXTRA -> smallTool(stack.top)
+        Screen.CHAT, Screen.FIT, Screen.STICKERS, Screen.TELEGRAM, Screen.EXTRA -> smallTool(stack.top)
         Screen.SETTINGS ->
             SettingsScreen(
                 settings = shown.settings,

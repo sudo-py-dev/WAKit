@@ -49,6 +49,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="video/*" />
             </intent-filter>
+            <intent-filter android:label="@string/telegram_stickers">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/webp" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/gif" />
+                <data android:mimeType="video/webm" />
+                <data android:mimeType="application/x-tgsticker" />
+            </intent-filter>
         </activity>
         <!-- In a process of its own, because the one of the app just ended -->
         <activity

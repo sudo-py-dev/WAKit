@@ -148,6 +148,17 @@
     <string name="back_black">שחור</string>
     <string name="photo_saved">נשמר ב‑Pictures/WAKit</string>
     <string name="video_size">%1$dp</string>
+    <string name="telegram_stickers">סטיקרים מטלגרם</string>
+    <string name="telegram_stickers_about">להתאים אותם לוואטסאפ</string>
+    <string name="telegram_about">בוחרים סטיקרים מטלגרם: קבועים (.webp, .png) ונעים (.webm, .gif). כל אחד הופך לסטיקר וואטסאפ, 512 על 512, עם החלקים השקופים.</string>
+    <string name="telegram_tgs">סטיקר .tgs הוא ציור שרק טלגרם יודע לצייר, ולכן אי אפשר לשנות אותו כאן עדיין.</string>
+    <string name="telegram_choose">בחירת סטיקרים</string>
+    <string name="telegram_working">מכין סטיקרים</string>
+    <string name="telegram_share">שיתוף הסטיקרים</string>
+    <string name="telegram_saved">נשמרו ב-Pictures/WAKit</string>
+    <string name="telegram_still">סטיקר קבוע, %1$d KB</string>
+    <string name="telegram_moving">סטיקר נע, %1$d KB</string>
+    <string name="telegram_no_share">שום אפליקציה לא קיבלה את הסטיקרים.</string>
     <string name="stickers">סטיקרים</string>
     <string name="stickers_about">מהתמונות שלך</string>
     <string name="new_pack">חבילה חדשה</string>
@@ -297,6 +308,21 @@
         <item quantity="one">למחוק קובץ %d לתמיד?</item>
         <item quantity="two">למחוק %d קבצים לתמיד?</item>
         <item quantity="other">למחוק %d קבצים לתמיד?</item>
+    </plurals>
+        <plurals name="telegram_ready">
+        <item quantity="one">סטיקר אחד מוכן</item>
+        <item quantity="two">שני סטיקרים מוכנים</item>
+        <item quantity="other">%d סטיקרים מוכנים</item>
+    </plurals>
+    <plurals name="telegram_lottie">
+        <item quantity="one">סטיקר אחד הוא ציור .tgs ולא שונה.</item>
+        <item quantity="two">שני סטיקרים הם ציורי .tgs ולא שונו.</item>
+        <item quantity="other">%d סטיקרים הם ציורי .tgs ולא שונו.</item>
+    </plurals>
+    <plurals name="telegram_broken">
+        <item quantity="one">קובץ אחד לא שונה.</item>
+        <item quantity="two">שני קבצים לא שונו.</item>
+        <item quantity="other">%d קבצים לא שונו.</item>
     </plurals>
     <plurals name="stickers_count">
         <item quantity="one">סטיקר אחד</item>

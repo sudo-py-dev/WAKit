@@ -1,0 +1,151 @@
+package com.wakit.app.sticker
+
+import android.content.ContentResolver
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ImageDecoder
+import android.graphics.Movie
+import android.graphics.Paint
+import android.graphics.RectF
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.os.Build
+import androidx.core.graphics.createBitmap
+import com.wakit.app.ui.readPhoto
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import kotlin.math.roundToInt
+
+/** WhatsApp's limit for a sticker that moves. */
+const val MOST_ANIMATED_BYTES = 500 * 1024
+private const val MOST_MS = 10_000
+private const val FRAME_MS = 67 // about 15 pictures a second, as Telegram makes them
+
+enum class TelegramKind { STILL, MOVING, LOTTIE, OTHER }
+
+/** What a file is, from its name and what Android calls it. A .tgs is a drawing, not a picture. */
+fun telegramKind(
+    name: String,
+    mime: String?,
+): TelegramKind =
+    when {
+        name.endsWith(".tgs", true) || mime == "application/x-tgsticker" -> TelegramKind.LOTTIE
+        name.endsWith(".webm", true) || name.endsWith(".gif", true) -> TelegramKind.MOVING
+        mime == "video/webm" || mime == "image/gif" -> TelegramKind.MOVING
+        name.substringAfterLast('.', "").lowercase() in setOf("webp", "png", "jpg", "jpeg") -> TelegramKind.STILL
+        mime?.startsWith("image/") == true -> TelegramKind.STILL
+        else -> TelegramKind.OTHER
+    }
+
+/** A Telegram sticker, ready for WhatsApp: 512 by 512, see-through where it was, small enough. */
+class Converted(
+    val name: String,
+    val bytes: ByteArray,
+    val isMoving: Boolean,
+)
+
+/** The file is a .tgs drawing. Nothing on the phone here can draw it, and the screen says so. */
+class LottieSticker : IOException("tgs")
+
+fun convertTelegram(
+    files: ContentResolver,
+    uri: Uri,
+    name: String,
+): Converted {
+    val outName = name.substringBeforeLast('.').ifBlank { "sticker" } + ".webp"
+    return when (telegramKind(name, files.getType(uri))) {
+        TelegramKind.LOTTIE -> throw LottieSticker()
+        TelegramKind.OTHER -> throw IOException("Not a sticker")
+        TelegramKind.STILL -> Converted(outName, still(files, uri), isMoving = false)
+        TelegramKind.MOVING -> Converted(outName, moving(files, uri, name), isMoving = true)
+    }
+}
+
+private fun still(
+    files: ContentResolver,
+    uri: Uri,
+): ByteArray {
+    val photo = readPhoto(ImageDecoder.createSource(files, uri), toDraw = true) { it }
+    val picture = photo.onStickerPage()
+    return (90 downTo 10 step 10)
+        .asSequence()
+        .map { picture.packed(it) }
+        .firstOrNull { it.size <= MOST_STICKER_BYTES } ?: throw IOException("Too big for WhatsApp")
+}
+
+private fun moving(
+    files: ContentResolver,
+    uri: Uri,
+    name: String,
+): ByteArray {
+    val pictures = if (name.endsWith(".gif", true)) gifPictures(files, uri) else webmPictures(files, uri)
+    if (pictures.isEmpty()) throw IOException("No pictures")
+    // Less sharp first, then fewer pictures, until WhatsApp takes the size
+    val tries =
+        listOf(80 to 1, 60 to 1, 40 to 1, 60 to 2, 40 to 2, 25 to 2, 40 to 3, 25 to 3)
+    return tries
+        .asSequence()
+        .map { (quality, every) ->
+            val kept = pictures.filterIndexed { at, _ -> at % every == 0 }
+            animatedWebp(kept.map { WebpFrame(it.onStickerPage().packed(quality), FRAME_MS * every) }, STICKER_PX)
+        }.firstOrNull { it.size <= MOST_ANIMATED_BYTES } ?: throw IOException("Too big for WhatsApp")
+}
+
+/** The pictures of a GIF, each drawn on see-through. */
+@Suppress("DEPRECATION") // Movie is old, but it is the one way to get every picture of a GIF
+private fun gifPictures(
+    files: ContentResolver,
+    uri: Uri,
+): List<Bitmap> {
+    val movie = files.openInputStream(uri)?.use { Movie.decodeStream(it) } ?: throw IOException("Cannot open")
+    val length = movie.duration().takeIf { it > 0 }?.coerceAtMost(MOST_MS) ?: MOST_MS
+    return (0 until length step FRAME_MS).map { at ->
+        movie.setTime(at)
+        createBitmap(movie.width().coerceAtLeast(1), movie.height().coerceAtLeast(1)).also {
+            movie.draw(Canvas(it), 0f, 0f)
+        }
+    }
+}
+
+/** The pictures of a WebM. Android gives them without see-through, so the back stays as it is. */
+private fun webmPictures(
+    files: ContentResolver,
+    uri: Uri,
+): List<Bitmap> {
+    val reader = MediaMetadataRetriever()
+    try {
+        reader.setDataSource(files.openFileDescriptor(uri, "r")?.fileDescriptor ?: throw IOException("Cannot open"))
+        val length =
+            reader
+                .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                ?.toLongOrNull()
+                ?.coerceAtMost(MOST_MS.toLong())
+                ?: throw IOException("No length")
+        return (0L until length step FRAME_MS.toLong()).mapNotNull { at ->
+            reader.getFrameAtTime(at * 1_000, MediaMetadataRetriever.OPTION_CLOSEST)
+        }
+    } finally {
+        reader.release()
+    }
+}
+
+/** The whole picture on a square see-through page. Nothing is cut and nothing is stretched. */
+internal fun Bitmap.onStickerPage(): Bitmap {
+    val page = createBitmap(STICKER_PX, STICKER_PX)
+    val scale = minOf(STICKER_PX / width.toFloat(), STICKER_PX / height.toFloat())
+    val wide = (width * scale).roundToInt().coerceAtLeast(1)
+    val tall = (height * scale).roundToInt().coerceAtLeast(1)
+    val left = (STICKER_PX - wide) / 2f
+    val top = (STICKER_PX - tall) / 2f
+    Canvas(page).drawBitmap(this, null, RectF(left, top, left + wide, top + tall), Paint(Paint.FILTER_BITMAP_FLAG))
+    return page
+}
+
+@Suppress("DEPRECATION") // the new name is only there from Android 11
+private val webp = if (Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+
+private fun Bitmap.packed(quality: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    if (!compress(webp, quality, out)) throw IOException("Cannot write")
+    return out.toByteArray()
+}

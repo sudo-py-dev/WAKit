@@ -49,6 +49,9 @@ class MainActivity : ComponentActivity() {
     /** Set when something outside asked for the split screen. The screen takes it once. */
     private var showSplit by mutableStateOf(false) // why: comes from Android, not from a press
 
+    /** Telegram stickers that came in through Share. The screen takes them once. */
+    private var sharedStickers by mutableStateOf<List<Uri>>(emptyList()) // why: comes from Android
+
     override fun attachBaseContext(base: Context) {
         val settings = (base.applicationContext as WakitApp).settings.state.value
         super.attachBaseContext(base.inLanguage(settings.language))
@@ -59,7 +62,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) receive(intent)
         enableEdgeToEdge()
         setContent {
-            AppRoot(app, Models(model, status, clean), this, showSplit) { showSplit = false }
+            AppRoot(app, Models(model, status, clean), this, showSplit, { showSplit = false }, sharedStickers) { sharedStickers = emptyList() }
         }
     }
 
@@ -93,9 +96,18 @@ class MainActivity : ComponentActivity() {
         when (intent.action) {
             SHOW_SPLIT -> showSplit = true
             Intent.ACTION_SEND -> {
-                val video = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
-                showSplit = true
-                model.open(video)
+                val file = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
+                if (intent.type?.startsWith("video/") == true && intent.type != "video/webm") {
+                    showSplit = true
+                    model.open(file)
+                } else {
+                    sharedStickers = listOf(file)
+                }
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                sharedStickers =
+                    IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                        .orEmpty()
             }
         }
     }

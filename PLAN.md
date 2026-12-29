@@ -62,6 +62,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Open a chat | Country, number, optional message | Open chat |
 | Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |
 | Stickers | Packs, 3 to 30 photos in each, crop, rotate, remove the background | Add to WhatsApp |
+| Telegram stickers | Still and moving Telegram stickers become WhatsApp stickers, 512 by 512. A .tgs drawing cannot be changed yet | Choose stickers |
 | Deleted messages (GitHub only) | What it reads, on or off, the list | Turn on |
 | Settings and About | Part length, video quality, which WhatsApp, look, language, updates (GitHub), privacy | none |
 

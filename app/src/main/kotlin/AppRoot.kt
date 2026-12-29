@@ -51,6 +51,8 @@ fun AppRoot(
     activity: MainActivity,
     showSplit: Boolean,
     onSplitShown: () -> Unit,
+    sharedStickers: List<android.net.Uri> = emptyList(),
+    onStickersShown: () -> Unit = {},
 ) {
     val model = models.split
     val settings by app.settings.state.collectAsStateWithLifecycle()
@@ -108,6 +110,9 @@ fun AppRoot(
         }
     }
 
+    LaunchedEffect(sharedStickers) {
+        if (sharedStickers.isNotEmpty()) stack.open(Screen.TELEGRAM)
+    }
     LaunchedEffect(showSplit) {
         if (showSplit) {
             stack.open(Screen.SPLIT)
@@ -155,6 +160,7 @@ fun AppRoot(
                         Screen.CHAT -> ChatTool(app, activity, say, stack::back)
                         Screen.FIT -> FitTool(app, activity, say, stack::back)
                         Screen.STICKERS -> StickerTool(app, activity, say, stack::back)
+                        Screen.TELEGRAM -> TelegramTool(app, activity, say, sharedStickers, onStickersShown, stack::back)
                         Screen.EXTRA -> ExtraTool(activity, say, stack::back)
                         else -> Unit
                     }

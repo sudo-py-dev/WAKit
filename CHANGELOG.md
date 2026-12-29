@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.5
+
+- New tool: Telegram stickers. Still (.webp, .png) and moving (.webm, .gif) stickers become WhatsApp stickers, saved in Pictures/WAKit. A .tgs drawing cannot be changed yet.
+
 ## 1.0.4
 
 - Old junk has a new top: how much was found, and one bar for how old it has to be.
