@@ -12,6 +12,7 @@ import com.wakit.app.clean.BinScreen
 import com.wakit.app.clean.CleanActions
 import com.wakit.app.clean.CleanScreen
 import com.wakit.app.clean.CleanState
+import com.wakit.app.clean.FilePreview
 import com.wakit.app.clean.FilesScreen
 import com.wakit.app.clean.Junk
 import com.wakit.app.clean.JunkScreen
