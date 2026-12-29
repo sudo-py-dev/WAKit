@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,7 +42,12 @@ fun Message(
     text: String,
     modifier: Modifier = Modifier,
 ) = Centered(modifier) {
-    IconBadge(icon, size = Size.hero)
+    IconBadge(
+        icon,
+        MaterialTheme.colorScheme.secondaryContainer,
+        MaterialTheme.colorScheme.onSecondaryContainer,
+        Size.logo,
+    )
     Text(text, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
 }
 

@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
 import com.wakit.app.ui.ChoiceCard
+import com.wakit.app.ui.Segment
 import com.wakit.app.ui.Segments
 import com.wakit.app.ui.theme.Space
 import com.wakit.app.ui.Message as EmptyMessage
@@ -32,7 +33,8 @@ internal fun MessageLists(
     startsWithAll: Boolean = false,
 ) = Column(modifier, Arrangement.spacedBy(Space.m)) {
     var showsAll by rememberSaveable { mutableStateOf(startsWithAll) } // why: Compose keeps the open list in here
-    val names = listOf(false to stringResource(R.string.only_deleted), true to stringResource(R.string.all))
+    val names =
+        listOf(Segment(false, stringResource(R.string.only_deleted)), Segment(true, stringResource(R.string.all)))
     Segments(names, showsAll) { showsAll = it }
     val fates = remember(kept) { kept.deleted.associateBy { it.message } }
     val shown = if (showsAll) kept.all else kept.deleted.map { it.message }

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,8 +19,9 @@ import androidx.compose.ui.semantics.semantics
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
+import com.wakit.app.ui.theme.Stage
 
-private val Tile = RoundedCornerShape(Corner.control)
+private val Tile = RoundedCornerShape(Corner.picture)
 
 /** One square of a grid that can be pressed, held and chosen. */
 @Composable
@@ -35,10 +35,11 @@ fun PictureTile(
     key: Any,
     badge: String? = null,
     isVideo: Boolean = false,
+    shape: Float = 1f,
     load: suspend () -> ImageBitmap?,
 ) = Box(
     Modifier
-        .aspectRatio(1f)
+        .aspectRatio(shape)
         .clip(Tile)
         .combinedClickable(onLongClickLabel = holdName, onLongClick = onHold, onClick = onClick)
         .semantics {
@@ -52,7 +53,7 @@ fun PictureTile(
     }
     if (badge != null) Badge(badge, Modifier.align(Alignment.BottomEnd))
     if (isChosen) {
-        Box(Modifier.fillMaxSize().border(Space.xs, MaterialTheme.colorScheme.primary, Tile))
+        Box(Modifier.fillMaxSize().border(Space.xs, Stage.main, Tile))
         CheckMark(Modifier.align(Alignment.TopEnd))
     }
 }

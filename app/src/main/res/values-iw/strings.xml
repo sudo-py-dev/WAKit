@@ -12,6 +12,9 @@
     <string name="last_video_not_ready">עדיין לא הסתיים</string>
     <string name="choose_video">בחירת סרטון</string>
     <string name="choose_another">בחירת סרטון אחר</string>
+    <string name="other_video">סרטון אחר</string>
+    <!-- The length and the sharpness of a video: 03:25 · 1080p -->
+    <string name="video_facts">%1$s · ‎%2$dp</string>
     <string name="opening_video">הסרטון נפתח</string>
     <string name="no_video">בוחרים סרטון ארוך, והוא הופך לחלקים שמתאימים לסטטוס.</string>
     <string name="part_length">אורך כל חלק</string>
@@ -160,7 +163,6 @@
     <string name="back_white">לבן</string>
     <string name="back_black">שחור</string>
     <string name="photo_saved">נשמר ב‑Pictures/WAKit</string>
-    <string name="video_size">%1$dp</string>
     <string name="stickers">סטיקרים</string>
     <string name="stickers_about">מהתמונות שלך</string>
     <string name="new_pack">חבילה חדשה</string>
@@ -237,6 +239,11 @@
         <item quantity="one">חודש</item>
         <item quantity="two">חודשיים</item>
         <item quantity="other">%d חודשים</item>
+    </plurals>
+    <plurals name="not_saved_yet">
+        <item quantity="one">%d עוד לא נשמר</item>
+        <item quantity="two">%d עוד לא נשמרו</item>
+        <item quantity="other">%d עוד לא נשמרו</item>
     </plurals>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>

@@ -87,6 +87,17 @@ class CleanViewModel(
             }
     }
 
+    /** Only what is known from the last look, for the first screen. None of WhatsApp's files are read for it. */
+    fun recall() {
+        if (state.value.stage == Stage.READY || looking?.isActive == true) return
+        viewModelScope.launch {
+            val app = state.value.app
+            val isAllowed = withContext(io) { orNull { folders.find(app) } } != null
+            val known = if (isAllowed) memoryOf(app).run { withContext(io) { files } } else emptyList()
+            _state.update { if (it.app == app && it.stage != Stage.READY) it.copy(files = known) else it }
+        }
+    }
+
     private fun showKnown(files: List<WhatsAppFile>) = _state.update { it.copy(files = files) }
 
     private suspend fun memoryOf(app: WhatsApp): Memory =

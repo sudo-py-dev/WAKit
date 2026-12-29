@@ -3,6 +3,7 @@ package com.wakit.app.ui.theme
 import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
@@ -10,6 +11,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.wakit.app.R
@@ -38,31 +40,31 @@ private class Palette(
 
 private val Light =
     Palette(
-        background = Color(0xFFF3F5F9),
+        background = Color(0xFFFAF9F6),
         card = Color(0xFFFFFFFF),
-        text = Color(0xFF141B2D),
-        quietText = Color(0xFF56607A),
-        main = Color(0xFF2747D9),
+        text = Color(0xFF17161A),
+        quietText = Color(0xFF605D66),
+        main = Color(0xFF17161A),
         onMain = Color(0xFFFFFFFF),
-        second = Color(0xFFDCE3FF),
-        onSecond = Color(0xFF14246E),
-        border = Color(0xFF7C869E),
-        line = Color(0xFFDDE2EC),
+        second = Color(0xFFFFE7B0),
+        onSecond = Color(0xFF3D2A00),
+        border = Color(0xFF85818C),
+        line = Color(0xFFE8E5DE),
         error = Color(0xFFB3261E),
     )
 
 private val Dark =
     Palette(
-        background = Color(0xFF10141E),
-        card = Color(0xFF1A2030),
-        text = Color(0xFFE6EAF4),
-        quietText = Color(0xFFA0A9BF),
-        main = Color(0xFFA9B8FF),
-        onMain = Color(0xFF101B4D),
-        second = Color(0xFF28335F),
-        onSecond = Color(0xFFDCE3FF),
-        border = Color(0xFF707B95),
-        line = Color(0xFF2B3346),
+        background = Color(0xFF0E0E10),
+        card = Color(0xFF1D1C20),
+        text = Color(0xFFF1EFEA),
+        quietText = Color(0xFFABA7B0),
+        main = Color(0xFFFFC95C),
+        onMain = Color(0xFF2B1D00),
+        second = Color(0xFF3B3120),
+        onSecond = Color(0xFFFFE7B0),
+        border = Color(0xFF7B7782),
+        line = Color(0xFF2E2C32),
         error = Color(0xFFFFB4AB),
     )
 
@@ -118,11 +120,17 @@ private fun Palette.colors() =
         onTertiaryFixedVariant = onMain,
     )
 
-/** A blue card that stands out, the same in light and dark. */
-object Blue {
-    val start = Color(0xFF3657E6)
-    val end = Color(0xFF1B34AE)
+/** Where a video, a photo or a result stands. The same in light and dark, so the picture is the color. */
+object Stage {
+    val back = Color(0xFF17161A)
+    val glow = Color(0xFF34313B)
     val text = Color.White
+    val main = Color(0xFFFFC95C)
+    val onMain = Color(0xFF2B1D00)
+
+    /** Behind words on a picture, at its top and at its foot. They are as high as the words, so any size is clear. */
+    val head = Brush.verticalGradient(listOf(Color(0xB3000000), Color(0x66000000), Color.Transparent))
+    val foot = Brush.verticalGradient(0f to Color.Transparent, 0.25f to Color(0x99000000), 1f to Color(0xD9000000))
 }
 
 internal fun colorsFor(dark: Boolean) = (if (dark) Dark else Light).colors()
@@ -132,6 +140,9 @@ private val AppType =
         copy(
             headlineSmall = headlineSmall.copy(fontWeight = FontWeight.Bold),
             titleLarge = titleLarge.copy(fontWeight = FontWeight.Bold),
+            titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            displayMedium = displayMedium.copy(fontWeight = FontWeight.Bold),
+            displaySmall = displaySmall.copy(fontWeight = FontWeight.Bold),
         )
     }
 
@@ -148,7 +159,25 @@ fun AppTheme(
         }
     CompositionLocalProvider(LocalIsDark provides dark) {
         MaterialTheme(colorScheme = colorsFor(dark), typography = AppType) {
+            ClockFor(dark)
             Surface(Modifier.fillMaxSize(), content = content)
         }
     }
 }
+
+/** The colors of the dark theme for what stands on a picture or on black, also when the app is light. */
+@Composable
+fun StageColors(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalIsDark provides true) {
+        MaterialTheme(colorScheme = colorsFor(dark = true), typography = AppType) {
+            CompositionLocalProvider(LocalContentColor provides Stage.text, content = content)
+        }
+    }
+
+/** Black around one picture on the whole screen. */
+@Composable
+fun OnStage(content: @Composable () -> Unit) =
+    StageColors {
+        WhiteClock()
+        Surface(Modifier.fillMaxSize(), content = content)
+    }

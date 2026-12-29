@@ -29,11 +29,16 @@ import com.wakit.app.ui.IconAction
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.PictureTile
+import com.wakit.app.ui.Segment
 import com.wakit.app.ui.Segments
 import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.rememberFeel
+import com.wakit.app.ui.theme.OnStage
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
+
+/** Statuses are high, so a tile shows more of each. */
+private const val TILE_SHAPE = 0.75f
 
 class StatusActions(
     val onBack: () -> Unit = {},
@@ -64,7 +69,9 @@ fun StatusScreen(
     when {
         state.stage != Stage.READY -> BeforeFiles(title, state.stage, actions.onBack, actions.onOpenFolder, switch)
         state.shown.any { it.link == open } ->
-            StatusViewer(state.shown, open.orEmpty(), state.isSaving, actions, { open = it }) { open = null }
+            OnStage {
+                StatusViewer(state.shown, open.orEmpty(), state.isSaving, actions, { open = it }) { open = null }
+            }
         else -> StatusList(state, title, switch, actions) { open = it.link }
     }
 }
@@ -123,8 +130,12 @@ private fun Choices(
     state: StatusState,
     actions: StatusActions,
 ) = Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-    val views = listOf(false to stringResource(R.string.statuses_new), true to stringResource(R.string.statuses_saved))
-    Segments(views, state.showsSaved, actions.onShowSaved)
+    val views =
+        listOf(
+            Segment(false, stringResource(R.string.statuses_new)),
+            Segment(true, stringResource(R.string.statuses_saved)),
+        )
+    Segments(views, state.showsSaved, onChoose = actions.onShowSaved)
     Chips(
         listOf(
             Chip(stringResource(R.string.all), state.filter == Filter.ALL) { actions.onFilter(Filter.ALL) },
@@ -174,6 +185,7 @@ private fun StatusGrid(
             holdName = stringResource(R.string.choose),
             badge = if (isMarked) saved else null,
             isVideo = status.isVideo,
+            shape = TILE_SHAPE,
             key = status.link,
         ) { actions.picture(status, false) }
     }

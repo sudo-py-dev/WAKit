@@ -21,7 +21,7 @@ import com.wakit.app.deleted.DeletedActions
 import com.wakit.app.deleted.DeletedScreen
 import com.wakit.app.deleted.MessageAccess
 import com.wakit.app.deleted.MessageStore
-import com.wakit.app.ui.SmallCard
+import com.wakit.app.ui.ToolButton
 import com.wakit.app.ui.theme.Tone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 val extraTools: List<@Composable (Modifier, open: () -> Unit) -> Unit> =
     listOf { modifier, open ->
         val about = stringResource(if (isReading()) R.string.deleted_on else R.string.deleted_off)
-        SmallCard(
+        ToolButton(
             R.drawable.ic_visibility,
             stringResource(R.string.deleted_messages),
             about,

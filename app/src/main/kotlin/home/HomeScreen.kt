@@ -1,23 +1,44 @@
 package com.wakit.app.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
 import com.wakit.app.Screen
+import com.wakit.app.clean.WhatsAppFile
 import com.wakit.app.extraTools
+import com.wakit.app.split.SplitActions
 import com.wakit.app.split.SplitState
+import com.wakit.app.status.Status
+import com.wakit.app.ui.BIG_TEXT
 import com.wakit.app.ui.Beside
-import com.wakit.app.ui.IconAction
-import com.wakit.app.ui.Page
-import com.wakit.app.ui.RowCard
-import com.wakit.app.ui.SmallCard
-import com.wakit.app.ui.atEdge
+import com.wakit.app.ui.FillAbove
+import com.wakit.app.ui.ToolButton
+import com.wakit.app.ui.theme.Corner
+import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 import com.wakit.app.ui.theme.Tone
 
@@ -25,77 +46,116 @@ class HomeActions(
     val onSplit: () -> Unit = {},
     val onLast: () -> Unit = {},
     val onOpen: (Screen) -> Unit = {},
+    val split: SplitActions = SplitActions(),
+    val picture: suspend (Status) -> ImageBitmap? = { null },
+)
+
+/** What the first screen knows. [files] are from the last look of Clean up. */
+class HomeState(
+    val last: SplitState = SplitState(),
+    val statuses: List<Status> = emptyList(),
+    val files: List<WhatsAppFile> = emptyList(),
 )
 
 @Composable
 fun HomeScreen(
-    last: SplitState,
+    state: HomeState,
     actions: HomeActions,
-) = Page(
-    stringResource(R.string.app_name),
-    action = {
-        IconAction(R.drawable.ic_settings, stringResource(R.string.settings), Modifier.atEdge(end = true)) {
-            actions.onOpen(Screen.SETTINGS)
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val safe = WindowInsets.safeDrawing
+    if (maxWidth > maxHeight && LocalDensity.current.fontScale < BIG_TEXT) {
+        Row {
+            val shape = RoundedCornerShape(topEnd = Corner.stage, bottomEnd = Corner.stage)
+            Box(Modifier.weight(1f).fillMaxHeight(), propagateMinConstraints = true) {
+                HomeStage(
+                    state.last,
+                    actions,
+                    shape,
+                    safe.only(WindowInsetsSides.Top + WindowInsetsSides.Start),
+                    safe.only(WindowInsetsSides.Bottom + WindowInsetsSides.Start),
+                    isLow = true,
+                )
+            }
+            val sides = WindowInsetsSides.Vertical + WindowInsetsSides.End
+            Tools(
+                state,
+                actions,
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).windowInsetsPadding(safe.only(sides)),
+            )
         }
-    },
-) { modifier ->
-    Column(
-        modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l),
-        Arrangement.spacedBy(Space.m),
-    ) {
-        SplitCard(last, actions.onSplit, actions.onLast)
-        RowCard(
-            R.drawable.ic_photo_library,
-            stringResource(R.string.status_saver),
-            stringResource(R.string.status_saver_about),
-            { actions.onOpen(Screen.STATUS) },
-        )
-        RowCard(
-            R.drawable.ic_cleaning_services,
-            stringResource(R.string.clean_up),
-            stringResource(R.string.clean_up_about),
-            { actions.onOpen(Screen.CLEAN) },
-            tone = Tone.AMBER,
-        )
-        Beside(
+    } else {
+        FillAbove(Size.stageMin, Modifier.fillMaxSize(), {
+            val sides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+            HomeStage(
+                state.last,
+                actions,
+                RoundedCornerShape(bottomStart = Corner.stage, bottomEnd = Corner.stage),
+                safe.only(sides),
+                safe.only(WindowInsetsSides.Horizontal),
+            )
+        }) {
+            Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
+                val sides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+                Tools(
+                    state,
+                    actions,
+                    Modifier.windowInsetsPadding(safe.only(sides)).widthIn(max = Size.contentMax).fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Tools(
+    state: HomeState,
+    actions: HomeActions,
+    modifier: Modifier,
+) = Column(modifier.padding(Space.l), Arrangement.spacedBy(Space.m)) {
+    Beside(
+        { StatusCard(state.statuses, actions, it) { actions.onOpen(Screen.STATUS) } },
+        { SpaceOverview(state.files, it) { actions.onOpen(Screen.CLEAN) } },
+    )
+    Surface(shape = RoundedCornerShape(Corner.card), color = MaterialTheme.colorScheme.surfaceContainer) {
+        SmallTools(actions.onOpen)
+    }
+}
+
+@Composable
+private fun SmallTools(onOpen: (Screen) -> Unit) {
+    val tools =
+        listOf<@Composable (Modifier) -> Unit>(
             {
-                SmallCard(
+                ToolButton(
                     R.drawable.ic_chat,
                     stringResource(R.string.open_chat),
                     stringResource(R.string.open_chat_about),
                     Tone.TEAL,
                     it,
-                ) {
-                    actions.onOpen(Screen.CHAT)
-                }
+                ) { onOpen(Screen.CHAT) }
             },
             {
-                SmallCard(
+                ToolButton(
                     R.drawable.ic_fit_screen,
                     stringResource(R.string.fit_photo),
                     stringResource(R.string.fit_photo_about),
                     Tone.VIOLET,
                     it,
-                ) {
-                    actions.onOpen(Screen.FIT)
-                }
+                ) { onOpen(Screen.FIT) }
             },
-        )
-        Beside(
             {
-                SmallCard(
+                ToolButton(
                     R.drawable.ic_sticky_note_2,
                     stringResource(R.string.stickers),
                     stringResource(R.string.stickers_about),
                     Tone.ROSE,
                     it,
-                ) {
-                    actions.onOpen(Screen.STICKERS)
-                }
+                ) { onOpen(Screen.STICKERS) }
             },
-            *extraTools
-                .map<_, @Composable (Modifier) -> Unit> { tool -> { tool(it) { actions.onOpen(Screen.EXTRA) } } }
-                .toTypedArray(),
-        )
+        ) + extraTools.map { tool -> { modifier -> tool(modifier) { onOpen(Screen.EXTRA) } } }
+    if (LocalDensity.current.fontScale >= BIG_TEXT) {
+        Column { tools.forEach { it(Modifier) } }
+    } else {
+        Row(Modifier.fillMaxWidth()) { tools.forEach { it(Modifier.weight(1f)) } }
     }
 }

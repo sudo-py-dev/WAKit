@@ -1,5 +1,13 @@
 # Changes
 
+## Next
+
+- A new look: your last video fills the top of the first screen like a status, with one line for each part.
+- Split video shows the parts as a deck. Swipe to see each one, and watch it follow the part that is being made.
+- The first screen says how many statuses are not saved yet, and how much space WhatsApp uses.
+- One status opens on black, so only the picture has color.
+- Buttons answer your finger, and screens come softly.
+
 ## 1.0.8
 
 - Moving files to the bin is faster: a few files go at a time, and the cleaner does not read the whole folder again after every move.

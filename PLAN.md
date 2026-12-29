@@ -37,6 +37,8 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | The only message of a chat is deleted | WhatsApp takes its notification away, as when you read it. So it is shown as **Maybe deleted** | the only message of a chat that WhatsApp takes away is maybe deleted |
 | WAKit did not see that a message was deleted | It is still in **All**, for 3 days | a chat with several messages that goes away was read |
 | A chat is muted | Its deleted messages are not shown, and the screen says so | mutedChatIsExplained |
+| The first screen opens, and WAKit may see WhatsApp's folder | It shows how many statuses are not saved yet, and the used space as of the last look. Only the statuses are read, Clean up does not start | the first screen says what is known, and reads none of the files |
+| WAKit may not see the folder, or never looked | The two tools say what they do, with no number | without a folder the first screen has no numbers |
 | You press **Stop** in the middle | What is done stays done, and the rest stays chosen, so one press continues | a stop keeps what was moved, and the rest stays chosen to go on |
 | **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
@@ -53,8 +55,8 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 
 | Screen | What is on it | Main button |
 |---|---|---|
-| Tools | Split video big, with the last video inside its card, Status saver, Clean up, four small tools, Settings | Split video |
-| Split video | Preview, length (30, 60, 90, Other), quality, parts, progress | Send to WhatsApp |
+| Tools | The last video on the stage, with its state. Status saver with the newest pictures, Clean up with the used space, four small tools, Settings | Split video |
+| Split video | The parts as a deck to swipe, how many, length (30, 60, 90, Other), quality, progress | Send to WhatsApp |
 | Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
 | One status | Photo or video, swipe, Post again, Share | Save |
 | Clean up | Space used, five kinds with sizes, the biggest files, the same file twice, Bin | Find old junk |
@@ -80,21 +82,25 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 
 ## Look
 
-From: look A, "Cutting room", chosen by the user from `docs/design/board.png`. Never WhatsApp's logo or its icon.
-Style: cool and exact, like a video editor. Solid surfaces, controls 12dp, cards 16dp, film frames on the main button.
-Parts: every button that acts has an icon and its word: send, download, share, repeat, delete, put back. The strong button is for the main thing, soft ones for the others. New or Saved is a switch with two sides, a filter is a chip, Regular or Business and quality are menus that open in place. Photos and videos are a grid, other files are a list with check boxes. A bar shows what fills the space, in the color of each kind.
-Icon: number 2, a white status ring in three parts around a yellow play button (`#FFC95C`), on cobalt `#2747D9`.
+From: look C, "On stage", chosen by the user from three looks. The chosen one is `docs/design/looks/on-stage.png`. Before it was "Cutting room" (`docs/design/board.png`). Never WhatsApp's logo or its icon.
+Style: the person's own video is the color. All around it is black, white and one yellow, the one of the icon. Buttons, chips and fields are round (28dp), cards 24dp.
+Its own thing: **the stage.** The last video fills the top half of the first screen, like a status, with one line for each part above it. In Split video the parts are a deck: a swipe takes the first one away, and the line above follows. While it works, the lines fill, and the deck goes to the part that is made now. More than 30 parts would be lines too thin to see, so then it is one line for all.
+Motion: special. A button gives way a little, a screen comes softly, the number of parts rolls, the check mark springs in when a part is ready. With animations off in the phone, things simply appear.
+Learned from: a status itself (one line for each part, a swipe for the next), and Google's Androidify (a big photo first, shapes that answer a touch, https://android-developers.googleblog.com/2025/05/androidify-building-delightful-ui-with-compose.html).
+Parts: every button that acts has an icon and its word: send, download, share, repeat, delete, put back. The strong button is for the main thing, soft ones for the others. Yellow on black is the main button only on the stage. New or Saved is one bar with two sides, a filter is a chip, Regular or Business and quality are menus that open in place. What is chosen is filled and strong. Photos and videos are a grid, other files are a list with check boxes. A bar shows what fills the space, in the color of each kind. One status, big, is always on black.
+Icon: number 2, a white status ring in three parts around a yellow play button (`#FFC95C`), on cobalt `#2747D9`. It stays.
 
 | Color | Light | Dark |
 |---|---|---|
-| Background | `#F3F5F9` | `#10141E` |
-| Card | `#FFFFFF` | `#1A2030` |
-| Text | `#141B2D` | `#E6EAF4` |
-| Second text | `#56607A` | `#A0A9BF` |
-| Main, text on it | `#2747D9`, `#FFFFFF` | `#A9B8FF`, `#101B4D` |
-| Second button, text on it | `#DCE3FF`, `#14246E` | `#28335F`, `#DCE3FF` |
-| Field border | `#7C869E` | `#707B95` |
-| Lines | `#DDE2EC` | `#2B3346` |
+| Background | `#FAF9F6` | `#0E0E10` |
+| Card | `#FFFFFF` | `#1D1C20` |
+| Text | `#17161A` | `#F1EFEA` |
+| Second text | `#605D66` | `#ABA7B0` |
+| Main, text on it | `#17161A`, `#FFFFFF` | `#FFC95C`, `#2B1D00` |
+| Second button, text on it | `#FFE7B0`, `#3D2A00` | `#3B3120`, `#FFE7B0` |
+| Field border | `#85818C` | `#7B7782` |
+| Lines | `#E8E5DE` | `#2E2C32` |
+| Stage, text, main button, text on it | `#17161A`, `#FFFFFF`, `#FFC95C`, `#2B1D00` | the same |
 
 ## Decided
 
