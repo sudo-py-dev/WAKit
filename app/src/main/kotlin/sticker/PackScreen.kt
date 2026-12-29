@@ -121,7 +121,8 @@ private fun PackButtons(
     adding: Steps?,
     actions: StickerActions,
 ) {
-    val photos = stringResource(R.string.add_photos)
+    val photos = stringResource(R.string.photos)
+    val telegram = stringResource(R.string.telegram)
     when {
         adding != null -> AddingPhotos(adding, actions.onStop)
         pack.missing > 0 -> {
@@ -130,14 +131,18 @@ private fun PackButtons(
                 Modifier.padding(bottom = Space.s),
                 textAlign = TextAlign.Center,
             )
-            MainButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos)
-            SideButton(R.drawable.ic_swap_horiz, stringResource(R.string.add_telegram), actions.onTelegram)
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                MainButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos, Modifier.weight(1f))
+                SideButton(R.drawable.ic_send, telegram, actions.onTelegram, Modifier.weight(1f))
+            }
         }
         else -> {
             MainButton(R.drawable.ic_add, stringResource(R.string.add_to_whatsapp), actions.onAddToWhatsApp)
             if (pack.room > 0) {
-                SideButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos)
-                SideButton(R.drawable.ic_swap_horiz, stringResource(R.string.add_telegram), actions.onTelegram)
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                    SideButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos, Modifier.weight(1f))
+                    SideButton(R.drawable.ic_send, telegram, actions.onTelegram, Modifier.weight(1f))
+                }
             }
         }
     }

@@ -70,7 +70,7 @@ private fun PacksScreen(
             AddingPhotos(state.adding, actions.onStop)
         } else {
             MainButton(R.drawable.ic_add_photo_alternate, stringResource(R.string.new_pack), actions.onPhotos)
-            SideButton(R.drawable.ic_swap_horiz, stringResource(R.string.add_telegram), actions.onTelegram)
+            SideButton(R.drawable.ic_send, stringResource(R.string.telegram), actions.onTelegram)
         }
     },
 ) { modifier ->
