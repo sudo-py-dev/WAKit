@@ -146,7 +146,7 @@ private fun FileRow(
             Modifier
                 .fillMaxWidth()
                 .padding(Space.s)
-                .padding(end = Size.playSmall + Space.xs)
+                .padding(end = Size.eye + Space.s)
                 .clearAndSetSemantics {},
             Arrangement.spacedBy(Space.m),
             Alignment.CenterVertically,

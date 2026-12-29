@@ -40,6 +40,10 @@ object Size {
     val logo = 88.dp
 
     val playSmall = 36.dp
+
+    /** The small press that shows a file big, and the eye inside it. Small, so a row stays a row. */
+    val eye = 28.dp
+    val eyeIcon = 16.dp
     val film = 8.dp
     val bar = 12.dp
     val part = 80.dp

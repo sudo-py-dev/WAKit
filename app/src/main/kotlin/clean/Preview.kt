@@ -67,13 +67,13 @@ internal fun PreviewButton(
     val name = stringResource(R.string.preview)
     val look =
         if (onPicture) {
-            modifier.size(Size.playSmall).background(OnPicture.back, CircleShape)
+            modifier.size(Size.eye).background(OnPicture.back, CircleShape)
         } else {
-            modifier.size(Size.playSmall)
+            modifier.size(Size.eye)
         }
     val color = if (onPicture) OnPicture.sign else MaterialTheme.colorScheme.onSurfaceVariant
     IconButton(onClick, look) {
-        Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.iconSmall), color)
+        Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.eyeIcon), color)
     }
 }
 
