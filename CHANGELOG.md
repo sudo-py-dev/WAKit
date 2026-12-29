@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.6
+
+- Telegram stickers: a .tgs drawing becomes a moving sticker now, so every kind Telegram sends can be changed.
+
 ## 1.0.5
 
 - New tool: Telegram stickers. Still (.webp, .png) and moving (.webm, .gif) stickers become WhatsApp stickers, saved in Pictures/WAKit. A .tgs drawing cannot be changed yet.

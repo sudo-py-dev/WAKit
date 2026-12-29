@@ -150,8 +150,8 @@
     <string name="video_size">%1$dp</string>
     <string name="telegram_stickers">סטיקרים מטלגרם</string>
     <string name="telegram_stickers_about">להתאים אותם לוואטסאפ</string>
-    <string name="telegram_about">בוחרים סטיקרים מטלגרם: קבועים (.webp, .png) ונעים (.webm, .gif). כל אחד הופך לסטיקר וואטסאפ, 512 על 512, עם החלקים השקופים.</string>
-    <string name="telegram_tgs">סטיקר .tgs הוא ציור שרק טלגרם יודע לצייר, ולכן אי אפשר לשנות אותו כאן עדיין.</string>
+    <string name="telegram_about">בוחרים סטיקרים מטלגרם: קבועים (.webp, .png) ונעים (.webm, .gif, .tgs). כל אחד הופך לסטיקר וואטסאפ, 512 על 512, עם החלקים השקופים.</string>
+    <string name="telegram_tgs">סטיקר .tgs הוא ציור: WAKit מצייר אותו כאן והופך אותו לסטיקר נע.</string>
     <string name="telegram_choose">בחירת סטיקרים</string>
     <string name="telegram_working">מכין סטיקרים</string>
     <string name="telegram_share">שיתוף הסטיקרים</string>
@@ -313,11 +313,6 @@
         <item quantity="one">סטיקר אחד מוכן</item>
         <item quantity="two">שני סטיקרים מוכנים</item>
         <item quantity="other">%d סטיקרים מוכנים</item>
-    </plurals>
-    <plurals name="telegram_lottie">
-        <item quantity="one">סטיקר אחד הוא ציור .tgs ולא שונה.</item>
-        <item quantity="two">שני סטיקרים הם ציורי .tgs ולא שונו.</item>
-        <item quantity="other">%d סטיקרים הם ציורי .tgs ולא שונו.</item>
     </plurals>
     <plurals name="telegram_broken">
         <item quantity="one">קובץ אחד לא שונה.</item>

@@ -154,8 +154,8 @@
     <string name="video_size">%1$dp</string>
     <string name="telegram_stickers">Telegram stickers</string>
     <string name="telegram_stickers_about">Make them fit WhatsApp</string>
-    <string name="telegram_about">Choose stickers from Telegram: still ones (.webp, .png) and moving ones (.webm, .gif). Each becomes a WhatsApp sticker, 512 by 512, with its see-through parts kept.</string>
-    <string name="telegram_tgs">A .tgs sticker is a drawing that needs Telegram to draw it, so it cannot be changed here yet.</string>
+    <string name="telegram_about">Choose stickers from Telegram: still ones (.webp, .png) and moving ones (.webm, .gif, .tgs). Each becomes a WhatsApp sticker, 512 by 512, with its see-through parts kept.</string>
+    <string name="telegram_tgs">A .tgs is a drawing: WAKit draws it here and turns it into a moving sticker.</string>
     <string name="telegram_choose">Choose stickers</string>
     <string name="telegram_working">Making stickers</string>
     <string name="telegram_share">Share the stickers</string>
@@ -300,10 +300,6 @@
         <plurals name="telegram_ready">
         <item quantity="one">%d sticker is ready</item>
         <item quantity="other">%d stickers are ready</item>
-    </plurals>
-    <plurals name="telegram_lottie">
-        <item quantity="one">%d sticker is a .tgs drawing and was not changed.</item>
-        <item quantity="other">%d stickers are .tgs drawings and were not changed.</item>
     </plurals>
     <plurals name="telegram_broken">
         <item quantity="one">%d file could not be changed.</item>

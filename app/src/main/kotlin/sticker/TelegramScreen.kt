@@ -32,7 +32,6 @@ class ReadySticker(
 data class TelegramState(
     val ready: List<ReadySticker> = emptyList(),
     val isWorking: Boolean = false,
-    val lottie: Int = 0,
     val broken: Int = 0,
 )
 
@@ -96,14 +95,6 @@ fun TelegramScreen(
             Text(
                 stringResource(R.string.telegram_saved),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        if (state.lottie > 0) {
-            Text(
-                pluralStringResource(R.plurals.telegram_lottie, state.lottie, state.lottie),
-                Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

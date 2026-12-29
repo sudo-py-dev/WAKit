@@ -15,8 +15,8 @@ android {
         applicationId = "com.wakit.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.0.5"
+        versionCode = 10
+        versionName = "1.0.6"
         // Phones, and the few computers with Android. The rest only makes the app bigger
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "LANGUAGES", "\"${languages.joinToString(",")}\"")
@@ -97,6 +97,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.datastore)
     implementation(libs.litert)
+    implementation(libs.lottie)
     implementation(libs.media3.effect)
     implementation(libs.media3.transformer)
 

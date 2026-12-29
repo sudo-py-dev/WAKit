@@ -1,17 +1,22 @@
 package com.wakit.app.ui
 
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 import com.wakit.app.fit.samplePhoto
 import com.wakit.app.sticker.Cropping
 import com.wakit.app.sticker.NameDialog
 import com.wakit.app.sticker.Pack
+import com.wakit.app.sticker.ReadySticker
 import com.wakit.app.sticker.Shape
 import com.wakit.app.sticker.Sticker
 import com.wakit.app.sticker.StickerActions
 import com.wakit.app.sticker.StickersScreen
 import com.wakit.app.sticker.StickersState
+import com.wakit.app.sticker.TelegramActions
+import com.wakit.app.sticker.TelegramScreen
+import com.wakit.app.sticker.TelegramState
 import com.wakit.app.sticker.drawSticker
 import com.wakit.app.sticker.keepOnly
 import com.wakit.app.sticker.sampleSure
@@ -63,6 +68,36 @@ class StickerPicturesTest(
     @Test fun turned() = crop("sticker-10-turned", Crop(Shape.SQUARE, turn = -20f))
 
     @Test fun name() = draw("dialog-6-name") { NameDialog("My stickers", {}, {}) }
+
+    @Test fun telegramNone() = telegram("telegram-1-none", TelegramState())
+
+    @Test fun telegramReady() =
+        telegram(
+            "telegram-2-ready",
+            TelegramState(
+                ready =
+                    listOf(
+                        ReadySticker(
+                            "cat.webp",
+                            41_000,
+                            isMoving = false,
+                            saved = Uri.parse("content://media/external/images/media/1"),
+                        ),
+                        ReadySticker(
+                            "wave.webm",
+                            186_000,
+                            isMoving = true,
+                            saved = Uri.parse("content://media/external/images/media/2"),
+                        ),
+                    ),
+                broken = 1,
+            ),
+        )
+
+    private fun telegram(
+        name: String,
+        state: TelegramState,
+    ) = draw(name) { TelegramScreen(state, TelegramActions()) }
 
     private fun crop(
         name: String,

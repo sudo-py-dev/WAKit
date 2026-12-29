@@ -11,9 +11,13 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import androidx.core.graphics.createBitmap
+import com.airbnb.lottie.LottieCompositionFactory
+import com.airbnb.lottie.LottieDrawable
 import com.wakit.app.ui.readPhoto
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
 import kotlin.math.roundToInt
 
 /** WhatsApp's limit for a sticker that moves. */
@@ -44,9 +48,6 @@ class Converted(
     val isMoving: Boolean,
 )
 
-/** The file is a .tgs drawing. Nothing on the phone here can draw it, and the screen says so. */
-class LottieSticker : IOException("tgs")
-
 fun convertTelegram(
     files: ContentResolver,
     uri: Uri,
@@ -54,10 +55,10 @@ fun convertTelegram(
 ): Converted {
     val outName = name.substringBeforeLast('.').ifBlank { "sticker" } + ".webp"
     return when (telegramKind(name, files.getType(uri))) {
-        TelegramKind.LOTTIE -> throw LottieSticker()
         TelegramKind.OTHER -> throw IOException("Not a sticker")
         TelegramKind.STILL -> Converted(outName, still(files, uri), isMoving = false)
         TelegramKind.MOVING -> Converted(outName, moving(files, uri, name), isMoving = true)
+        TelegramKind.LOTTIE -> Converted(outName, drawing(files, uri), isMoving = true)
     }
 }
 
@@ -79,8 +80,12 @@ private fun moving(
     name: String,
 ): ByteArray {
     val pictures = if (name.endsWith(".gif", true)) gifPictures(files, uri) else webmPictures(files, uri)
+    return shrinkToWhatsApp(pictures)
+}
+
+/** Less sharp first, then fewer pictures, until WhatsApp takes the size. */
+internal fun shrinkToWhatsApp(pictures: List<Bitmap>): ByteArray {
     if (pictures.isEmpty()) throw IOException("No pictures")
-    // Less sharp first, then fewer pictures, until WhatsApp takes the size
     val tries =
         listOf(80 to 1, 60 to 1, 40 to 1, 60 to 2, 40 to 2, 25 to 2, 40 to 3, 25 to 3)
     return tries
@@ -89,6 +94,38 @@ private fun moving(
             val kept = pictures.filterIndexed { at, _ -> at % every == 0 }
             animatedWebp(kept.map { WebpFrame(it.onStickerPage().packed(quality), FRAME_MS * every) }, STICKER_PX)
         }.firstOrNull { it.size <= MOST_ANIMATED_BYTES } ?: throw IOException("Too big for WhatsApp")
+}
+
+/** A .tgs is a Lottie drawing inside a gzip. Telegram draws it, and now so does the phone. */
+private fun drawing(
+    files: ContentResolver,
+    uri: Uri,
+): ByteArray {
+    val json = files.openInputStream(uri)?.use(::tgsJson) ?: throw IOException("Cannot open")
+    return shrinkToWhatsApp(drawingPictures(json))
+}
+
+/** The drawing without its gzip, as Lottie reads it. */
+internal fun tgsJson(packed: InputStream): String =
+    GZIPInputStream(packed).use { it.readBytes().decodeToString() }
+
+/** Each picture of the drawing, on a square see-through page. */
+internal fun drawingPictures(json: String): List<Bitmap> {
+    val composition =
+        LottieCompositionFactory.fromJsonStringSync(json, null).value
+            ?: throw IOException("Not a Lottie drawing")
+    val drawable =
+        LottieDrawable().apply {
+            setComposition(composition)
+            setBounds(0, 0, STICKER_PX, STICKER_PX)
+        }
+    val length = composition.duration.toInt().coerceIn(1, MOST_MS)
+    return (0 until length step FRAME_MS).map { at ->
+        drawable.progress = at.toFloat() / length
+        val page = createBitmap(STICKER_PX, STICKER_PX)
+        drawable.draw(Canvas(page))
+        page
+    }
 }
 
 /** The pictures of a GIF, each drawn on see-through. */

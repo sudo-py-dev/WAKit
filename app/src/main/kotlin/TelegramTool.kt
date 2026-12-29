@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.wakit.app.sticker.LottieSticker
 import com.wakit.app.sticker.ReadySticker
 import com.wakit.app.sticker.TelegramActions
 import com.wakit.app.sticker.TelegramScreen
@@ -48,7 +47,6 @@ fun TelegramTool(
             state =
                 TelegramState(
                     ready = state.ready + done.ready,
-                    lottie = state.lottie + done.lottie,
                     broken = state.broken + done.broken,
                 )
             if (done.ready.isNotEmpty()) say(activity.getString(R.string.telegram_saved), isGood = true)
@@ -85,7 +83,6 @@ fun TelegramTool(
 
 private class ConvertedAll(
     val ready: List<ReadySticker>,
-    val lottie: Int,
     val broken: Int,
 )
 
@@ -95,15 +92,12 @@ private fun MainActivity.convertAll(
     files: List<Uri>,
 ): ConvertedAll {
     val ready = mutableListOf<ReadySticker>()
-    var lottie = 0
     var broken = 0
     files.forEach { uri ->
         try {
             val made = convertTelegram(contentResolver, uri, nameOf(uri))
             val saved = app.album.add(made.name, "image/webp") { ByteArrayInputStream(made.bytes) }
             ready += ReadySticker(made.name, made.bytes.size, made.isMoving, saved)
-        } catch (_: LottieSticker) {
-            lottie++
         } catch (_: IOException) {
             broken++
         } catch (_: RuntimeException) {
@@ -111,7 +105,7 @@ private fun MainActivity.convertAll(
             broken++
         }
     }
-    return ConvertedAll(ready, lottie, broken)
+    return ConvertedAll(ready, broken)
 }
 
 private fun MainActivity.nameOf(uri: Uri): String =
