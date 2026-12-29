@@ -32,11 +32,9 @@ fun cleanActions(
     val feel = rememberFeel()
     val openFolder = rememberFolderPicker(app.folders, activity, say, model::look)
     WhileShown(stack.top == Screen.CLEAN, model::look)
-    val months =
-        app.settings.state
-            .collectAsStateWithLifecycle()
-            .value.junkMonths
-    LaunchedEffect(months) { model.setMonths(months) }
+    val saved = app.settings.state.collectAsStateWithLifecycle().value
+    LaunchedEffect(saved.junkMonths) { model.setMonths(saved.junkMonths) }
+    LaunchedEffect(saved.junkVideos) { model.setVideos(saved.junkVideos) }
     LaunchedEffect(state.moved) {
         val moved = state.moved ?: return@LaunchedEffect
         model.onMovedShown()
@@ -62,6 +60,7 @@ fun cleanActions(
         onStopMoving = model::stopMoving,
         onStopSearch = model::stopSearch,
         onMonths = app.settings::setJunkMonths,
+        onVideos = app.settings::setJunkVideos,
         onOpenFile = { file ->
             val isOpen = activity.tryToOpen(viewFile(file.link.toUri(), file.mime))
             if (!isOpen) scope.launch { say(activity.getString(R.string.share_failed)) }

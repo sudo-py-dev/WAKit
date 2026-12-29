@@ -98,6 +98,7 @@ class CleanViewModel(
         searching =
             viewModelScope.launch {
                 val (app, files, before) = state.value.run { Triple(app, files, before) }
+                val videos = state.value.junkVideos
                 val memory = memoryOf(app)
                 if (again) finder.forget(files, memory)
 
@@ -106,13 +107,20 @@ class CleanViewModel(
                         _state.update { it.copy(junk = known, search = search) }
                     }
                 try {
-                    finder.look(files.filter { it.changed in 1..<before }, memory, ::show)
+                    finder.look(files.filter { it.changed in 1..<before }, memory, ::show, videos)
                 } finally {
                     show(null)
                     withContext(NonCancellable + io) { memory.save() }
                 }
             }
         if (again) look()
+    }
+
+    /** Videos are looked at too, or not any more. Turning it on looks at them now. */
+    fun setVideos(on: Boolean) {
+        if (state.value.junkVideos == on) return
+        _state.update { it.copy(junkVideos = on) }
+        if (on) findJunk(false)
     }
 
     /** What was found until now stays. */

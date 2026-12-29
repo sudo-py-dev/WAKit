@@ -3,6 +3,7 @@ package com.wakit.app.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -32,6 +33,8 @@ data class Settings(
     /** Null means: ask each time. */
     val sendWith: WhatsApp? = null,
     val junkMonths: Int = 3,
+    /** Videos are looked at too, through three pictures each. */
+    val junkVideos: Boolean = false,
 )
 
 class SettingsStore(
@@ -55,6 +58,8 @@ class SettingsStore(
 
     fun setJunkMonths(value: Int) = change { it[JUNK] = value }
 
+    fun setJunkVideos(value: Boolean) = change { it[VIDEOS] = value }
+
     private fun change(edit: (MutablePreferences) -> Unit) =
         scope.launch {
             try {
@@ -73,6 +78,7 @@ class SettingsStore(
             quality = Quality.entries.find { it.name == saved[QUALITY] } ?: first.quality,
             sendWith = WhatsApp.entries.find { it.name == saved[SEND_WITH] },
             junkMonths = saved[JUNK]?.takeIf { it in JUNK_MONTHS } ?: first.junkMonths,
+            junkVideos = saved[VIDEOS] ?: first.junkVideos,
         )
     }
 
@@ -82,6 +88,7 @@ class SettingsStore(
         val PART = intPreferencesKey("partSeconds")
         val QUALITY = stringPreferencesKey("quality")
         val JUNK = intPreferencesKey("junkMonths")
+        val VIDEOS = booleanPreferencesKey("junkVideos")
         val SEND_WITH = stringPreferencesKey("sendWith")
     }
 }

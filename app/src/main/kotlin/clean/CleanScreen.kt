@@ -47,6 +47,7 @@ class CleanActions(
     val onStopMoving: () -> Unit = {},
     val onStopSearch: () -> Unit = {},
     val onMonths: (Int) -> Unit = {},
+    val onVideos: (Boolean) -> Unit = {},
     val onOpenFile: (WhatsAppFile) -> Unit = {},
     val picture: suspend (WhatsAppFile, isBig: Boolean) -> ImageBitmap? = { _, _ -> null },
 )

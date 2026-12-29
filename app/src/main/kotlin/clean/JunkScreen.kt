@@ -14,6 +14,7 @@ import com.wakit.app.ui.Group
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.ProgressLine
 import com.wakit.app.ui.SideButton
+import com.wakit.app.ui.SwitchRow
 import com.wakit.app.ui.theme.Space
 import com.wakit.app.ui.theme.Tone
 
@@ -64,6 +65,13 @@ internal fun JunkScreen(
         val shelves = Shelf.entries.filter { it.junk != null }
         val found = remember(state.files, state.junk, state.before) { shelves.associateWith(state::on) }
         JunkCard(found.values.flatten(), state.months, actions.onMonths)
+        SwitchRow(
+            R.drawable.ic_movie,
+            stringResource(R.string.look_at_videos),
+            stringResource(R.string.look_at_videos_about),
+            state.junkVideos,
+            actions.onVideos,
+        )
         Group {
             found.forEach { (shelf, files) -> ShelfRow(shelf, files) { onShelf(shelf) } }
         }

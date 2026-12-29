@@ -54,17 +54,27 @@ import com.wakit.app.ui.theme.Space
 import kotlinx.coroutines.delay
 import java.io.IOException
 
-/** The small round press on a file that shows it big. */
+/**
+ * The small press on a file that shows it big. [onPicture] draws it dark, so it is seen on a photo; in a list it is
+ * only the icon.
+ */
 @Composable
 internal fun PreviewButton(
+    onPicture: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
-) = IconButton(
-    onClick,
-    modifier.size(Size.playSmall).background(OnPicture.back, CircleShape),
 ) {
     val name = stringResource(R.string.preview)
-    Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.iconSmall), OnPicture.sign)
+    val look =
+        if (onPicture) {
+            modifier.size(Size.playSmall).background(OnPicture.back, CircleShape)
+        } else {
+            modifier.size(Size.playSmall)
+        }
+    val color = if (onPicture) OnPicture.sign else MaterialTheme.colorScheme.onSurfaceVariant
+    IconButton(onClick, look) {
+        Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.iconSmall), color)
+    }
 }
 
 /**

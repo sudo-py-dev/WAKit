@@ -25,6 +25,7 @@ interface Eye : AutoCloseable {
 class JunkFinder(
     private val io: CoroutineDispatcher,
     private val read: (WhatsAppFile) -> Bitmap?,
+    private val frames: (WhatsAppFile) -> List<Bitmap> = { emptyList() },
     private val eye: () -> Eye,
 ) {
     /** What is known already, without looking at any photo. */
@@ -44,27 +45,43 @@ class JunkFinder(
         memory: Memory,
     ) = files.forEach { memory.prints.remove(it.lookKey) }
 
-    /** Each photo is looked at only once: what was found stays in [memory]. The oldest are first. */
+    /**
+     * Each file is looked at only once: what was found stays in [memory]. The oldest are first. Videos are looked at
+     * through three pictures each, and only when the person asked for them.
+     */
     suspend fun look(
         files: List<WhatsAppFile>,
         memory: Memory,
         onStep: (Steps) -> Unit,
+        lookVideos: Boolean = false,
     ) {
         val photos = files.filter { it.kind == Kind.PHOTOS && it.mime.startsWith("image/") }
-        val new = photos.filter { !memory.prints.containsKey(it.lookKey) }.sortedBy { it.changed }
+        val videos = if (lookVideos) files.filter { it.isVideoToLookAt } else emptyList()
+        val all = photos + videos
+        val new = all.filter { !memory.prints.containsKey(it.lookKey) }.sortedBy { it.changed }
         if (new.isEmpty()) return
         withContext(io) {
             eye().use { eye ->
-                onStep(Steps(photos.size - new.size, photos.size))
-                new.chunked(AT_A_TIME).fold(photos.size - new.size) { before, some ->
-                    val pictures = coroutineScope { some.map { async { read(it) } }.awaitAll() }
+                onStep(Steps(all.size - new.size, all.size))
+                new.chunked(AT_A_TIME).fold(all.size - new.size) { before, some ->
+                    val marks = coroutineScope { some.map { async { markOf(it, eye) } }.awaitAll() }
                     // One that cannot be opened is never called junk, and is tried again next time
-                    some.zip(pictures).forEach { (file, picture) ->
-                        if (picture != null) memory.prints[file.lookKey] = eye.look(picture)?.name ?: FINE
-                    }
-                    (before + some.size).also { onStep(Steps(it, photos.size)) }
+                    some.zip(marks).forEach { (file, mark) -> if (mark != null) memory.prints[file.lookKey] = mark }
+                    (before + some.size).also { onStep(Steps(it, all.size)) }
                 }
             }
         }
     }
+
+    /** What to keep for [file], or null when it could not be looked at now. */
+    private fun markOf(
+        file: WhatsAppFile,
+        eye: Eye,
+    ): String? =
+        if (file.isVideoToLookAt) {
+            val pictures = frames(file)
+            if (pictures.isEmpty()) null else videoJunk(pictures.map { eye.look(it) })?.name ?: FINE
+        } else {
+            read(file)?.let { eye.look(it)?.name ?: FINE }
+        }
 }

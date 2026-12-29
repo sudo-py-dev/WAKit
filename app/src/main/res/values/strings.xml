@@ -115,6 +115,8 @@
     <string name="kept">Stays</string>
     <string name="open_file">Open</string>
     <string name="preview">Preview</string>
+    <string name="look_at_videos">Look at videos too</string>
+    <string name="look_at_videos_about">The first picture, the middle one and the last of each video. Two of the three have to agree before it counts as junk.</string>
     <string name="open_elsewhere">Open in another app</string>
     <string name="nothing_to_preview">No preview for this kind of file here. Open it to see it.</string>
     <string name="move_to_bin">Move to bin, %1$s</string>

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.10
+
+- Look at videos too, with a switch in the cleaner. The model sees the first picture, the middle one and the last, and a video counts as junk only when two of the three agree.
+- The preview eye in a list is a quiet icon now, not a dark circle.
+
 ## 1.0.9
 
 - Every file in the cleaner has a preview button: a photo shows big, a video plays, a voice note plays, a PDF shows its first page, and a text shows its start. Anything else opens in another app.

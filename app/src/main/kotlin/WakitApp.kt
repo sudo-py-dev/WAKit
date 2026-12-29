@@ -5,6 +5,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.wakit.app.clean.JunkFinder
 import com.wakit.app.clean.JunkModel
 import com.wakit.app.clean.photoToLookAt
+import com.wakit.app.clean.videoFrames
 import com.wakit.app.crash.CrashActivity
 import com.wakit.app.folder.FolderAccess
 import com.wakit.app.settings.SettingsStore
@@ -35,7 +36,11 @@ class WakitApp : Application() {
     val statuses by lazy { WhatsAppStatuses(folders, album) }
     val stickers by lazy { PackStore(filesDir.resolve("stickers"), contentResolver, ModelCutOut(assets)) }
     val junkFinder by lazy {
-        JunkFinder(Dispatchers.IO, { contentResolver.photoToLookAt(it) }) { JunkModel(assets) }
+        JunkFinder(
+            Dispatchers.IO,
+            { contentResolver.photoToLookAt(it) },
+            { contentResolver.videoFrames(it) },
+        ) { JunkModel(assets) }
     }
     val thumbs by lazy { Thumbs(contentResolver, videos::frame) }
     val splitter by lazy {
