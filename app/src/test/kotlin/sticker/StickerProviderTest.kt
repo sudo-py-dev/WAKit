@@ -96,7 +96,9 @@ class StickerProviderTest {
     @Test
     fun `a moving pack says it is moving, and a still one does not`() {
         val moving = app.stickers.addReady(null, "Moving", movingSticker(), isMoving = true)
+        repeat(2) { app.stickers.addReady(moving.id, "Moving", movingSticker(), isMoving = true) }
         val still = app.stickers.addReady(null, "Still", movingSticker(), isMoving = false)
+        repeat(2) { app.stickers.addReady(still.id, "Still", movingSticker(), isMoving = false) }
         assertEquals("1", rows("metadata/${moving.id}").single()["animated_sticker_pack"])
         assertEquals("0", rows("metadata/${still.id}").single()["animated_sticker_pack"])
     }
