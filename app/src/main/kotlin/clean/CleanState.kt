@@ -14,6 +14,7 @@ enum class Shelf(
     VOICE(Kind.VOICE),
     DOCUMENTS(Kind.DOCUMENTS),
     STICKERS(Kind.STICKERS),
+    OLD_VIDEOS(junk = Junk.VIDEOS),
     OLD_CARDS(junk = Junk.CARDS),
     OLD_SCREENSHOTS(junk = Junk.SCREENSHOTS),
     OLD_BLURRY(junk = Junk.BLURRY),
@@ -55,8 +56,8 @@ data class CleanState(
     val junk: Map<String, Junk> = emptyMap(),
     /** Junk is at least so old: [months], which means from before the moment [before]. */
     val months: Int = 3,
-    /** Videos are looked at too, through three pictures each. */
-    val junkVideos: Boolean = false,
+    /** Videos are looked at too, through three pictures each. On unless the person turned it off in Settings. */
+    val junkVideos: Boolean = true,
     val before: Long = 0,
     /** The photos that are being looked at. */
     val search: Steps? = null,
@@ -72,10 +73,15 @@ data class CleanState(
                     .sortedByDescending { it.size }
         }
 
+    /** A video is on its own shelf, so the same video is not counted twice. */
     private fun isOld(
         file: WhatsAppFile,
         kind: Junk,
-    ) = file.changed in 1..<before && (if (file.kind == Kind.STICKERS) Junk.STICKERS else junk[file.id]) == kind
+    ): Boolean {
+        if (file.changed !in 1..<before) return false
+        val mark = if (file.kind == Kind.STICKERS) Junk.STICKERS else junk[file.id] ?: return false
+        return if (file.kind == Kind.VIDEOS) kind == Junk.VIDEOS else kind == mark
+    }
 
     /** Everything but the oldest of each group. Only these can go without losing anything. */
     val extraCopies by lazy { copies.orEmpty().flatMap { it.drop(1) } }

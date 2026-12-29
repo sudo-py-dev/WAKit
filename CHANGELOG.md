@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.6
+
+- The look for junk goes on in the background: a notification says how many files it has looked at, with Stop, and it keeps going when the app is closed.
+- Videos are looked at by default, and the switch moved to Settings.
+- Old junk has a Videos row of its own, beside the other kinds.
+
 ## 1.0.5
 
 - The clean screen no longer closes by itself: the model was asked about several pictures at once, and it holds one set of buffers. It is asked one at a time now.

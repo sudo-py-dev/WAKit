@@ -18,6 +18,7 @@ import com.wakit.app.split.LengthDialog
 import com.wakit.app.split.Quality
 import com.wakit.app.ui.ChoiceDialog
 import com.wakit.app.ui.Page
+import com.wakit.app.ui.SwitchRow
 import com.wakit.app.ui.theme.Appearance
 import com.wakit.app.ui.theme.Space
 
@@ -28,6 +29,7 @@ class SettingsActions(
     val onPartSeconds: (Int) -> Unit = {},
     val onQuality: (Quality) -> Unit = {},
     val onSendWith: (WhatsApp?) -> Unit = {},
+    val onJunkVideos: (Boolean) -> Unit = {},
 )
 
 private enum class Open { THEME, LANGUAGE, LENGTH, QUALITY, SEND_WITH }
@@ -74,6 +76,16 @@ fun SettingsScreen(
                 ) {
                     open = Open.SEND_WITH
                 }
+            }
+            SettingsGroup(stringResource(R.string.cleaning)) {
+                SwitchRow(
+                    R.drawable.ic_movie,
+                    stringResource(R.string.look_at_videos),
+                    stringResource(R.string.look_at_videos_about),
+                    settings.junkVideos,
+                    actions.onJunkVideos,
+                    isInGroup = true,
+                )
             }
             updates()
             SettingsGroup(stringResource(R.string.support)) {

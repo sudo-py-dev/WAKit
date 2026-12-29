@@ -14,7 +14,6 @@ import com.wakit.app.ui.Group
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.ProgressLine
 import com.wakit.app.ui.SideButton
-import com.wakit.app.ui.SwitchRow
 import com.wakit.app.ui.theme.Space
 import com.wakit.app.ui.theme.Tone
 
@@ -25,6 +24,7 @@ internal val Junk.icon get() =
         Junk.SCREENSHOTS -> R.drawable.ic_mobile
         Junk.BLURRY -> R.drawable.ic_blur_on
         Junk.STICKERS -> R.drawable.ic_sticky_note_2
+        Junk.VIDEOS -> R.drawable.ic_movie
     }
 
 internal val Junk.tone get() =
@@ -33,6 +33,7 @@ internal val Junk.tone get() =
         Junk.SCREENSHOTS -> Tone.BLUE
         Junk.BLURRY -> Tone.TEAL
         Junk.STICKERS -> Tone.ROSE
+        Junk.VIDEOS -> Tone.VIOLET
     }
 
 /** Old files that look like junk, by kind. The person looks through each kind and chooses. */
@@ -65,13 +66,6 @@ internal fun JunkScreen(
         val shelves = Shelf.entries.filter { it.junk != null }
         val found = remember(state.files, state.junk, state.before) { shelves.associateWith(state::on) }
         JunkCard(found.values.flatten(), state.months, actions.onMonths)
-        SwitchRow(
-            R.drawable.ic_movie,
-            stringResource(R.string.look_at_videos),
-            stringResource(R.string.look_at_videos_about),
-            state.junkVideos,
-            actions.onVideos,
-        )
         Group {
             found.forEach { (shelf, files) -> ShelfRow(shelf, files) { onShelf(shelf) } }
         }

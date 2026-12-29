@@ -60,6 +60,7 @@ val Shelf.title get() =
         Shelf.VOICE -> R.string.voice_messages
         Shelf.DOCUMENTS -> R.string.documents
         Shelf.STICKERS, Shelf.OLD_STICKERS -> R.string.stickers
+        Shelf.OLD_VIDEOS -> R.string.videos
         Shelf.OLD_CARDS -> R.string.ads_and_greetings
         Shelf.OLD_SCREENSHOTS -> R.string.screenshots
         Shelf.OLD_BLURRY -> R.string.blurry_photos

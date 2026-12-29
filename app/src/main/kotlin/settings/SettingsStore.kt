@@ -33,8 +33,8 @@ data class Settings(
     /** Null means: ask each time. */
     val sendWith: WhatsApp? = null,
     val junkMonths: Int = 3,
-    /** Videos are looked at too, through three pictures each. */
-    val junkVideos: Boolean = false,
+    /** Videos are looked at too, through three pictures each. On unless the person turns it off. */
+    val junkVideos: Boolean = true,
 )
 
 class SettingsStore(

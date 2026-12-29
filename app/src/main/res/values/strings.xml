@@ -116,6 +116,7 @@
     <string name="open_file">Open</string>
     <string name="preview">Preview</string>
     <string name="look_at_videos">Look at videos too</string>
+    <string name="cleaning">Cleaning</string>
     <string name="looking_for_junk">Looking for junk</string>
     <string name="junk_progress">%1$d of %2$d</string>
     <plurals name="junk_looked">

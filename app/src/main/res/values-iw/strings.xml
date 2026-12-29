@@ -113,6 +113,7 @@
     <string name="open_file">פתיחה</string>
     <string name="preview">תצוגה מקדימה</string>
     <string name="look_at_videos">לבדוק גם סרטונים</string>
+    <string name="cleaning">ניקוי</string>
     <string name="looking_for_junk">מחפשים זבל</string>
     <string name="junk_progress">%1$d מתוך %2$d</string>
     <plurals name="junk_looked">

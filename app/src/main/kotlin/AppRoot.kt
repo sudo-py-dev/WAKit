@@ -162,6 +162,7 @@ fun AppRoot(
                         onPartSeconds = app.settings::setPartSeconds,
                         onQuality = app.settings::setQuality,
                         onSendWith = app.settings::setSendWith,
+                        onJunkVideos = app.settings::setJunkVideos,
                     ),
                 smallTool = { screen ->
                     when (screen) {
