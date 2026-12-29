@@ -28,10 +28,6 @@
 - Telegram stickers are in the Stickers screen now, beside photos: still ones, moving ones, and .tgs drawings, all becoming stickers in a WhatsApp pack.
 - A pack is all still or all moving, as WhatsApp wants, and WAKit now tells WhatsApp which one it is.
 
-## 1.0.5
-
-- New tool: Telegram stickers. Still (.webp, .png) and moving (.webm, .gif) stickers become WhatsApp stickers, saved in Pictures/WAKit. A .tgs drawing cannot be changed yet.
-
 ## 1.0.3
 
 - Update inside the app: press Update, and WAKit gets the new version. Android asks you before it is installed.
