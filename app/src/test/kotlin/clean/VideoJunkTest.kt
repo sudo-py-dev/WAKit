@@ -43,7 +43,7 @@ class VideoJunkTest {
             val videos = listOf(cards, mixed, alone, broken)
             val pictures: (WhatsAppFile) -> List<Bitmap> =
                 { file ->
-                    when (file.name) {
+                    when (file.name.removeSuffix(".mp4")) {
                         "cards" -> List(3) { createBitmap(1, 1) }
                         "mixed" -> listOf(createBitmap(1, 1), createBitmap(2, 1), createBitmap(9, 1))
                         "alone" -> listOf(createBitmap(1, 1))
