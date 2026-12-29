@@ -26,7 +26,7 @@ const val MOST_ANIMATED_BYTES = 500 * 1024
 private const val MOST_MS = 10_000
 private const val FRAME_MS = 67 // about 15 pictures a second, as Telegram makes them
 
-enum class TelegramKind { STILL, MOVING, LOTTIE, OTHER }
+enum class TelegramKind { STILL, MOVING, LOTTIE, ARCHIVE, OTHER }
 
 /** What a file is, from its name and what Android calls it. A .tgs is a drawing, not a picture. */
 fun telegramKind(
@@ -49,13 +49,23 @@ class Converted(
     val isMoving: Boolean,
 )
 
+/** What the first bytes say, whatever the file is called and whatever Android calls it. */
+internal fun sniffKind(head: ByteArray): TelegramKind? =
+    when {
+        head.size >= 2 && head[0] == 0x1F.toByte() && head[1] == 0x8B.toByte() -> TelegramKind.LOTTIE
+        head.size >= 2 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte() -> TelegramKind.ARCHIVE
+        else -> null
+    }
+
 fun convertTelegram(
     files: ContentResolver,
     uri: Uri,
     name: String,
 ): Converted {
     val outName = name.substringBeforeLast('.').ifBlank { "sticker" } + ".webp"
-    return when (telegramKind(name, files.getType(uri))) {
+    val sniffed = files.openInputStream(uri)?.use { it.readNBytes(2) }?.let(::sniffKind)
+    return when (sniffed ?: telegramKind(name, files.getType(uri))) {
+        TelegramKind.ARCHIVE -> throw IOException("A zip, not a sticker")
         TelegramKind.OTHER -> throw IOException("Not a sticker")
         TelegramKind.STILL -> Converted(outName, still(files, uri), isMoving = false)
         TelegramKind.MOVING -> Converted(outName, moving(files, uri, name), isMoving = true)

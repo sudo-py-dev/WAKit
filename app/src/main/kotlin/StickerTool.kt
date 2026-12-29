@@ -36,8 +36,19 @@ import kotlinx.coroutines.launch
 private const val TILE_PX = 256
 
 /** What a Telegram sticker can be. */
-private val TELEGRAM_KINDS =
-    arrayOf("image/webp", "image/png", "image/gif", "video/webm", "application/x-tgsticker")
+internal val TELEGRAM_KINDS =
+    arrayOf(
+        "image/webp",
+        "image/png",
+        "image/gif",
+        "video/webm",
+        "application/x-tgsticker",
+        // a downloaded sticker is often called nothing in particular
+        "application/octet-stream",
+        "application/gzip",
+        "application/x-gzip",
+        "application/zip",
+    )
 
 /** Connects Stickers with Android: the photo picker, the Telegram files, and WhatsApp. */
 @Composable

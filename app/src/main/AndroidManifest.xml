@@ -58,6 +58,10 @@
                 <data android:mimeType="image/gif" />
                 <data android:mimeType="video/webm" />
                 <data android:mimeType="application/x-tgsticker" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/gzip" />
+                <data android:mimeType="application/x-gzip" />
+                <data android:mimeType="application/zip" />
             </intent-filter>
         </activity>
         <!-- In a process of its own, because the one of the app just ended -->

@@ -1,5 +1,6 @@
 package com.wakit.app.sticker
 
+import com.wakit.app.TELEGRAM_KINDS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,6 +15,21 @@ class TelegramTest {
         assertEquals(TelegramKind.MOVING, telegramKind("a.gif", "image/gif"))
         assertEquals(TelegramKind.LOTTIE, telegramKind("a.tgs", "application/x-tgsticker"))
         assertEquals(TelegramKind.OTHER, telegramKind("a.txt", "text/plain"))
+    }
+
+    @Test
+    fun `a downloaded sticker is known by what is inside it`() {
+        // A downloader hands a .tgs over as octet-stream, and sometimes with no name at all
+        assertEquals(TelegramKind.LOTTIE, telegramKind("sticker.tgs", "application/octet-stream"))
+        assertEquals(TelegramKind.LOTTIE, sniffKind(byteArrayOf(0x1F, 0x8B.toByte(), 8, 0)))
+        assertEquals(TelegramKind.ARCHIVE, sniffKind(byteArrayOf('P'.code.toByte(), 'K'.code.toByte(), 3, 4)))
+        assertEquals(null, sniffKind(byteArrayOf(0xFF.toByte(), 0xD8.toByte())))
+        // The picker offers what a downloader produces, or the file cannot be chosen at all
+        for (mime in listOf("application/octet-stream", "application/gzip", "application/zip")) {
+            assertTrue(mime, mime in TELEGRAM_KINDS)
+        }
+        assertTrue("image/webp" in TELEGRAM_KINDS)
+        assertTrue("application/x-tgsticker" in TELEGRAM_KINDS)
     }
 
     @Test
