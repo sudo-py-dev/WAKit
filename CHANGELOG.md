@@ -30,11 +30,6 @@
 - A Telegram sticker you downloaded can be chosen now, whatever Android calls the file: .webp, .png, .gif, .webm and .tgs.
 - In a pack, Photos and Telegram are the same height, and a pack that is still short says sticker, not photo.
 
-## 1.0.6
-
-- Telegram stickers are in the Stickers screen now, beside photos: still ones, moving ones, and .tgs drawings, all becoming stickers in a WhatsApp pack.
-- A pack is all still or all moving, as WhatsApp wants, and WAKit now tells WhatsApp which one it is.
-
 ## 1.0.3
 
 - Update inside the app: press Update, and WAKit gets the new version. Android asks you before it is installed.
