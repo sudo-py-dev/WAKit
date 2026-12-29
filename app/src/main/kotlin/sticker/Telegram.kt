@@ -106,8 +106,7 @@ private fun drawing(
 }
 
 /** The drawing without its gzip, as Lottie reads it. */
-internal fun tgsJson(packed: InputStream): String =
-    GZIPInputStream(packed).use { it.readBytes().decodeToString() }
+internal fun tgsJson(packed: InputStream): String = GZIPInputStream(packed).use { it.readBytes().decodeToString() }
 
 /** Each picture of the drawing, on a square see-through page. */
 internal fun drawingPictures(json: String): List<Bitmap> {
