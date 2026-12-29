@@ -31,7 +31,7 @@ class JunkSearchTest {
     private fun search(scope: TestScope): JunkSearch {
         val finder =
             JunkFinder(StandardTestDispatcher(scope.testScheduler), { file ->
-                createBitmap(if (file.name == "2") 2 else 1, 1)
+                createBitmap(if (file.name.startsWith("2")) 2 else 1, 1)
             }) { WidthEye() }
         return JunkSearch(scope, finder)
     }
