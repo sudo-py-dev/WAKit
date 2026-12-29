@@ -92,20 +92,24 @@ class WhatsAppRulesTest {
             val name = webp.decodeToString(at, at + 4)
             val length = read32(webp, at + 4)
             if (name == "ANMF") {
-                out += webp.read24(at + 8 + 12)
+                out += read24(webp, at + 8 + 12)
             }
             at += 8 + length + length % 2
         }
         return out
     }
 
-    private fun ByteArray.read24(at: Int) =
-        (this[at].toInt() and 0xFF) or ((this[at + 1].toInt() and 0xFF) shl 8) or
-            ((this[at + 2].toInt() and 0xFF) shl 16)
+    private fun read24(bytes: ByteArray, at: Int): Int {
+        val low = bytes[at].toInt() and 0xFF
+        val middle = bytes[at + 1].toInt() and 0xFF
+        val high = bytes[at + 2].toInt() and 0xFF
+        return low or (middle shl 8) or (high shl 16)
+    }
 
-    private fun read32(bytes: ByteArray, at: Int) =
-        (bytes[at].toInt() and 0xFF) or ((bytes[at + 1].toInt() and 0xFF) shl 8) or
-            ((bytes[at + 2].toInt() and 0xFF) shl 16) or ((bytes[at + 3].toInt() and 0xFF) shl 24)
+    private fun read32(bytes: ByteArray, at: Int): Int {
+        val low = read24(bytes, at)
+        return low or ((bytes[at + 3].toInt() and 0xFF) shl 24)
+    }
 
     private fun page(): Bitmap = createBitmap(512, 512).also { it.eraseColor(0x80224466.toInt()) }
 
