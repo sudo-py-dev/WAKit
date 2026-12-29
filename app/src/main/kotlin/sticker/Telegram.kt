@@ -49,6 +49,18 @@ class Converted(
     val isMoving: Boolean,
 )
 
+/** The first two bytes of the file, without reading the rest of it. */
+private fun InputStream.firstBytes(): ByteArray {
+    val head = ByteArray(2)
+    var got = 0
+    while (got < head.size) {
+        val read = read(head, got, head.size - got)
+        if (read < 0) break
+        got += read
+    }
+    return head.copyOf(got)
+}
+
 /** What the first bytes say, whatever the file is called and whatever Android calls it. */
 internal fun sniffKind(head: ByteArray): TelegramKind? =
     when {
@@ -63,7 +75,7 @@ fun convertTelegram(
     name: String,
 ): Converted {
     val outName = name.substringBeforeLast('.').ifBlank { "sticker" } + ".webp"
-    val sniffed = files.openInputStream(uri)?.use { it.readNBytes(2) }?.let(::sniffKind)
+    val sniffed = files.openInputStream(uri)?.use { it.firstBytes() }?.let(::sniffKind)
     return when (sniffed ?: telegramKind(name, files.getType(uri))) {
         TelegramKind.ARCHIVE -> throw IOException("A zip, not a sticker")
         TelegramKind.OTHER -> throw IOException("Not a sticker")
