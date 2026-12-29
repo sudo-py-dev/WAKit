@@ -1,7 +1,6 @@
 package com.wakit.app.clean
 
 import android.content.ContentResolver
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.media.MediaPlayer
@@ -41,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import com.wakit.app.R
 import com.wakit.app.ui.IconAction
@@ -57,13 +57,15 @@ import java.io.IOException
 /** The small round press on a file that shows it big. */
 @Composable
 internal fun PreviewButton(
-    name: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) = IconButton(
     onClick,
     modifier.size(Size.playSmall).background(OnPicture.back, CircleShape),
-) { Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.iconSmall), OnPicture.sign) }
+) {
+    val name = stringResource(R.string.preview)
+    Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.iconSmall), OnPicture.sign)
+}
 
 /**
  * One file, as big as the screen allows, without another app. A video plays here, a PDF shows its
@@ -256,7 +258,7 @@ private fun readFirstPage(
                     pdf.openPage(0).use { page ->
                         val width = PAGE_PX
                         val height = (width.toLong() * page.height / page.width).toInt().coerceAtLeast(1)
-                        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+                        val bitmap = createBitmap(width, height)
                         bitmap.eraseColor(Color.WHITE)
                         page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         bitmap.asImageBitmap()

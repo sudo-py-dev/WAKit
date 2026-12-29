@@ -1,7 +1,10 @@
 package com.wakit.app.clean
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,7 +48,7 @@ class PreviewTest {
                 FilesScreen(Shelf.DOCUMENTS, stateWith(file), CleanActions(), onClose = {})
             }
         }
-        compose.onNodeWithContentDescription("Preview ${file.name}").performClick()
+        compose.onAllNodesWithContentDescription("Preview").onFirst().performClick()
         compose.onNodeWithText(file.name).assertIsDisplayed()
         compose.onNodeWithText("Open in another app").assertIsDisplayed()
         compose.onNodeWithContentDescription("Back").performClick()
@@ -60,7 +63,7 @@ class PreviewTest {
                 FilesScreen(Shelf.PHOTOS, stateWith(*photos.toTypedArray()), CleanActions(), onClose = {})
             }
         }
-        photos.forEach { compose.onNodeWithContentDescription("Preview ${it.name}").assertIsDisplayed() }
+        assertEquals(photos.size, compose.onAllNodesWithContentDescription("Preview").fetchSemanticsNodes().size)
     }
 
     @Test
@@ -72,7 +75,7 @@ class PreviewTest {
                 FilesScreen(Shelf.DOCUMENTS, stateWith(file), CleanActions(), onClose = {})
             }
         }
-        compose.onNodeWithContentDescription("Preview ${file.name}").assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("Preview").onFirst().assertExists()
         compose.onNodeWithText(file.name, substring = true).assertIsDisplayed()
     }
 

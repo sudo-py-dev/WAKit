@@ -93,11 +93,7 @@ private fun FileTile(
             isVideo = file.isVideo,
             key = file.link,
         ) { actions.picture(file, false) }
-        PreviewButton(
-            stringResource(R.string.preview_of, file.name),
-            Modifier.align(Alignment.TopStart).padding(Space.xs),
-            onPreview,
-        )
+        PreviewButton(Modifier.align(Alignment.TopStart).padding(Space.xs), onPreview)
     }
     Text(size(file.size), style = MaterialTheme.typography.titleSmall)
     Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -172,11 +168,7 @@ private fun FileRow(
             }
             if (canChoose) Checkbox(isChosen, onCheckedChange = null, Modifier.padding(end = Space.s))
         }
-        PreviewButton(
-            stringResource(R.string.preview_of, file.name),
-            Modifier.align(Alignment.CenterEnd).padding(end = Space.xs),
-            onPreview,
-        )
+        PreviewButton(Modifier.align(Alignment.CenterEnd).padding(end = Space.xs), onPreview)
     }
 }
 
