@@ -30,7 +30,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | No access to WhatsApp's folder, or it was taken away | Status saver and Clean up show one button that opens the right folder. All else works | noFolderStillSplits, access that was taken back is simply no folder |
 | A status expires unsaved | It leaves **New** too. There is no hidden copy | an expired status leaves New, and the choice too |
 | You save the same status twice | One copy, and it says Saved | savedTwiceIsOneCopy |
-| You delete in Clean up | The files go to the bin for 7 days, with Undo | deleted files go to the bin, and Undo brings back exactly the same |
+| You delete in Clean up | The files go to the bin for 7 days, with Undo, several at a time. **Delete forever** is beside it, after a question | deleted files go to the bin, and Undo brings back exactly the same; a file can be deleted for good from a list, after a question |
 | You open the bin | A row chooses all or none. What is chosen can be restored, or deleted for good after a question | what is chosen in the bin can be restored or deleted, and Choose all works both ways |
 | The phone is full | The bin offers **Empty bin**, and says it cannot be undone | fullPhoneOffersEmpty, and says that it cannot be undone |
 | The same file is there twice | You see both. The oldest is kept, the copies are suggested | oldestCopyStays, and choosing all takes only its copies |
@@ -58,7 +58,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
 | One status | Photo or video, swipe, Post again, Share | Save |
 | Clean up | Space used, five kinds with sizes, the biggest files, the same file twice, Bin | Find old junk |
-| Files | Pictures with size and date, nothing chosen before | Move to bin |
+| Files | Pictures with size and date, nothing chosen before | Move to bin, or Delete forever |
 | Open a chat | Country, number, optional message | Open chat |
 | Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |
 | Stickers | Packs, 3 to 30 photos in each, crop, rotate, remove the background | Add to WhatsApp |

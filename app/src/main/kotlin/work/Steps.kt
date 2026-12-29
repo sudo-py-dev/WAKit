@@ -1,5 +1,8 @@
 package com.wakit.app.work
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.IOException
@@ -44,3 +47,34 @@ suspend fun <T> List<T>.eachWhile(
             }
         }
 }
+
+/** Does the [work] for each piece, [atOnce] at a time. A piece that fails does not stop the others. */
+suspend fun <T> List<T>.eachAtOnce(
+    atOnce: Int,
+    goOn: GoOn,
+    work: suspend (T) -> Unit,
+): Tally =
+    coroutineScope {
+        val together = atOnce.coerceAtLeast(1)
+        var tally = Tally()
+        for (start in 0 until size step together) {
+            currentCoroutineContext().ensureActive()
+            if (!goOn(start, size)) break
+            val chunk = subList(start, minOf(start + together, size))
+            val went = chunk.map { piece -> async { worked(piece, work) } }.awaitAll()
+            tally = Tally(tally.done + went.count { it }, tally.failed + went.count { !it })
+        }
+        tally
+    }
+
+/** True when the piece went. A file that is gone does not stop the others. */
+private suspend fun <T> worked(
+    piece: T,
+    work: suspend (T) -> Unit,
+): Boolean =
+    try {
+        work(piece)
+        true
+    } catch (_: IOException) {
+        false
+    }

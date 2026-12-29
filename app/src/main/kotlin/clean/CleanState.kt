@@ -99,16 +99,21 @@ data class CleanState(
         return copy(files = left, copies = groups, bin = bin.filter { it.file.id !in ids }, chosen = chosen - ids)
     }
 
-    /** After a move of the files [ids], in this order. Those that a stop left stay chosen, so one press goes on. */
+    /** After a move of the files [ids]. Those that a stop left stay chosen, so one press goes on. */
     fun after(
         moved: Moved,
         ids: List<String>,
-    ) = without(if (moved.failed == 0) ids.take(moved.count).toSet() else emptySet()).copy(
-        chosen = ids.drop(moved.count + moved.failed).toSet(),
-        moving = null,
-        isDeleting = false,
-        moved = moved.takeIf { it.count + it.failed > 0 },
-    )
+        intoBin: List<BinFile> = emptyList(),
+    ): CleanState {
+        val next = without(if (moved.failed == 0) ids.take(moved.count).toSet() else emptySet())
+        return next.copy(
+            bin = (next.bin + intoBin).sortedByDescending { it.batch },
+            chosen = ids.drop(moved.count + moved.failed).toSet(),
+            moving = null,
+            isDeleting = false,
+            moved = moved.takeIf { it.count + it.failed > 0 },
+        )
+    }
 
     private companion object {
         const val BIGGEST = 100

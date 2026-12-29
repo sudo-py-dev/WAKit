@@ -63,6 +63,19 @@ class BinTest {
     }
 
     @Test
+    fun `many files go at once, and every one of them comes back`() =
+        runTest {
+            List(10) { tree.write("WhatsApp Images/${it % 2}/p$it.jpg", "photo $it") }
+            val before = tree.everything()
+            val bin = Bin(tree) { start }
+            val (batch, count) = bin.put(tree.scan())
+            assertEquals(Tally(10), count)
+            assertEquals("Nothing is lost", before.values.sorted(), tree.everything().values.sorted())
+            assertEquals(Tally(10), bin.putBack(bin.files().filter { it.batch == batch }))
+            assertEquals(before, tree.everything())
+        }
+
+    @Test
     fun `a file that is gone does not stop the others`() =
         runTest {
             fill()
@@ -89,7 +102,7 @@ class BinTest {
         runTest {
             fill()
             val before = tree.everything().values.sorted()
-            val bin = Bin(tree) { start }
+            val bin = Bin(tree, atOnce = 2) { start }
             try {
                 bin.put(tree.scan()) { done, _ -> if (done == 2) throw CancellationException() else true }
             } catch (_: CancellationException) {
@@ -146,7 +159,7 @@ class BinTest {
     fun `a stop while emptying keeps the rest in the bin`() =
         runTest {
             fill()
-            val bin = Bin(tree) { start }
+            val bin = Bin(tree, atOnce = 1) { start }
             bin.put(tree.scan())
             bin.delete(bin.files()) { done, _ -> done < 3 }
             assertEquals(1, bin.files().size)

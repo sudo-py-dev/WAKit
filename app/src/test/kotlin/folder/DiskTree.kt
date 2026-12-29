@@ -9,6 +9,9 @@ class DiskTree(
 ) : FileTree {
     val opened = mutableListOf<String>()
     val listed = mutableListOf<String>()
+
+    /** Every folder that was asked whether it changed. A whole look asks each of them. */
+    val asked = mutableListOf<String>()
     override val root: String = folder.path
 
     override fun list(folder: String) =
@@ -18,7 +21,7 @@ class DiskTree(
         }
 
     override fun changed(folder: String) =
-        File(folder).also { if (!it.exists()) throw IOException("gone") }.lastModified()
+        File(folder).also { if (!it.exists()) throw IOException("gone") }.lastModified().also { asked += folder }
 
     override fun link(id: String) = "content://test$id"
 

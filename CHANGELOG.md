@@ -1,5 +1,10 @@
 # Changes
 
+## 1.0.8
+
+- Moving files to the bin is faster: a few files go at a time, and the cleaner does not read the whole folder again after every move.
+- Delete is beside Move to bin: what you choose in a list can go for good, without waiting in the bin, after a question.
+
 ## 1.0.7
 
 - WAKit asks for notifications when a look for junk starts, so the progress shows. Before, a phone that never said yes showed nothing at all.

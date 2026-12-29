@@ -118,7 +118,7 @@ internal suspend fun FileTree.readAll(
     onKnown: (List<WhatsAppFile>) -> Unit,
 ): Pair<List<WhatsAppFile>, List<BinFile>> {
     val files = scanAndTell(memory, now(), onKnown)
-    val bin = Bin(this, now)
+    val bin = Bin(this, now = now)
     bin.removeOld()
     return files to bin.files()
 }

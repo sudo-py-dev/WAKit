@@ -27,12 +27,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.R
+import com.wakit.app.ui.Beside
 import com.wakit.app.ui.Centered
+import com.wakit.app.ui.DeleteDialog
 import com.wakit.app.ui.LateLoading
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.Message
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.ProgressLine
+import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
@@ -51,6 +54,7 @@ fun FilesScreen(
     val ids = remember(free) { free.map { it.id }.toSet() }
     val chosen = files.filter { it.id in state.chosen }
     var previewing by rememberSaveable { mutableStateOf<String?>(null) } // why: Compose keeps it
+    var isAsking by rememberSaveable { mutableStateOf(false) } // why: the question stays open over the files
     val shown = files.firstOrNull { it.id == previewing }
     if (shown != null) {
         FilePreview(shown, actions, onClose = { previewing = null })
@@ -63,7 +67,8 @@ fun FilesScreen(
         onClose = onClose,
         bottom = {
             when {
-                state.moving != null -> MovingLine(state.moving, actions)
+                state.moving != null ->
+                    MovingLine(state.moving, actions, if (state.isDeleting) R.string.deleting else R.string.moving)
                 chosen.isNotEmpty() -> {
                     Text(
                         stringResource(R.string.gone_from_chat),
@@ -71,10 +76,17 @@ fun FilesScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    MainButton(
-                        R.drawable.ic_delete,
-                        stringResource(R.string.move_to_bin, size(chosen.sumOf { it.size })),
-                        actions.onMoveToBin,
+                    val count = pluralStringResource(R.plurals.delete_count, chosen.size, chosen.size)
+                    Beside(
+                        { SideButton(R.drawable.ic_delete_forever, count, { isAsking = true }, it) },
+                        {
+                            MainButton(
+                                R.drawable.ic_delete,
+                                stringResource(R.string.move_to_bin, size(chosen.sumOf { it.size })),
+                                actions.onMoveToBin,
+                                it,
+                            )
+                        },
                     )
                 }
             }
@@ -102,6 +114,17 @@ fun FilesScreen(
                 }
             }
         }
+    }
+    if (isAsking) {
+        val ids = chosen.map { it.id }.toSet()
+        DeleteDialog(
+            pluralStringResource(R.plurals.delete_forever, ids.size, ids.size),
+            stringResource(R.string.cannot_be_undone),
+            {
+                isAsking = false
+                actions.onDeleteForever(ids)
+            },
+        ) { isAsking = false }
     }
 }
 

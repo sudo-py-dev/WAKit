@@ -3,7 +3,7 @@ package com.wakit.app.clean
 import com.wakit.app.folder.FileTree
 import com.wakit.app.work.GoOn
 import com.wakit.app.work.Tally
-import com.wakit.app.work.eachWhile
+import com.wakit.app.work.eachAtOnce
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.util.concurrent.TimeUnit
@@ -23,6 +23,8 @@ data class BinFile(
  */
 class Bin(
     private val tree: FileTree,
+    /** Files are moved several at a time: Android's file provider answers each one slowly. */
+    private val atOnce: Int = AT_ONCE,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     /** Gives the batch, and how many files went there. */
@@ -42,6 +44,12 @@ class Bin(
                 tree.filesIn(id).map { BinFile(it, time) }
             }.sortedByDescending { it.batch }
 
+    /** One batch, without reading the others. */
+    suspend fun filesOf(batch: Long): List<BinFile> {
+        val found = batches().firstOrNull { it.first == batch } ?: return emptyList()
+        return tree.filesIn(found.second).map { BinFile(it, found.first) }
+    }
+
     /** Back to where they were. A file whose name is taken by now stays in the bin. */
     suspend fun putBack(
         files: List<BinFile>,
@@ -52,15 +60,21 @@ class Bin(
         return tally
     }
 
-    /** For good. One file after the other, so a stop keeps the rest. */
+    /** For good, a few at a time, so a stop keeps the rest. */
     suspend fun delete(
         files: List<BinFile>,
         goOn: GoOn = { _, _ -> true },
     ): Tally {
-        val tally = files.eachWhile(goOn) { tree.delete(it.file.id) }
+        val tally = files.eachAtOnce(atOnce, goOn) { tree.delete(it.file.id) }
         removeEmpty(files.map { it.batch }.toSet())
         return tally
     }
+
+    /** For good, without the bin: the files that were chosen in a list go at once. */
+    suspend fun deleteNow(
+        files: List<WhatsAppFile>,
+        goOn: GoOn = { _, _ -> true },
+    ): Tally = files.eachAtOnce(atOnce, goOn) { tree.delete(it.id) }
 
     /** A batch from the future means that the clock was changed. It stays. */
     suspend fun removeOld() = remove { now() - it >= TimeUnit.DAYS.toMillis(KEEP_DAYS) }
@@ -92,11 +106,14 @@ class Bin(
         target: String,
         goOn: GoOn,
     ): Tally {
-        val folders = mutableMapOf<String, String>()
-        return files.eachWhile(goOn) { file ->
-            val path = file.path.substringBeforeLast('/', "")
-            val to = folders.getOrPut(path) { path.split('/').fold(target, ::folder) }
-            tree.move(file.id, file.parent, to)
+        // Where each file goes is worked out first, so several can go at a time
+        val folders =
+            files
+                .map { it.path.substringBeforeLast('/', "") }
+                .distinct()
+                .associateWith { path -> path.split('/').filter { it.isNotEmpty() }.fold(target, ::folder) }
+        return files.eachAtOnce(atOnce, goOn) { file ->
+            tree.move(file.id, file.parent, folders.getValue(file.path.substringBeforeLast('/', "")))
         }
     }
 
@@ -109,5 +126,8 @@ class Bin(
     companion object {
         const val NAME = ".WAKit bin"
         const val KEEP_DAYS = 7L
+
+        /** Android's file provider is the slow part, so a few files are moved at the same time. */
+        const val AT_ONCE = 4
     }
 }

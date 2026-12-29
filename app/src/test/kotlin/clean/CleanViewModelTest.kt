@@ -173,6 +173,52 @@ class CleanViewModelTest {
         }
 
     @Test
+    fun `a move to the bin is on the screen at once, and nothing is read again`() =
+        runTest(main.thread) {
+            fill()
+            settle()
+            val model = model()
+            model.look()
+            advanceUntilIdle()
+            model.chooseOnly(
+                model.state.value
+                    .on(Shelf.PHOTOS)
+                    .map { it.id },
+            )
+            tree.asked.clear()
+            model.moveToBin()
+            advanceUntilIdle()
+            assertEquals(2, model.state.value.bin.size)
+            assertEquals(
+                listOf("big.mp4"),
+                model.state.value.files
+                    .map { it.name },
+            )
+            assertTrue("${tree.asked}", tree.asked.none { it.endsWith("WhatsApp Video") })
+        }
+
+    @Test
+    fun `what is deleted for good from a list is gone, and does not wait in the bin`() =
+        runTest(main.thread) {
+            fill()
+            val model = model()
+            model.look()
+            advanceUntilIdle()
+            val photos = model.state.value.on(Shelf.PHOTOS)
+            model.chooseOnly(photos.map { it.id })
+            model.deleteForever(photos.map { it.id }.toSet())
+            advanceUntilIdle()
+            assertEquals(Moved(2, 0, Target.GONE), model.state.value.moved)
+            assertEquals(emptyList<BinFile>(), model.state.value.bin)
+            assertEquals(
+                listOf("big.mp4"),
+                model.state.value.files
+                    .map { it.name },
+            )
+            assertEquals(1, tree.everything().size)
+        }
+
+    @Test
     fun `access that was taken back shows the button again, and says that nothing moved`() =
         runTest(main.thread) {
             fill()
@@ -285,6 +331,9 @@ class CleanViewModelTest {
     fun `a stop keeps what was moved, and the rest stays chosen to go on`() =
         runTest(main.thread) {
             fill()
+            // why: files go four at a time, so a stop in the middle needs more than four
+            tree.write("WhatsApp Images/c.jpg", "c")
+            tree.write("WhatsApp Images/d.jpg", "d")
             val model = model()
             model.look()
             advanceUntilIdle()
@@ -296,15 +345,15 @@ class CleanViewModelTest {
             model.moveToBin()
             advanceUntilIdle()
             val stopped = model.state.value
-            assertEquals(1, stopped.bin.size)
-            assertEquals(2, stopped.files.size)
+            assertEquals(4, stopped.bin.size)
+            assertEquals(1, stopped.files.size)
             assertEquals(stopped.files.map { it.id }.toSet(), stopped.chosen)
             assertEquals(0, stopped.moved?.failed)
             assertNull(stopped.moving)
             onMove = {}
             model.moveToBin()
             advanceUntilIdle()
-            assertEquals(3, model.state.value.bin.size)
+            assertEquals(5, model.state.value.bin.size)
         }
 
     @Test

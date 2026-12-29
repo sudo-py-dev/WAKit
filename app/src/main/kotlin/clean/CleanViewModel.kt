@@ -148,25 +148,39 @@ class CleanViewModel(
         val files = state.value.run { files.filter { it.id in chosen } }
         move(Target.BIN, files.map { it.id }) { bin, goOn ->
             val (batch, tally) = bin.put(files, goOn)
-            Moved(tally.done, tally.failed, Target.BIN, batch)
+            // Read from the bin: a file that moved has a new id there, which Undo and Restore need
+            Moved(tally.done, tally.failed, Target.BIN, batch) to bin.filesOf(batch)
         }
     }
 
     fun restoreChosen() {
         val files = state.value.run { bin.filter { it.file.id in chosen } }
-        move(Target.BACK, files.map { it.file.id }) { bin, goOn -> bin.putBack(files, goOn).to(Target.BACK) }
+        move(Target.BACK, files.map { it.file.id }) { bin, goOn ->
+            bin.putBack(files, goOn).to(Target.BACK) to emptyList<BinFile>()
+        }
     }
 
     /** Undo of one move. It looks into the bin itself, because the list on the screen can be old. */
     fun undo(batch: Long) =
         move(Target.BACK, total = 1) { bin, goOn ->
-            bin.putBack(bin.files().filter { it.batch == batch }, goOn).to(Target.BACK)
+            bin.putBack(bin.filesOf(batch), goOn).to(Target.BACK) to emptyList<BinFile>()
         }
 
-    /** Only the files [ids] of the bin, and for good. */
+    /**
+     * For good. What is chosen in a list goes without the bin, after a question; what is chosen in the bin leaves it.
+     */
     fun deleteForever(ids: Set<String>) {
-        val files = state.value.bin.filter { it.file.id in ids }
-        move(Target.GONE, files.map { it.file.id }) { bin, goOn -> bin.delete(files, goOn).to(Target.GONE) }
+        val here = state.value.run { files.filter { it.id in ids } }
+        if (here.isNotEmpty()) {
+            move(Target.GONE, here.map { it.id }) { bin, goOn ->
+                bin.deleteNow(here, goOn).to(Target.GONE) to emptyList<BinFile>()
+            }
+            return
+        }
+        val inBin = state.value.run { bin.filter { it.file.id in ids } }
+        move(Target.GONE, inBin.map { it.file.id }) { bin, goOn ->
+            bin.delete(inBin, goOn).to(Target.GONE) to emptyList<BinFile>()
+        }
     }
 
     /** After the file that is moving now. */
@@ -184,12 +198,12 @@ class CleanViewModel(
         return state.value.moving?.isStopping != true
     }
 
-    /** One move at a time. Afterwards it looks again, so the screen shows what is really there. */
+    /** One move at a time. The screen is told what moved, and what went to the bin, without reading it all again. */
     private fun move(
         to: Target,
         ids: List<String> = emptyList(),
         total: Int = ids.size,
-        work: suspend (Bin, GoOn) -> Moved,
+        work: suspend (Bin, GoOn) -> Pair<Moved, List<BinFile>>,
     ) {
         if (total == 0 || state.value.moving != null) return
         searchToken++
@@ -199,12 +213,13 @@ class CleanViewModel(
         _state.update { it.copy(moving = Steps(0, total), isDeleting = to == Target.GONE) }
         viewModelScope.launch {
             val app = state.value.app
-            val moved =
+            val (moved, intoBin) =
                 withContext(io) {
-                    orNull { work(Bin(folders.find(app) ?: throw IOException("No access"), now), ::goOn) }
-                } ?: Moved(0, total, to)
-            _state.update { it.after(moved, ids) }
-            look()
+                    orNull { work(Bin(folders.find(app) ?: throw IOException("No access"), now = now), ::goOn) }
+                } ?: (Moved(0, total, to) to emptyList<BinFile>())
+            _state.update { it.after(moved, ids, intoBin) }
+            // What came back, or less moved than the screen says: only then is there something to read again
+            if (to == Target.BACK || moved.failed > 0) look()
         }
     }
 }

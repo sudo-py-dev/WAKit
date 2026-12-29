@@ -108,6 +108,22 @@ class CleanScreenTest {
     }
 
     @Test
+    fun `a file can be deleted for good from a list, after a question`() {
+        val deleted = mutableListOf<Set<String>>()
+        state = state.copy(chosen = setOf(files[0].id, files[1].id))
+        compose.setContent {
+            AppTheme(Appearance.LIGHT) {
+                FilesScreen(Shelf.PHOTOS, state, CleanActions(onDeleteForever = { deleted += it })) {}
+            }
+        }
+        compose.onNodeWithText("Delete 2").performClick()
+        compose.onNodeWithText("This cannot be undone.").assertIsDisplayed()
+        assertEquals("Nothing goes before the question is answered", 0, deleted.size)
+        compose.onNode(hasText("Delete")).performClick()
+        assertEquals(listOf(setOf(files[0].id, files[1].id)), deleted)
+    }
+
+    @Test
     fun `fullPhoneOffersEmpty, and says that it cannot be undone`() {
         val deleted = mutableListOf<Set<String>>()
         state = state.copy(bin = listOf(BinFile(files[0], System.currentTimeMillis())))
