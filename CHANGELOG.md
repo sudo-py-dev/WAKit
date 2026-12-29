@@ -1,5 +1,11 @@
 # Changes
 
+## 1.0.8
+
+- A pack now follows WhatsApp's own rules before it is offered: three to thirty stickers, one size, one kind, under the size limits, and a tray picture that fits.
+- When WhatsApp still says no, WAKit shows WhatsApp's own reason instead of a guess.
+- A moving pack is capped at ten seconds, which WhatsApp refuses past.
+
 ## 1.0.7
 
 - A Telegram sticker you downloaded can be chosen now, whatever Android calls the file: .webp, .png, .gif, .webm and .tgs.
