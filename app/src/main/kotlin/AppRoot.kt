@@ -51,6 +51,8 @@ fun AppRoot(
     activity: MainActivity,
     showSplit: Boolean,
     onSplitShown: () -> Unit,
+    showClean: Boolean = false,
+    onCleanShown: () -> Unit = {},
     sharedStickers: List<android.net.Uri> = emptyList(),
     onStickersShown: () -> Unit = {},
 ) {
@@ -117,6 +119,12 @@ fun AppRoot(
         if (showSplit) {
             stack.open(Screen.SPLIT)
             onSplitShown()
+        }
+    }
+    LaunchedEffect(showClean) {
+        if (showClean) {
+            stack.open(Screen.CLEAN)
+            onCleanShown()
         }
     }
     // Opens WhatsApp when the parts are ready, but only while the person looks at them

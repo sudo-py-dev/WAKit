@@ -2,8 +2,10 @@ package com.wakit.app
 
 import android.app.Application
 import androidx.datastore.preferences.preferencesDataStore
+import com.wakit.app.clean.CleanService
 import com.wakit.app.clean.JunkFinder
 import com.wakit.app.clean.JunkModel
+import com.wakit.app.clean.JunkSearch
 import com.wakit.app.clean.photoToLookAt
 import com.wakit.app.clean.videoFrames
 import com.wakit.app.crash.CrashActivity
@@ -42,6 +44,8 @@ class WakitApp : Application() {
             { videoFrames(it) },
         ) { JunkModel(assets) }
     }
+    /** The look for junk lives here, not in a screen, so it goes on when the app is not on the screen. */
+    val junkSearch by lazy { JunkSearch(scope, junkFinder) { CleanService.start(this) } }
     val thumbs by lazy { Thumbs(contentResolver, videos::frame) }
     val splitter by lazy {
         Splitter(

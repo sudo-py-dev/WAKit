@@ -6,6 +6,7 @@ import com.wakit.app.folder.DiskTree
 import com.wakit.app.folder.FileTree
 import com.wakit.app.folder.Stage
 import com.wakit.app.share.WhatsApp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -42,14 +43,18 @@ class CleanViewModelTest {
 
     @get:Rule val memory = TemporaryFolder()
 
-    private fun model() =
-        CleanViewModel(
+    private fun model(): CleanViewModel {
+        val finder =
+            JunkFinder(main.thread, { file -> createBitmap(1, 1).takeIf { file.name != "a.jpg" } }) { WidthEye() }
+        return CleanViewModel(
             { if (it in allowed) watched else null },
             WhatsApp.REGULAR,
             main.thread,
             { 1_700_000_000_000 },
-            JunkFinder(main.thread, { file -> createBitmap(1, 1).takeIf { file.name != "a.jpg" } }) { WidthEye() },
+            finder,
+            JunkSearch(CoroutineScope(main.thread), finder),
         ) { Memory(File(memory.root, it.name)) }
+    }
 
     private fun settle() =
         temporary.root

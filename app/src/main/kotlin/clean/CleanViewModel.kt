@@ -26,6 +26,7 @@ class CleanViewModel(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val now: () -> Long = System::currentTimeMillis,
     private val finder: JunkFinder,
+    private val search: JunkSearch,
     private val memoryFor: (WhatsApp) -> Memory,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CleanState(app))
@@ -36,9 +37,16 @@ class CleanViewModel(
 
     private var looking: Job? = null // why: a newer look, or a move, replaces the older one
 
-    private var searching: Job? = null // why: another age, or a move, replaces the older search
-
     private val memories = mutableMapOf<WhatsApp, Memory>()
+
+    init {
+        // The look goes on in the app, so the screen only shows what it says
+        viewModelScope.launch {
+            search.state.collect { now ->
+                _state.update { it.copy(junk = now.junk, search = now.steps, isSearchStopped = now.isStopped) }
+            }
+        }
+    }
 
     /**
      * WhatsApp changes the files all the time, so this runs each time a screen is shown. What is known is on the
@@ -90,29 +98,17 @@ class CleanViewModel(
             )
         }
 
-    /** Looks at the old photos that it does not know yet, or [again] at all. What it finds is on the screen at once. */
+    /** Looks at the old files that it does not know yet, or [again] at all. What it finds is on the screen at once. */
     fun findJunk(again: Boolean = false) {
         if (state.value.moving != null || state.value.stage != Stage.READY) return
-        searching?.cancel()
         _state.update { it.copy(isSearchStopped = false) }
-        searching =
-            viewModelScope.launch {
-                val (app, files, before) = state.value.run { Triple(app, files, before) }
-                val videos = state.value.junkVideos
-                val memory = memoryOf(app)
-                if (again) finder.forget(files, memory)
-
-                fun show(search: Steps?) =
-                    finder.known(files, memory).let { known ->
-                        _state.update { it.copy(junk = known, search = search) }
-                    }
-                try {
-                    finder.look(files.filter { it.changed in 1..<before }, memory, ::show, videos)
-                } finally {
-                    show(null)
-                    withContext(NonCancellable + io) { memory.save() }
-                }
-            }
+        viewModelScope.launch {
+            val (app, files, before) = state.value.run { Triple(app, files, before) }
+            val videos = state.value.junkVideos
+            val memory = memoryOf(app)
+            if (again) finder.forget(files, memory)
+            search.start(files, memory, before, videos)
+        }
         if (again) look()
     }
 
@@ -124,14 +120,11 @@ class CleanViewModel(
     }
 
     /** What was found until now stays. */
-    fun stopSearch() {
-        searching?.cancel()
-        _state.update { it.copy(isSearchStopped = true) }
-    }
+    fun stopSearch() = search.stop()
 
     fun choose(app: WhatsApp) {
         if (app == state.value.app || state.value.moving != null) return
-        searching?.cancel()
+        search.cancel()
         looking?.cancel()
         looking = null
         _state.update { it.startingWith(app).copy(moved = null) }
@@ -190,7 +183,7 @@ class CleanViewModel(
         work: suspend (Bin, GoOn) -> Moved,
     ) {
         if (total == 0 || state.value.moving != null) return
-        searching?.cancel()
+        search.cancel()
         looking?.cancel()
         looking = null
         _state.update { it.copy(moving = Steps(0, total), isDeleting = to == Target.GONE) }

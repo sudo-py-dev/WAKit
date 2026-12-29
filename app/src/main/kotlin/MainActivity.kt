@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
     private val clean by viewModels<CleanViewModel> {
         viewModelFactory {
             initializer {
-                CleanViewModel(app.folders, usualWhatsApp(), finder = app.junkFinder) {
+                CleanViewModel(app.folders, usualWhatsApp(), finder = app.junkFinder, search = app.junkSearch) {
                     Memory(app.noBackupFilesDir.resolve("clean/${it.name}"))
                 }
             }
@@ -48,6 +48,9 @@ class MainActivity : ComponentActivity() {
 
     /** Set when something outside asked for the split screen. The screen takes it once. */
     private var showSplit by mutableStateOf(false) // why: comes from Android, not from a press
+
+    /** Set when the notification of the look for junk was pressed. */
+    private var showClean by mutableStateOf(false) // why: the same
 
     /** Telegram stickers that came in through Share. The screen takes them once. */
     private var sharedStickers by mutableStateOf<List<Uri>>(emptyList()) // why: comes from Android
@@ -68,6 +71,8 @@ class MainActivity : ComponentActivity() {
                 this,
                 showSplit,
                 { showSplit = false },
+                showClean,
+                { showClean = false },
                 sharedStickers,
             ) {
                 sharedStickers = emptyList()
@@ -104,6 +109,7 @@ class MainActivity : ComponentActivity() {
     private fun receive(intent: Intent) {
         when (intent.action) {
             SHOW_SPLIT -> showSplit = true
+            SHOW_CLEAN -> showClean = true
             Intent.ACTION_SEND -> {
                 val file = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
                 if (intent.type?.startsWith("video/") == true && intent.type != "video/webm") {
@@ -124,5 +130,6 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val SHOW_SPLIT = "com.wakit.app.SHOW_SPLIT"
+        const val SHOW_CLEAN = "com.wakit.app.SHOW_CLEAN"
     }
 }
