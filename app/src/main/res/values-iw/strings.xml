@@ -115,7 +115,10 @@
     <string name="look_at_videos">לבדוק גם סרטונים</string>
     <string name="looking_for_junk">מחפשים זבל</string>
     <string name="junk_progress">%1$d מתוך %2$d</string>
-    <string name="junk_looked">נבדקו %1$d קבצים. הם מחכים בניקוי.</string>
+    <plurals name="junk_looked">
+        <item quantity="one">נבדק קובץ %1$d. הוא מחכה בניקוי.</item>
+        <item quantity="other">נבדקו %1$d קבצים. הם מחכים בניקוי.</item>
+    </plurals>
     <string name="look_at_videos_about">התמונה הראשונה, האמצעית והאחרונה של כל סרטון. שתיים משלוש צריכות להסכים לפני שזה נחשב לפח.</string>
     <string name="open_elsewhere">פתיחה באפליקציה אחרת</string>
     <string name="nothing_to_preview">אין תצוגה לקובץ מהסוג הזה כאן. פתחו אותו כדי לראות.</string>

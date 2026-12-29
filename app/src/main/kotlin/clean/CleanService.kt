@@ -65,7 +65,7 @@ class CleanService : Service() {
         val state = app.junkSearch.state.value
         if (!app.isVisible && state.junk.isNotEmpty()) {
             val looked = state.junk.size
-            result(getString(R.string.junk_looked, looked))
+            result(resources.getQuantityString(R.plurals.junk_looked, looked, looked))
         }
         stopSelf(startId) // a newer start goes on
     }

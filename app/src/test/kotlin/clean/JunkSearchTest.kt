@@ -2,6 +2,7 @@ package com.wakit.app.clean
 
 import androidx.core.graphics.createBitmap
 import com.wakit.app.work.Steps
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -16,6 +17,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /** The look lives in the app, so a screen that goes away does not take it with it. */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class JunkSearchTest {
