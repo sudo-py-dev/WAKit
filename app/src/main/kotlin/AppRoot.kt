@@ -81,11 +81,14 @@ fun AppRoot(
     // A "no" is a normal answer: the work goes on, only without a message at the end
     val askToNotify = rememberLauncherForActivityResult(RequestPermission()) {}
 
-    fun notifyIfAllowed() {
-        val isNew = Build.VERSION.SDK_INT >= 33
-        if (isNew && !split.isReady && !activity.isAllowed(Manifest.permission.POST_NOTIFICATIONS)) {
+    fun askToNotifyIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33 && !activity.isAllowed(Manifest.permission.POST_NOTIFICATIONS)) {
             askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+
+    fun notifyIfAllowed() {
+        if (!split.isReady) askToNotifyIfNeeded()
     }
 
     val send =
@@ -154,7 +157,8 @@ fun AppRoot(
                         frame = { uri, atMs -> app.videos.frame(uri, atMs, FRAME_PX)?.asImageBitmap() },
                     ),
                 statusActions = statusActions(app, models.status, status, activity, stack, say),
-                cleanActions = cleanActions(app, models.clean, clean, activity, stack, say),
+                cleanActions =
+                    cleanActions(app, models.clean, clean, activity, stack, say, askToNotify = ::askToNotifyIfNeeded),
                 settingsActions =
                     SettingsActions(
                         onAppearance = app.settings::setAppearance,

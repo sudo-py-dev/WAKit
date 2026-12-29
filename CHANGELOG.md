@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.7
+
+- WAKit asks for notifications when a look for junk starts, so the progress shows. Before, a phone that never said yes showed nothing at all.
+
 ## 1.0.6
 
 - The look for junk goes on in the background: a notification says how many files it has looked at, with Stop, and it keeps going when the app is closed.

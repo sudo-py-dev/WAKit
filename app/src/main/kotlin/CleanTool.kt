@@ -27,6 +27,7 @@ fun cleanActions(
     activity: MainActivity,
     stack: ScreenStack,
     say: Say,
+    askToNotify: () -> Unit = {},
 ): CleanActions {
     val scope = rememberCoroutineScope()
     val feel = rememberFeel()
@@ -59,7 +60,11 @@ fun cleanActions(
         onMoveToBin = model::moveToBin,
         onRestore = model::restoreChosen,
         onDeleteForever = model::deleteForever,
-        onFindJunk = model::findJunk,
+        onFindJunk = { again ->
+            // Without the permission Android keeps the progress of the look to itself
+            askToNotify()
+            model.findJunk(again)
+        },
         onStopMoving = model::stopMoving,
         onStopSearch = model::stopSearch,
         onMonths = app.settings::setJunkMonths,
