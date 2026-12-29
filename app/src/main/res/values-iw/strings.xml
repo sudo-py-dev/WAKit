@@ -310,9 +310,9 @@
         <item quantity="other">%d סטיקרים</item>
     </plurals>
     <plurals name="stickers_missing">
-        <item quantity="one">חסרה עוד תמונה אחת. WhatsApp מקבל חבילות של 3 עד 30.</item>
-        <item quantity="two">חסרות עוד %d תמונות. WhatsApp מקבל חבילות של 3 עד 30.</item>
-        <item quantity="other">חסרות עוד %d תמונות. WhatsApp מקבל חבילות של 3 עד 30.</item>
+        <item quantity="one">חסר עוד סטיקר אחד. WhatsApp מקבל חבילות של 3 עד 30.</item>
+        <item quantity="two">חסרים עוד %d סטיקרים. WhatsApp מקבל חבילות של 3 עד 30.</item>
+        <item quantity="other">חסרים עוד %d סטיקרים. WhatsApp מקבל חבילות של 3 עד 30.</item>
     </plurals>
     <plurals name="photos_broken">
         <item quantity="one">לא ניתן לפתוח תמונה אחת</item>

@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -131,9 +133,17 @@ private fun PackButtons(
                 Modifier.padding(bottom = Space.s),
                 textAlign = TextAlign.Center,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                MainButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos, Modifier.weight(1f))
-                SideButton(R.drawable.ic_send, telegram, actions.onTelegram, Modifier.weight(1f))
+            Row(
+                Modifier.height(Size.mainButton),
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
+                MainButton(
+                    R.drawable.ic_add_photo_alternate,
+                    photos,
+                    actions.onPhotos,
+                    Modifier.weight(1f).fillMaxHeight(),
+                )
+                SideButton(R.drawable.ic_send, telegram, actions.onTelegram, Modifier.weight(1f).fillMaxHeight())
             }
         }
         else -> {

@@ -296,8 +296,8 @@
         <item quantity="other">%d stickers</item>
     </plurals>
     <plurals name="stickers_missing">
-        <item quantity="one">%d more photo is needed. WhatsApp takes packs of 3 to 30.</item>
-        <item quantity="other">%d more photos are needed. WhatsApp takes packs of 3 to 30.</item>
+        <item quantity="one">%d more sticker is needed. WhatsApp takes packs of 3 to 30.</item>
+        <item quantity="other">%d more stickers are needed. WhatsApp takes packs of 3 to 30.</item>
     </plurals>
     <plurals name="photos_broken">
         <item quantity="one">%d photo could not be opened</item>
