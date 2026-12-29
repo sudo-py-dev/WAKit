@@ -15,8 +15,8 @@ android {
         applicationId = "com.wakit.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.0.4"
+        versionCode = 15
+        versionName = "1.0.5"
         // Phones, and the few computers with Android. The rest only makes the app bigger
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         buildConfigField("String", "LANGUAGES", "\"${languages.joinToString(",")}\"")

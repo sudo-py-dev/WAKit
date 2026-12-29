@@ -64,24 +64,44 @@ class JunkFinder(
             eye().use { eye ->
                 onStep(Steps(all.size - new.size, all.size))
                 new.chunked(AT_A_TIME).fold(all.size - new.size) { before, some ->
-                    val marks = coroutineScope { some.map { async { markOf(it, eye) } }.awaitAll() }
+                    // The pictures are read side by side, which is the slow part. The model is asked one at a time:
+                    // it holds one set of buffers, and two questions at once fill them twice.
+                    val reads = coroutineScope { some.map { async { readFor(it) } }.awaitAll() }
                     // One that cannot be opened is never called junk, and is tried again next time
-                    some.zip(marks).forEach { (file, mark) -> if (mark != null) memory.prints[file.lookKey] = mark }
+                    some.zip(reads).forEach { (file, read) ->
+                        markOf(read, eye)?.let { memory.prints[file.lookKey] = it }
+                    }
                     (before + some.size).also { onStep(Steps(it, all.size)) }
                 }
             }
         }
     }
 
-    /** What to keep for [file], or null when it could not be looked at now. */
+    /** What is on the file, read without the model, so the slow part can go side by side. */
+    private sealed interface Read {
+        class Picture(val picture: Bitmap) : Read
+
+        class Frames(val pictures: List<Bitmap>) : Read
+
+        /** Not now: still being written, broken, or no access any more. */
+        data object Broken : Read
+    }
+
+    private fun readFor(file: WhatsAppFile): Read =
+        if (file.isVideoToLookAt) {
+            frames(file).takeIf { it.isNotEmpty() }?.let { Read.Frames(it) } ?: Read.Broken
+        } else {
+            read(file)?.let { Read.Picture(it) } ?: Read.Broken
+        }
+
+    /** What to keep for [read], or null when it could not be looked at now. */
     private fun markOf(
-        file: WhatsAppFile,
+        read: Read,
         eye: Eye,
     ): String? =
-        if (file.isVideoToLookAt) {
-            val pictures = frames(file)
-            if (pictures.isEmpty()) null else videoJunk(pictures.map { eye.look(it) })?.name ?: FINE
-        } else {
-            read(file)?.let { eye.look(it)?.name ?: FINE }
+        when (read) {
+            Read.Broken -> null
+            is Read.Picture -> eye.look(read.picture)?.name ?: FINE
+            is Read.Frames -> videoJunk(read.pictures.map { eye.look(it) })?.name ?: FINE
         }
 }

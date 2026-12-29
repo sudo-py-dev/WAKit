@@ -48,6 +48,8 @@ class JunkModel(
     private val question = room(LOOK_PX * LOOK_PX * 3)
     private val answer = room(ANSWERS.size)
 
+    /** One question at a time: the buffers belong to this one model, and two at once fill them twice. */
+    @Synchronized
     override fun look(photo: Bitmap): Junk? {
         val dots = photo.dots()
         question.clear()

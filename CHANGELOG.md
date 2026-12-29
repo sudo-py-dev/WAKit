@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.5
+
+- The clean screen no longer closes by itself: the model was asked about several pictures at once, and it holds one set of buffers. It is asked one at a time now.
+
 ## 1.0.4
 
 - Every file in the cleaner has a preview button: a photo shows big, a video plays, a voice note plays, a PDF shows its first page, and a text shows its start. Anything else opens in another app.
