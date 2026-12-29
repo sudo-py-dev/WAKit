@@ -54,28 +54,6 @@ import com.wakit.app.ui.theme.Space
 import kotlinx.coroutines.delay
 import java.io.IOException
 
-/** How a file can be looked at without leaving the app. */
-internal enum class PreviewKind { PICTURE, VIDEO, SOUND, PAGE, TEXT, OTHER }
-
-private val TEXT_ENDINGS =
-    listOf(".txt", ".log", ".csv", ".json", ".xml", ".md", ".html", ".htm", ".ini", ".vcf")
-
-internal fun previewKindOf(
-    mime: String,
-    name: String,
-): PreviewKind =
-    when {
-        mime.startsWith("image/") -> PreviewKind.PICTURE
-        mime.startsWith("video/") -> PreviewKind.VIDEO
-        mime.startsWith("audio/") -> PreviewKind.SOUND
-        mime == "application/pdf" || name.endsWith(".pdf", ignoreCase = true) -> PreviewKind.PAGE
-        mime.startsWith("text/") -> PreviewKind.TEXT
-        TEXT_ENDINGS.any { name.endsWith(it, ignoreCase = true) } -> PreviewKind.TEXT
-        else -> PreviewKind.OTHER
-    }
-
-internal val WhatsAppFile.previewKind get() = previewKindOf(mime, name)
-
 /** The small round press on a file that shows it big. */
 @Composable
 internal fun PreviewButton(
@@ -146,7 +124,7 @@ private fun PreviewBody(
 /** What this kind of file is, when the app has no way to draw it. */
 @Composable
 private fun NotShown(file: WhatsAppFile) {
-    Column(Arrangement.spacedBy(Space.m), Alignment.CenterHorizontally) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.m), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
             painterResource(file.kind.icon),
             null,
@@ -238,7 +216,10 @@ private fun SoundPlayer(file: WhatsAppFile) {
         isBroken -> NotShown(file)
         !isReady -> CircularProgressIndicator()
         else ->
-            Column(Arrangement.spacedBy(Space.m), Alignment.CenterHorizontally) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Space.m),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Icon(
                     painterResource(R.drawable.ic_mic),
                     null,

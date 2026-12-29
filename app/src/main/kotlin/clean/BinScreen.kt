@@ -24,6 +24,12 @@ fun BinScreen(
     onClose: () -> Unit,
 ) {
     var isAsking by rememberSaveable { mutableStateOf(false) } // why: Compose keeps the open dialog in here
+    var previewing by rememberSaveable { mutableStateOf<String?>(null) } // why: Compose keeps the open file in here
+    val shown = state.bin.firstOrNull { it.file.id == previewing }?.file
+    if (shown != null) {
+        FilePreview(shown, actions, onClose = { previewing = null })
+        return
+    }
     val now = remember(state.bin) { System.currentTimeMillis() }
     val days = remember(state.bin) { state.bin.associate { it.file.id to it.daysLeft(now).toInt() } }
     val chosen = days.keys.intersect(state.chosen)
@@ -45,7 +51,7 @@ fun BinScreen(
         if (state.bin.isEmpty()) {
             Message(R.drawable.ic_delete, stringResource(R.string.bin_empty), modifier)
         } else {
-            BinList(state, days, actions, modifier)
+            BinList(state, days, actions, modifier) { previewing = it.id }
         }
     }
     if (isAsking) {
@@ -78,6 +84,7 @@ private fun BinList(
     days: Map<String, Int>,
     actions: CleanActions,
     modifier: Modifier,
+    onPreview: (WhatsAppFile) -> Unit,
 ) = FileList(
     state.bin.map {
         it.file
@@ -87,6 +94,7 @@ private fun BinList(
     state,
     actions,
     modifier,
+    onPreview,
 ) { file ->
     days[file.id]?.let { pluralStringResource(R.plurals.days_left, it, it) }
 }
