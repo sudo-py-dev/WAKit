@@ -56,7 +56,7 @@ class ToolPicturesTest(
             copies = listOf(files.take(3), files.drop(5).take(2)),
             bin = files.takeLast(4).map { BinFile(it, System.currentTimeMillis() - 100_000_000) },
         )
-    private val cleanActions = CleanActions(picture = { sampleFrame(it.size / 100) })
+    private val cleanActions = CleanActions(picture = { file, _ -> sampleFrame(file.size / 100) })
 
     private fun status(
         name: String,
@@ -122,6 +122,16 @@ class ToolPicturesTest(
     @Test fun oldAds() = shelf("files-7-ads", Shelf.OLD_CARDS, junk)
 
     @Test fun oldStickers() = shelf("files-8-stickers", Shelf.OLD_STICKERS, junk)
+
+    @Test fun previewOfADocument() =
+        draw(
+            "clean-9-preview-document",
+        ) { FilePreview(files.first { it.kind == Kind.DOCUMENTS }, cleanActions) {} }
+
+    @Test fun previewOfAPhoto() =
+        draw(
+            "clean-10-preview-photo",
+        ) { FilePreview(files.first { it.kind == Kind.PHOTOS }, cleanActions) {} }
 
     @Test fun crash() =
         draw(
