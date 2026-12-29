@@ -80,16 +80,18 @@ fun convertTelegram(
         TelegramKind.ARCHIVE -> throw IOException("A zip, not a sticker")
         TelegramKind.OTHER -> throw IOException("Not a sticker")
         TelegramKind.STILL -> Converted(outName, still(files, uri), isMoving = false)
-        TelegramKind.MOVING -> Converted(outName, moving(files, uri, name), isMoving = true)
-        TelegramKind.LOTTIE -> Converted(outName, drawing(files, uri), isMoving = true)
+        TelegramKind.MOVING -> moving(files, uri, name, outName)
+        TelegramKind.LOTTIE -> drawing(files, uri, outName)
     }
 }
 
 private fun still(
     files: ContentResolver,
     uri: Uri,
-): ByteArray {
-    val photo = readPhoto(ImageDecoder.createSource(files, uri), toDraw = true) { it }
+): ByteArray = stillPage(readPhoto(ImageDecoder.createSource(files, uri), toDraw = true) { it })
+
+/** As sharp as WhatsApp's 100 KB allows. */
+private fun stillPage(photo: Bitmap): ByteArray {
     val picture = photo.onStickerPage()
     return (90 downTo 10 step 10)
         .asSequence()
@@ -97,13 +99,25 @@ private fun still(
         .firstOrNull { it.size <= MOST_STICKER_BYTES } ?: throw IOException("Too big for WhatsApp")
 }
 
+/** One picture is not a moving sticker, and WhatsApp refuses a still file in a moving pack. */
+private fun ready(
+    outName: String,
+    pictures: List<Bitmap>,
+): Converted {
+    if (pictures.size <= 1) {
+        return Converted(outName, stillPage(pictures.firstOrNull() ?: throw IOException("No pictures")), false)
+    }
+    return Converted(outName, shrinkToWhatsApp(pictures), true)
+}
+
 private fun moving(
     files: ContentResolver,
     uri: Uri,
     name: String,
-): ByteArray {
+    outName: String,
+): Converted {
     val pictures = if (name.endsWith(".gif", true)) gifPictures(files, uri) else webmPictures(files, uri)
-    return shrinkToWhatsApp(pictures)
+    return ready(outName, pictures)
 }
 
 /** Less sharp first, then fewer pictures, until WhatsApp takes the size. */
@@ -125,9 +139,10 @@ internal fun shrinkToWhatsApp(pictures: List<Bitmap>): ByteArray {
 private fun drawing(
     files: ContentResolver,
     uri: Uri,
-): ByteArray {
+    outName: String,
+): Converted {
     val json = files.openInputStream(uri)?.use(::tgsJson) ?: throw IOException("Cannot open")
-    return shrinkToWhatsApp(drawingPictures(json))
+    return ready(outName, drawingPictures(json))
 }
 
 /** What the phone calls the file, or the last part of its address. */
