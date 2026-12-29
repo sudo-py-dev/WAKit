@@ -2,7 +2,8 @@
 
 ## 1.0.6
 
-- Telegram stickers: a .tgs drawing becomes a moving sticker now, so every kind Telegram sends can be changed.
+- Telegram stickers are in the Stickers screen now, beside photos: still ones, moving ones, and .tgs drawings, all becoming stickers in a WhatsApp pack.
+- A pack is all still or all moving, as WhatsApp wants, and WAKit now tells WhatsApp which one it is.
 
 ## 1.0.5
 

@@ -111,7 +111,7 @@ fun AppRoot(
     }
 
     LaunchedEffect(sharedStickers) {
-        if (sharedStickers.isNotEmpty()) stack.open(Screen.TELEGRAM)
+        if (sharedStickers.isNotEmpty()) stack.open(Screen.STICKERS)
     }
     LaunchedEffect(showSplit) {
         if (showSplit) {
@@ -159,9 +159,7 @@ fun AppRoot(
                     when (screen) {
                         Screen.CHAT -> ChatTool(app, activity, say, stack::back)
                         Screen.FIT -> FitTool(app, activity, say, stack::back)
-                        Screen.STICKERS -> StickerTool(app, activity, say, stack::back)
-                        Screen.TELEGRAM ->
-                            TelegramTool(app, activity, say, sharedStickers, onStickersShown, stack::back)
+                        Screen.STICKERS -> StickerTool(app, activity, say, sharedStickers, onStickersShown, stack::back)
                         Screen.EXTRA -> ExtraTool(activity, say, stack::back)
                         else -> Unit
                     }

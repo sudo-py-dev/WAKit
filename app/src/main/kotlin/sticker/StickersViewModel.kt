@@ -23,6 +23,8 @@ class StickersViewModel(
     private val store: PackStore,
     private val saved: SavedStateHandle,
     private val io: CoroutineDispatcher,
+    /** A Telegram file, changed into a sticker that is ready. */
+    private val convert: (Uri) -> Converted = { throw IOException("No converter") },
 ) : ViewModel() {
     private val _state = MutableStateFlow(StickersState(openId = saved[PACK]))
     val state = _state.asStateFlow()
@@ -71,6 +73,54 @@ class StickersViewModel(
                     broken > 0 -> StickerResult.Broken(broken)
                     // After a stop the pack may still have room
                     taken.size < photos.size && _state.value.adding?.isStopping != true -> StickerResult.Full
+                    else -> null
+                }
+            _state.update { it.copy(adding = null, result = result) }
+        }
+    }
+
+    /** Into the open pack, or into a new one, each Telegram file turned into a ready sticker. */
+    fun addTelegram(
+        files: List<Uri>,
+        name: String,
+    ) {
+        if (files.isEmpty() || _state.value.adding != null) return
+        _state.update { it.copy(adding = Steps(0, files.size)) }
+        viewModelScope.launch {
+            var target = _state.value.open
+            var broken = 0
+            var mixed = false
+            val taken = files.take(target?.room ?: MOST_STICKERS)
+            for ((number, file) in taken.withIndex()) {
+                if (_state.value.adding?.isStopping == true) break
+                _state.update { it.copy(adding = it.adding?.copy(done = number, total = taken.size)) }
+                val made = trying { convert(file) }
+                if (made == null) {
+                    broken++
+                    continue
+                }
+                val now = target
+                if (now != null && now.stickers.isNotEmpty() && now.isAnimated != made.isMoving) {
+                    mixed = true
+                    break
+                }
+                val added =
+                    trying {
+                        if (now == null) {
+                            store.addReady(null, name, made.bytes, made.isMoving)
+                        } else {
+                            store.addReady(now.id, name, made.bytes, made.isMoving)
+                        }
+                    }
+                if (added == null) broken++
+                if (added != null && now == null) open(added)
+                target = added ?: now
+            }
+            val result =
+                when {
+                    mixed -> StickerResult.Mixed
+                    broken > 0 -> StickerResult.BrokenFiles(broken)
+                    taken.size < files.size && _state.value.adding?.isStopping != true -> StickerResult.Full
                     else -> null
                 }
             _state.update { it.copy(adding = null, result = result) }

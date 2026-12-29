@@ -16,6 +16,9 @@ import java.io.IOException
 
 private val SOURCE = Size(1024, 1024)
 
+/** WhatsApp refuses a pack that mixes still and moving stickers. */
+class MixedKinds : IOException("Mixed")
+
 /**
  * The packs on the phone. The app writes them, and WhatsApp reads them at the same time, so one thing happens after
  * the other. First come the new files, then the list, and only then the old files go.
@@ -89,6 +92,24 @@ class PackStore(
         return keep(
             pack.copy(nextSticker = pack.nextSticker + 1, stickers = pack.stickers + sticker),
             mapOf(sticker.source to photo.toSource(), sticker.file to stickerFile(photo, sticker.look)),
+        )
+    }
+
+    /** A sticker that is ready, from a Telegram file: it goes in as it is, with no crop. */
+    @Synchronized
+    fun addReady(
+        packId: String?,
+        name: String,
+        bytes: ByteArray,
+        isMoving: Boolean,
+    ): Pack {
+        val pack = packId?.let { find(it) ?: throw IOException("Gone") } ?: Pack("pack-${now()}", name)
+        if (pack.room == 0) throw IOException("Full")
+        if (pack.stickers.isNotEmpty() && pack.isAnimated != isMoving) throw MixedKinds()
+        val sticker = Sticker(pack.nextSticker)
+        return keep(
+            pack.copy(nextSticker = pack.nextSticker + 1, stickers = pack.stickers + sticker, isAnimated = isMoving),
+            mapOf(sticker.source to bytes, sticker.file to bytes),
         )
     }
 

@@ -20,6 +20,14 @@ sealed interface StickerResult {
         val count: Int,
     ) : StickerResult
 
+    /** So many Telegram files could not be changed. */
+    data class BrokenFiles(
+        val count: Int,
+    ) : StickerResult
+
+    /** The open pack is all still or all moving, and these are the other kind. */
+    data object Mixed : StickerResult
+
     data object Full : StickerResult
 
     /** Nothing stands out in the photo, so the background stays. */

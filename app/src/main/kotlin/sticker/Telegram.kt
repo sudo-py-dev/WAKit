@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import androidx.core.graphics.createBitmap
 import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieDrawable
@@ -104,6 +105,12 @@ private fun drawing(
     val json = files.openInputStream(uri)?.use(::tgsJson) ?: throw IOException("Cannot open")
     return shrinkToWhatsApp(drawingPictures(json))
 }
+
+/** What the phone calls the file, or the last part of its address. */
+internal fun ContentResolver.telegramName(uri: Uri): String =
+    query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+        ?.use { row -> if (row.moveToFirst()) row.getString(0) else null }
+        ?: uri.lastPathSegment.orEmpty()
 
 /** The drawing without its gzip, as Lottie reads it. */
 internal fun tgsJson(packed: InputStream): String = GZIPInputStream(packed).use { it.readBytes().decodeToString() }

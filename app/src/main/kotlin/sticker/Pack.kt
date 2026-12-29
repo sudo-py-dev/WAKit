@@ -29,6 +29,8 @@ data class Pack(
     val version: Int = 1,
     val nextSticker: Int = 1,
     val stickers: List<Sticker> = emptyList(),
+    /** WhatsApp wants a pack to be all still or all moving, never both. */
+    val isAnimated: Boolean = false,
 ) {
     val missing get() = (FEWEST_STICKERS - stickers.size).coerceAtLeast(0)
     val room get() = (MOST_STICKERS - stickers.size).coerceAtLeast(0)
@@ -47,6 +49,7 @@ private fun Pack.toJson() =
         .put("version", version)
         .put("nextSticker", nextSticker)
         .put("stickers", JSONArray(stickers.map { it.toJson() }))
+        .put("animated", isAnimated)
 
 private fun Sticker.toJson() =
     JSONObject()
@@ -67,6 +70,7 @@ private fun JSONObject.toPack() =
     Pack(
         id = getString("id"),
         name = getString("name"),
+        isAnimated = optBoolean("animated"),
         version = getInt("version"),
         nextSticker = getInt("nextSticker"),
         stickers = getJSONArray("stickers").objects().map { it.toSticker() },

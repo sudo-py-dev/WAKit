@@ -152,17 +152,6 @@
     <string name="back_black">Black</string>
     <string name="photo_saved">Saved in Pictures/WAKit</string>
     <string name="video_size">%1$dp</string>
-    <string name="telegram_stickers">Telegram stickers</string>
-    <string name="telegram_stickers_about">Make them fit WhatsApp</string>
-    <string name="telegram_about">Choose stickers from Telegram: still ones (.webp, .png) and moving ones (.webm, .gif, .tgs). Each becomes a WhatsApp sticker, 512 by 512, with its see-through parts kept.</string>
-    <string name="telegram_tgs">A .tgs is a drawing: WAKit draws it here and turns it into a moving sticker.</string>
-    <string name="telegram_choose">Choose stickers</string>
-    <string name="telegram_working">Making stickers</string>
-    <string name="telegram_share">Share the stickers</string>
-    <string name="telegram_saved">Saved in Pictures/WAKit</string>
-    <string name="telegram_still">Still sticker, %1$d KB</string>
-    <string name="telegram_moving">Moving sticker, %1$d KB</string>
-    <string name="telegram_no_share">No app took the stickers.</string>
     <string name="stickers">Stickers</string>
     <string name="stickers_about">From your photos</string>
     <string name="new_pack">New pack</string>
@@ -180,6 +169,8 @@
     <string name="add_to_whatsapp">Add to WhatsApp</string>
     <string name="pack_added">The pack is in WhatsApp now</string>
     <string name="pack_refused">WhatsApp did not take the pack. Delete the last sticker and try again.</string>
+    <string name="add_telegram">Add Telegram stickers</string>
+    <string name="pack_mixed">A pack is all still or all moving. Open another pack for these.</string>
     <string name="pack_full">A pack holds 30 stickers. The rest was not added.</string>
     <string name="crop">Edit sticker</string>
     <string name="shape">Shape</string>
@@ -296,10 +287,6 @@
     <plurals name="delete_forever">
         <item quantity="one">Delete %d file forever?</item>
         <item quantity="other">Delete %d files forever?</item>
-    </plurals>
-        <plurals name="telegram_ready">
-        <item quantity="one">%d sticker is ready</item>
-        <item quantity="other">%d stickers are ready</item>
     </plurals>
     <plurals name="telegram_broken">
         <item quantity="one">%d file could not be changed.</item>

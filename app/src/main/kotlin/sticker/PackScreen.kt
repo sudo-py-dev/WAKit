@@ -131,10 +131,14 @@ private fun PackButtons(
                 textAlign = TextAlign.Center,
             )
             MainButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos)
+            SideButton(R.drawable.ic_swap_horiz, stringResource(R.string.add_telegram), actions.onTelegram)
         }
         else -> {
             MainButton(R.drawable.ic_add, stringResource(R.string.add_to_whatsapp), actions.onAddToWhatsApp)
-            if (pack.room > 0) SideButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos)
+            if (pack.room > 0) {
+                SideButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos)
+                SideButton(R.drawable.ic_swap_horiz, stringResource(R.string.add_telegram), actions.onTelegram)
+            }
         }
     }
 }

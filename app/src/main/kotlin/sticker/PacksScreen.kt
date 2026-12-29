@@ -20,6 +20,7 @@ import com.wakit.app.ui.Page
 import com.wakit.app.ui.Picture
 import com.wakit.app.ui.ProgressLine
 import com.wakit.app.ui.RowCard
+import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Space
 import com.wakit.app.ui.theme.Tone
 import com.wakit.app.work.Steps
@@ -32,6 +33,7 @@ class StickerActions(
     val onBack: () -> Unit = {},
     val onOpen: (Pack) -> Unit = {},
     val onPhotos: () -> Unit = {},
+    val onTelegram: () -> Unit = {},
     val onStop: () -> Unit = {},
     val onAddToWhatsApp: () -> Unit = {},
     val onRename: (String) -> Unit = {},
@@ -68,6 +70,7 @@ private fun PacksScreen(
             AddingPhotos(state.adding, actions.onStop)
         } else {
             MainButton(R.drawable.ic_add_photo_alternate, stringResource(R.string.new_pack), actions.onPhotos)
+            SideButton(R.drawable.ic_swap_horiz, stringResource(R.string.add_telegram), actions.onTelegram)
         }
     },
 ) { modifier ->

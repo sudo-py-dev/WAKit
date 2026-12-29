@@ -59,7 +59,22 @@ class StickerProvider : ContentProvider() {
         }
     }
 
-    private fun Pack.row() = arrayOf<Any>(id, name, PUBLISHER, tray.orEmpty(), "", "", "", "", "", "", "$version", 0, 0)
+    private fun Pack.row() =
+        arrayOf<Any>(
+            id,
+            name,
+            PUBLISHER,
+            tray.orEmpty(),
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "$version",
+            0,
+            if (isAnimated) 1 else 0,
+        )
 
     override fun openFile(
         uri: Uri,
