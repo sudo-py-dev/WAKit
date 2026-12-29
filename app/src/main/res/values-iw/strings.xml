@@ -117,6 +117,7 @@
     <string name="junk_progress">%1$d מתוך %2$d</string>
     <plurals name="junk_looked">
         <item quantity="one">נבדק קובץ %1$d. הוא מחכה בניקוי.</item>
+        <item quantity="two">נבדקו שני קבצים. הם מחכים בניקוי.</item>
         <item quantity="other">נבדקו %1$d קבצים. הם מחכים בניקוי.</item>
     </plurals>
     <string name="look_at_videos_about">התמונה הראשונה, האמצעית והאחרונה של כל סרטון. שתיים משלוש צריכות להסכים לפני שזה נחשב לפח.</string>

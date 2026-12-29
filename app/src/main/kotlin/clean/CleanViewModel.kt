@@ -37,6 +37,9 @@ class CleanViewModel(
 
     private var looking: Job? = null // why: a newer look, or a move, replaces the older one
 
+    /** A stop in the same moment as a start: the start that has not run yet must not run. */
+    private var searchToken = 0
+
     private val memories = mutableMapOf<WhatsApp, Memory>()
 
     init {
@@ -102,12 +105,14 @@ class CleanViewModel(
     fun findJunk(again: Boolean = false) {
         if (state.value.moving != null || state.value.stage != Stage.READY) return
         _state.update { it.copy(isSearchStopped = false) }
+        val token = ++searchToken
         viewModelScope.launch {
             val (app, files, before) = state.value.run { Triple(app, files, before) }
             val videos = state.value.junkVideos
             val memory = memoryOf(app)
             if (again) finder.forget(files, memory)
-            search.start(files, memory, before, videos)
+            // The person pressed Stop while the memory was read: that wins
+            if (token == searchToken) search.start(files, memory, before, videos)
         }
         if (again) look()
     }
@@ -120,10 +125,14 @@ class CleanViewModel(
     }
 
     /** What was found until now stays. */
-    fun stopSearch() = search.stop()
+    fun stopSearch() {
+        searchToken++
+        search.stop()
+    }
 
     fun choose(app: WhatsApp) {
         if (app == state.value.app || state.value.moving != null) return
+        searchToken++
         search.cancel()
         looking?.cancel()
         looking = null
@@ -183,6 +192,7 @@ class CleanViewModel(
         work: suspend (Bin, GoOn) -> Moved,
     ) {
         if (total == 0 || state.value.moving != null) return
+        searchToken++
         search.cancel()
         looking?.cancel()
         looking = null
