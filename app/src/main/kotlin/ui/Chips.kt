@@ -66,8 +66,8 @@ private fun OneChip(
         },
         modifier = modifier.semantics { role = Role.RadioButton },
         shape = ControlShape,
-        color = if (chip.isChosen) colors.secondaryContainer else colors.surfaceVariant,
-        contentColor = if (chip.isChosen) colors.onSecondaryContainer else colors.onSurface,
+        color = if (chip.isChosen) colors.primary else colors.surfaceVariant,
+        contentColor = if (chip.isChosen) colors.onPrimary else colors.onSurface,
     ) {
         BoxWithConstraints {
             Row(

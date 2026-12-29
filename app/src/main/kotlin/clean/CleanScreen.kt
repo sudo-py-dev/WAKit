@@ -145,7 +145,7 @@ private fun Overview(
     },
 ) { modifier ->
     Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
-        SpaceCard(state.files, state.isCounting)
+        SpaceUsed(state.files, state.isCounting)
         Group {
             Shelf.entries.filter { it.kind != null }.forEach { shelf ->
                 val files = remember(state.files) { state.on(shelf) }

@@ -45,7 +45,7 @@ fun statusActions(
         if (!isOpen) scope.launch { say(activity.getString(R.string.share_failed)) }
     }
 
-    WhileShown(stack.top == Screen.STATUS, model::look)
+    WhileShown(stack.top == Screen.STATUS || stack.top == Screen.HOME, model::look)
     LaunchedEffect(state.result) {
         val result = state.result ?: return@LaunchedEffect
         model.onResultShown()

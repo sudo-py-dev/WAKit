@@ -8,21 +8,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
@@ -54,41 +54,42 @@ internal val Kind?.icon get() =
 
 /** How much space is used, and by what. The rows below have the same colors and say the numbers. */
 @Composable
-internal fun SpaceCard(
+internal fun SpaceUsed(
     files: List<WhatsAppFile>,
     isCounting: Boolean,
+) = Column(
+    Modifier.fillMaxWidth().padding(bottom = Space.s).semantics(mergeDescendants = true) {},
+    Arrangement.spacedBy(Space.xs),
+) {
+    val total = remember(files) { files.sumOf { it.size } }
+    Text(size(total), style = MaterialTheme.typography.displayMedium)
+    Text(stringResource(R.string.used_by_whatsapp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(Modifier.padding(vertical = Space.s)) { SpaceBar(files, Size.bigBar) }
+    if (isCounting) LinearProgressIndicator(Modifier.fillMaxWidth())
+    val text = if (isCounting) R.string.counting else R.string.nothing_chosen
+    Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** One piece for each kind of file, as long as the space it takes. */
+@Composable
+internal fun SpaceBar(
+    files: List<WhatsAppFile>,
+    high: Dp,
 ) {
     val sizes =
         remember(files) {
-            Kind.entries.associateWith { kind ->
-                files.filter { it.kind == kind }.sumOf { it.size }
-            }
+            val each = files.groupingBy { it.kind }.fold(0L) { sum, file -> sum + file.size }
+            Kind.entries.associateWith { each[it] ?: 0 }.filterValues { it > 0 }
         }
     val total = sizes.values.sum()
-    Surface(shape = RoundedCornerShape(Corner.card), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(
-            Modifier.fillMaxWidth().padding(Space.l).semantics(mergeDescendants = true) {},
-            Arrangement.spacedBy(Space.xs),
-        ) {
-            Text(size(total), style = MaterialTheme.typography.displaySmall)
-            Text(stringResource(R.string.used_by_whatsapp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(
-                Modifier
-                    .padding(vertical = Space.s)
-                    .fillMaxWidth()
-                    .height(Size.bar)
-                    .clip(RoundedCornerShape(Corner.small))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                Arrangement.spacedBy(Space.hair),
-            ) {
-                sizes.filterValues { it > 0 }.forEach { (kind, bytes) ->
-                    val part = (bytes.toFloat() / total).coerceAtLeast(SMALLEST_PART)
-                    Box(Modifier.weight(part).fillMaxHeight().background(kind.tone.strong))
-                }
-            }
-            if (isCounting) LinearProgressIndicator(Modifier.fillMaxWidth())
-            val text = if (isCounting) R.string.counting else R.string.nothing_chosen
-            Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(Modifier.fillMaxWidth().height(high), Arrangement.spacedBy(Space.hair)) {
+        sizes.forEach { (kind, bytes) ->
+            val part = (bytes.toFloat() / total).coerceAtLeast(SMALLEST_PART)
+            Box(Modifier.weight(part).fillMaxHeight().background(kind.tone.strong, RoundedCornerShape(Corner.small)))
+        }
+        if (sizes.isEmpty()) {
+            val empty = MaterialTheme.colorScheme.surfaceVariant
+            Box(Modifier.fillMaxSize().background(empty, RoundedCornerShape(Corner.small)))
         }
     }
 }

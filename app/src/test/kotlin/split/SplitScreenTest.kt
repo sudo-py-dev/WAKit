@@ -1,5 +1,6 @@
 package com.wakit.app.split
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -10,6 +11,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import com.wakit.app.AppScreens
 import com.wakit.app.Screen
 import com.wakit.app.ScreenStack
@@ -76,6 +79,37 @@ class SplitScreenTest {
         compose.onNodeWithContentDescription("Part 1, 01:00, Ready").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(listOf("cancel"), pressed)
+    }
+
+    @Test
+    fun `a swipe shows the next part, and the deck goes to the part that is made now`() {
+        val state = mutableStateOf(SplitState(sampleJob()))
+        compose.setContent { SplitScreen(Opening.Done, state.value, true, actions) }
+
+        fun middleOf(part: Int) =
+            compose
+                .onNodeWithContentDescription("Part $part, ", substring = true)
+                .fetchSemanticsNode()
+                .boundsInRoot
+                .center.x
+        val front = middleOf(1)
+        compose.onNodeWithContentDescription("Part 1, 01:00").performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        assertEquals(front, middleOf(2), 1f)
+        state.value = SplitState(sampleJob(), setOf(1, 2), Work.Making(3, 0.2f))
+        compose.waitForIdle()
+        assertEquals(front, middleOf(3), 1f)
+    }
+
+    @Test
+    fun `another video can be chosen before and after, but not while it works`() {
+        val state = mutableStateOf(SplitState(sampleJob()))
+        compose.setContent { SplitScreen(Opening.Done, state.value, true, actions) }
+        compose.onNodeWithText("Other video").assertIsDisplayed()
+        state.value = SplitState(sampleJob(), work = Work.Making(1, 0f))
+        compose.onNodeWithText("Other video").assertDoesNotExist()
+        state.value = SplitState(sampleJob(), work = Work.Stopped(Problem.FAILED))
+        compose.onNodeWithText("Other video").assertIsDisplayed()
     }
 
     @Test

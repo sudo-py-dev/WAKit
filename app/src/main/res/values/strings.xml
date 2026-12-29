@@ -13,6 +13,9 @@
     <string name="last_video_not_ready">Not finished yet</string>
     <string name="choose_video">Choose a video</string>
     <string name="choose_another">Choose another video</string>
+    <string name="other_video">Other video</string>
+    <!-- The length and the sharpness of a video: 03:25 · 1080p -->
+    <string name="video_facts">%1$s · %2$dp</string>
     <string name="opening_video">Opening the video</string>
     <string name="no_video">Choose a long video. It becomes parts that fit your status.</string>
     <string name="part_length">Length of each part</string>
@@ -163,7 +166,6 @@
     <string name="back_white">White</string>
     <string name="back_black">Black</string>
     <string name="photo_saved">Saved in Pictures/WAKit</string>
-    <string name="video_size">%1$dp</string>
     <string name="stickers">Stickers</string>
     <string name="stickers_about">From your photos</string>
     <string name="new_pack">New pack</string>
@@ -239,6 +241,10 @@
     <plurals name="months">
         <item quantity="one">%d month</item>
         <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="not_saved_yet">
+        <item quantity="one">%d not saved yet</item>
+        <item quantity="other">%d not saved yet</item>
     </plurals>
     <plurals name="parts">
         <item quantity="one">%d part</item>

@@ -19,7 +19,7 @@ fun SwitchRow(
     about: String,
     isOn: Boolean,
     onTurn: (Boolean) -> Unit,
-    tone: Tone = Tone.BLUE,
+    tone: Tone = Tone.PLAIN,
     isInGroup: Boolean = false,
     below: @Composable () -> Unit = {},
 ) {

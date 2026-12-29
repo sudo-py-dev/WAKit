@@ -21,12 +21,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.R
+import com.wakit.app.ui.BIG_TEXT
 import com.wakit.app.ui.Beside
 import com.wakit.app.ui.Centered
 import com.wakit.app.ui.DeleteDialog
@@ -60,6 +62,8 @@ fun FilesScreen(
         FilePreview(shown, actions, onClose = { previewing = null })
         return
     }
+    // Big words over the buttons would leave no room for the files, so they are above the files then
+    val isBigText = LocalDensity.current.fontScale >= BIG_TEXT
     ChoosePage(
         title = stringResource(shelf.title),
         chosen = chosen.size,
@@ -70,12 +74,14 @@ fun FilesScreen(
                 state.moving != null ->
                     MovingLine(state.moving, actions, if (state.isDeleting) R.string.deleting else R.string.moving)
                 chosen.isNotEmpty() -> {
-                    Text(
-                        stringResource(R.string.gone_from_chat),
-                        Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
+                    if (!isBigText) {
+                        Text(
+                            stringResource(R.string.gone_from_chat),
+                            Modifier.fillMaxWidth(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     val count = pluralStringResource(R.plurals.delete_count, chosen.size, chosen.size)
                     Beside(
                         { SideButton(R.drawable.ic_delete_forever, count, { isAsking = true }, it) },
@@ -99,6 +105,7 @@ fun FilesScreen(
             else -> {
                 val hint =
                     when {
+                        isBigText && chosen.isNotEmpty() -> R.string.gone_from_chat
                         shelf == Shelf.COPIES -> R.string.copies_hint
                         shelf == Shelf.STICKERS || shelf == Shelf.OLD_STICKERS -> R.string.sticker_files_hint
                         shelf.junk != null -> R.string.junk_hint
@@ -169,7 +176,7 @@ internal fun ChooseAll(
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(Corner.control))
+                .clip(RoundedCornerShape(Corner.picture))
                 .triStateToggleable(mark, state.moving == null, Role.Checkbox) {
                     actions.onChooseOnly(if (isAll) emptySet() else all)
                 }.heightIn(min = Size.touchMin)

@@ -36,6 +36,7 @@ import com.wakit.app.status.StatusState
 import com.wakit.app.status.StatusViewer
 import com.wakit.app.status.sampleStatuses
 import com.wakit.app.ui.theme.OnPicture
+import com.wakit.app.ui.theme.OnStage
 import com.wakit.app.work.Steps
 import org.junit.Test
 import java.util.Locale
@@ -86,11 +87,11 @@ class ToolPicturesTest(
     @Test fun oneStatus() =
         draw(
             "status-6-one",
-        ) { StatusViewer(statuses, statuses[1].link, false, statusActions, {}) {} }
+        ) { OnStage { StatusViewer(statuses, statuses[1].link, false, statusActions, {}) {} } }
 
     @Test fun oneSaved() =
         draw("status-7-one-saved") {
-            StatusViewer(statuses, statuses[2].link, false, statusActions, {}) {}
+            OnStage { StatusViewer(statuses, statuses[2].link, false, statusActions, {}) {} }
         }
 
     @Test fun cleanUp() = draw("clean-1") { CleanScreen(cleaning, both, cleanActions) }

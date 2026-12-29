@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.R
+import com.wakit.app.ui.Beside
 import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.theme.Space
@@ -76,7 +77,14 @@ private fun Ready(
                 stringResource(R.string.send_group, group.first, group.last)
             }
         MainButton(R.drawable.ic_send, text, actions.onSend)
-        if (!job.saved) SideButton(R.drawable.ic_download, stringResource(R.string.save_to_gallery), actions.onSave)
+        if (job.saved) {
+            OtherVideo(actions)
+        } else {
+            Beside(
+                { SideButton(R.drawable.ic_download, stringResource(R.string.save), actions.onSave, it) },
+                { OtherVideo(actions, it) },
+            )
+        }
     } else {
         MainButton(
             R.drawable.ic_download,
@@ -84,8 +92,15 @@ private fun Ready(
             actions.onSave,
             enabled = !job.saved,
         )
+        OtherVideo(actions)
     }
 }
+
+@Composable
+private fun OtherVideo(
+    actions: SplitActions,
+    modifier: Modifier = Modifier,
+) = SideButton(R.drawable.ic_video_library, stringResource(R.string.other_video), actions.onChoose, modifier)
 
 @Composable
 private fun Stopped(
@@ -104,7 +119,7 @@ private fun Stopped(
     )
     when (work.problem) {
         Problem.VIDEO_GONE, Problem.NOT_A_VIDEO, Problem.CANNOT_DECODE ->
-            MainButton(R.drawable.ic_video_library, stringResource(R.string.choose_another), actions.onChoose)
+            return MainButton(R.drawable.ic_video_library, stringResource(R.string.choose_another), actions.onChoose)
         Problem.TOO_SHARP -> {
             val lower = if (job.quality == Quality.ORIGINAL) Quality.P1080 else Quality.P720
             MainButton(R.drawable.ic_high_quality, stringResource(R.string.use_quality, stringResource(lower.label)), {
@@ -114,6 +129,7 @@ private fun Stopped(
         }
         else -> MainButton(R.drawable.ic_refresh, stringResource(R.string.try_again), again)
     }
+    OtherVideo(actions)
 }
 
 @Composable

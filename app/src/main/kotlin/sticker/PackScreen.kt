@@ -5,8 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -30,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.R
+import com.wakit.app.ui.Beside
 import com.wakit.app.ui.ControlShape
 import com.wakit.app.ui.DeleteDialog
 import com.wakit.app.ui.IconAction
@@ -109,7 +108,7 @@ private fun StickerTile(
         actions,
         Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(Corner.control))
+            .clip(RoundedCornerShape(Corner.picture))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable { actions.onCrop(sticker) }
             .semantics { contentDescription = name }
@@ -133,26 +132,18 @@ private fun PackButtons(
                 Modifier.padding(bottom = Space.s),
                 textAlign = TextAlign.Center,
             )
-            Row(
-                Modifier.height(Size.mainButton),
-                horizontalArrangement = Arrangement.spacedBy(Space.s),
-            ) {
-                MainButton(
-                    R.drawable.ic_add_photo_alternate,
-                    photos,
-                    actions.onPhotos,
-                    Modifier.weight(1f).fillMaxHeight(),
-                )
-                SideButton(R.drawable.ic_send, telegram, actions.onTelegram, Modifier.weight(1f).fillMaxHeight())
-            }
+            Beside(
+                { MainButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos, it) },
+                { SideButton(R.drawable.ic_send, telegram, actions.onTelegram, it) },
+            )
         }
         else -> {
             MainButton(R.drawable.ic_add, stringResource(R.string.add_to_whatsapp), actions.onAddToWhatsApp)
             if (pack.room > 0) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
-                    SideButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos, Modifier.weight(1f))
-                    SideButton(R.drawable.ic_send, telegram, actions.onTelegram, Modifier.weight(1f))
-                }
+                Beside(
+                    { SideButton(R.drawable.ic_add_photo_alternate, photos, actions.onPhotos, it) },
+                    { SideButton(R.drawable.ic_send, telegram, actions.onTelegram, it) },
+                )
             }
         }
     }

@@ -1,6 +1,12 @@
 package com.wakit.app
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -10,6 +16,7 @@ import com.wakit.app.clean.CleanScreen
 import com.wakit.app.clean.CleanState
 import com.wakit.app.home.HomeActions
 import com.wakit.app.home.HomeScreen
+import com.wakit.app.home.HomeState
 import com.wakit.app.settings.AboutScreen
 import com.wakit.app.settings.REPOSITORY
 import com.wakit.app.settings.Settings
@@ -23,6 +30,7 @@ import com.wakit.app.split.SplitState
 import com.wakit.app.status.StatusActions
 import com.wakit.app.status.StatusScreen
 import com.wakit.app.status.StatusState
+import com.wakit.app.ui.theme.Motion
 
 enum class Screen { HOME, SPLIT, STATUS, CLEAN, CHAT, FIT, STICKERS, EXTRA, SETTINGS, ABOUT }
 
@@ -76,31 +84,43 @@ fun AppScreens(
     onLink: (String) -> Unit,
 ) {
     BackHandler(enabled = stack.canGoBack) { if (stack.top == Screen.SPLIT) splitActions.onBack() else stack.back() }
-    when (stack.top) {
-        Screen.HOME -> {
-            HomeScreen(
-                shown.split,
-                HomeActions(
-                    onSplit = splitActions.onChoose,
-                    onLast = { stack.open(Screen.SPLIT) },
-                    onOpen = stack::open,
-                ),
-            )
-            UpdateNotice(onLink)
+    AnimatedContent(stack.top, transitionSpec = { softly }, label = "screen") { screen ->
+        when (screen) {
+            Screen.HOME -> {
+                val state = HomeState(shown.split, shown.status.new, shown.clean.files)
+                HomeScreen(
+                    state,
+                    HomeActions(
+                        onSplit = splitActions.onChoose,
+                        onLast = { stack.open(Screen.SPLIT) },
+                        onOpen = stack::open,
+                        split = splitActions,
+                        picture = { statusActions.picture(it, false) },
+                    ),
+                )
+                UpdateNotice(onLink)
+            }
+            Screen.SPLIT -> SplitScreen(shown.opening, shown.split, shown.installed.isNotEmpty(), splitActions)
+            Screen.STATUS -> StatusScreen(shown.status, shown.installed, statusActions)
+            Screen.CLEAN -> CleanScreen(shown.clean, shown.installed, cleanActions)
+            Screen.CHAT, Screen.FIT, Screen.STICKERS, Screen.EXTRA -> smallTool(screen)
+            Screen.SETTINGS ->
+                SettingsScreen(
+                    settings = shown.settings,
+                    language = shown.language,
+                    actions = settingsActions,
+                    onBack = stack::back,
+                    onFeedback = { onLink("$REPOSITORY/issues/new/choose") },
+                    onAbout = { stack.open(Screen.ABOUT) },
+                ) { UpdateSettings(onLink) }
+            Screen.ABOUT -> AboutScreen(stack::back, onLink)
         }
-        Screen.SPLIT -> SplitScreen(shown.opening, shown.split, shown.installed.isNotEmpty(), splitActions)
-        Screen.STATUS -> StatusScreen(shown.status, shown.installed, statusActions)
-        Screen.CLEAN -> CleanScreen(shown.clean, shown.installed, cleanActions)
-        Screen.CHAT, Screen.FIT, Screen.STICKERS, Screen.EXTRA -> smallTool(stack.top)
-        Screen.SETTINGS ->
-            SettingsScreen(
-                settings = shown.settings,
-                language = shown.language,
-                actions = settingsActions,
-                onBack = stack::back,
-                onFeedback = { onLink("$REPOSITORY/issues/new/choose") },
-                onAbout = { stack.open(Screen.ABOUT) },
-            ) { UpdateSettings(onLink) }
-        Screen.ABOUT -> AboutScreen(stack::back, onLink)
     }
 }
+
+private const val FROM = 0.96f
+
+/** The new screen comes a little closer while the old one goes. Leaving is faster than coming. */
+private val softly =
+    fadeIn(tween(Motion.SCREEN_MS)) + scaleIn(tween(Motion.SCREEN_MS), FROM) togetherWith
+        fadeOut(tween(Motion.SMALL_MS))

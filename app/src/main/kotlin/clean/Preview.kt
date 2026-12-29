@@ -49,6 +49,7 @@ import com.wakit.app.ui.Picture
 import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.VideoPlayer
 import com.wakit.app.ui.theme.OnPicture
+import com.wakit.app.ui.theme.OnStage
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 import kotlinx.coroutines.delay
@@ -65,15 +66,13 @@ internal fun PreviewButton(
     onClick: () -> Unit,
 ) {
     val name = stringResource(R.string.preview)
-    val look =
-        if (onPicture) {
-            modifier.size(Size.eye).background(OnPicture.back, CircleShape)
-        } else {
-            modifier.size(Size.eye)
-        }
+    // The press is bigger than what is drawn, so the circle belongs to the inside
+    val circle = if (onPicture) Modifier.background(OnPicture.back, CircleShape) else Modifier
     val color = if (onPicture) OnPicture.sign else MaterialTheme.colorScheme.onSurfaceVariant
-    IconButton(onClick, look) {
-        Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.eyeIcon), color)
+    IconButton(onClick, modifier.size(Size.eye)) {
+        Box(circle.size(Size.eye), Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.eyeIcon), color)
+        }
     }
 }
 
@@ -93,26 +92,35 @@ internal fun FilePreview(
         VideoPlayer(file.link, onBroken = { isBroken = true }, onClose = onClose)
         return
     }
-    Page(
-        file.name,
-        onBack = onClose,
-        bottom = {
-            SideButton(
-                R.drawable.ic_open_in_new,
-                stringResource(R.string.open_elsewhere),
-                { actions.onOpenFile(file) },
-            )
-        },
-    ) { modifier ->
-        Column(modifier, Arrangement.spacedBy(Space.m), Alignment.CenterHorizontally) {
-            Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) { PreviewBody(file, actions, isBroken) }
-            Text(
-                listOf(size(file.size), dateOf(file), file.mime).joinToString(" · "),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+    val page = @Composable { PreviewPage(file, actions, isBroken, onClose) }
+    if (file.previewKind == PreviewKind.PICTURE) OnStage(page) else page()
+}
+
+@Composable
+private fun PreviewPage(
+    file: WhatsAppFile,
+    actions: CleanActions,
+    isBroken: Boolean,
+    onClose: () -> Unit,
+) = Page(
+    file.name,
+    onBack = onClose,
+    bottom = {
+        SideButton(
+            R.drawable.ic_open_in_new,
+            stringResource(R.string.open_elsewhere),
+            { actions.onOpenFile(file) },
+        )
+    },
+) { modifier ->
+    Column(modifier, Arrangement.spacedBy(Space.m), Alignment.CenterHorizontally) {
+        Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) { PreviewBody(file, actions, isBroken) }
+        Text(
+            listOf(size(file.size), dateOf(file), file.mime).joinToString(" · "),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 
@@ -303,14 +311,6 @@ private fun readText(
     } catch (_: RuntimeException) {
         null
     }
-
-@Composable
-private fun dateOf(file: WhatsAppFile): String =
-    DateUtils.formatDateTime(
-        LocalContext.current,
-        file.changed,
-        DateUtils.FORMAT_NUMERIC_DATE or DateUtils.FORMAT_SHOW_YEAR,
-    )
 
 private const val PAGE_PX = 1080
 private const val TEXT_BYTES = 8_000

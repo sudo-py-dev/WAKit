@@ -43,7 +43,7 @@ fun SplitScreen(
                 stringResource(R.string.split_video),
                 onBack = actions.onBack,
                 bottom = { SplitButtons(state, hasWhatsApp, actions) },
-            ) { PartsGrid(job, state, actions, it) }
+            ) { PartsView(job, state, actions, it) }
     }
 }
 

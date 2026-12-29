@@ -85,6 +85,26 @@ class CleanViewModelTest {
         }
 
     @Test
+    fun `the first screen says what is known, and reads none of the files`() =
+        runTest(main.thread) {
+            fill()
+            settle()
+            model().look()
+            advanceUntilIdle()
+            tree.opened.clear()
+            tree.listed.clear()
+            val again = model()
+            again.recall()
+            advanceUntilIdle()
+            assertEquals(3, again.state.value.files.size)
+            assertEquals(emptyList<String>(), tree.opened + tree.listed)
+            allowed.clear()
+            again.recall()
+            advanceUntilIdle()
+            assertEquals(0, again.state.value.files.size)
+        }
+
+    @Test
     fun `a new file is found, and only its folder is read`() =
         runTest(main.thread) {
             fill()

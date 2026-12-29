@@ -2,17 +2,12 @@ package com.wakit.app.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,23 +23,6 @@ import androidx.compose.ui.semantics.semantics
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
-
-/** A switch between two or three views with very short names. */
-@Composable
-fun <T> Segments(
-    choices: List<Pair<T, String>>,
-    chosen: T,
-    onChoose: (T) -> Unit,
-) = SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-    choices.forEachIndexed { index, (value, name) ->
-        SegmentedButton(
-            selected = value == chosen,
-            onClick = { onChoose(value) },
-            shape = SegmentedButtonDefaults.itemShape(index, choices.size, ControlShape),
-            modifier = Modifier.heightIn(min = Size.choice),
-        ) { Text(name) }
-    }
-}
 
 /**
  * Shows the choice now, and opens the few others right there. [name] says what is chosen.

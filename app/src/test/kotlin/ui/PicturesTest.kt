@@ -1,9 +1,15 @@
 package com.wakit.app.ui
 
+import android.view.View
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performTouchInput
 import com.wakit.app.R
+import com.wakit.app.clean.sampleFiles
 import com.wakit.app.home.HomeActions
 import com.wakit.app.home.HomeScreen
+import com.wakit.app.home.HomeState
 import com.wakit.app.settings.AboutScreen
 import com.wakit.app.settings.QualityDialog
 import com.wakit.app.settings.Settings
@@ -20,12 +26,16 @@ import com.wakit.app.split.SplitState
 import com.wakit.app.split.VideoSize
 import com.wakit.app.split.Work
 import com.wakit.app.split.sampleJob
+import com.wakit.app.status.sampleStatuses
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 
 class PicturesTest(
     look: Look,
 ) : Pictures(look) {
     private val job = sampleJob()
+    private val homeActions =
+        HomeActions(split = SplitActions(frame = { _, at -> sampleFrame(at) }), picture = { sampleFrame(it.changed) })
 
     private fun split(
         name: String,
@@ -34,15 +44,18 @@ class PicturesTest(
         hasWhatsApp: Boolean = true,
     ) = draw(name) { SplitScreen(opening, state, hasWhatsApp, SplitActions(frame = { _, at -> sampleFrame(at) })) }
 
-    @Test fun homeNew() = draw("home-1-new") { HomeScreen(SplitState(), HomeActions()) }
+    @Test fun homeNew() = draw("home-1-new") { HomeScreen(HomeState(), homeActions) }
 
     @Test fun homeBusy() =
         draw(
             "home-2-busy",
-        ) { HomeScreen(SplitState(job, setOf(1), Work.Making(2, 0.4f)), HomeActions()) }
+        ) { HomeScreen(HomeState(SplitState(job, setOf(1), Work.Making(2, 0.4f)), sampleStatuses(5)), homeActions) }
 
     @Test fun homeReady() =
-        draw("home-3-ready") { HomeScreen(SplitState(job, job.parts.map { it.number }.toSet()), HomeActions()) }
+        draw("home-3-ready") {
+            val last = SplitState(job, job.parts.map { it.number }.toSet())
+            HomeScreen(HomeState(last, sampleStatuses(14), sampleFiles()), homeActions)
+        }
 
     @Test fun splitEmpty() = split("split-1-empty", SplitState())
 
@@ -58,6 +71,23 @@ class PicturesTest(
     }
 
     @Test fun splitWorking() = split("split-5-working", SplitState(job, setOf(1), Work.Making(2, 0.4f)))
+
+    @Test fun swiping() {
+        split("split-10-deck", SplitState(job))
+        val phone = RuntimeEnvironment.getApplication().resources
+        val way = if (phone.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) 1 else -1
+        val first = compose.onNodeWithContentDescription(phone.getString(R.string.part_name, 1, "01:00"))
+        first.performTouchInput {
+            down(center)
+            repeat(5) { moveBy(Offset(way * width / 14f, 0f)) }
+        }
+        save("split-11-deck-swiped")
+        first.performTouchInput { up() }
+        listOf(100L, 900L).forEach {
+            compose.mainClock.advanceTimeBy(it)
+            save("split-12-deck-$it")
+        }
+    }
 
     @Test fun splitFull() =
         split(

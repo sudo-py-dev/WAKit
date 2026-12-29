@@ -33,6 +33,7 @@ fun cleanActions(
     val feel = rememberFeel()
     val openFolder = rememberFolderPicker(app.folders, activity, say, model::look)
     WhileShown(stack.top == Screen.CLEAN, model::look)
+    WhileShown(stack.top == Screen.HOME, model::recall)
     val saved =
         app.settings.state
             .collectAsStateWithLifecycle()

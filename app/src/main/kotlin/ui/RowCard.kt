@@ -40,7 +40,7 @@ fun RowCard(
     about: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tone: Tone = Tone.BLUE,
+    tone: Tone = Tone.PLAIN,
     value: String? = null,
     isInGroup: Boolean = false,
     @DrawableRes end: Int = R.drawable.ic_chevron_right,
