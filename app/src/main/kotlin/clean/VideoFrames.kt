@@ -1,6 +1,6 @@
 package com.wakit.app.clean
 
-import android.content.ContentResolver
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import androidx.core.graphics.scale
@@ -24,7 +24,7 @@ internal val WhatsAppFile.isVideoToLookAt
  * The first picture of a video, the middle one and the last, small enough for the model. Empty when Android cannot
  * read it: a file that is still being written, a broken one, or no access any more. Then the next look tries again.
  */
-fun ContentResolver.videoFrames(file: WhatsAppFile): List<Bitmap> {
+fun Context.videoFrames(file: WhatsAppFile): List<Bitmap> {
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(this, file.link.toUri())

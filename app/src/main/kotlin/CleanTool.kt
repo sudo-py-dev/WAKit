@@ -32,7 +32,10 @@ fun cleanActions(
     val feel = rememberFeel()
     val openFolder = rememberFolderPicker(app.folders, activity, say, model::look)
     WhileShown(stack.top == Screen.CLEAN, model::look)
-    val saved = app.settings.state.collectAsStateWithLifecycle().value
+    val saved =
+        app.settings.state
+            .collectAsStateWithLifecycle()
+            .value
     LaunchedEffect(saved.junkMonths) { model.setMonths(saved.junkMonths) }
     LaunchedEffect(saved.junkVideos) { model.setVideos(saved.junkVideos) }
     LaunchedEffect(state.moved) {
