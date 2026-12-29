@@ -16,8 +16,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 
 /** Asks the way WhatsApp asks. */
 @RunWith(RobolectricTestRunner::class)
@@ -89,6 +91,45 @@ class StickerProviderTest {
         assertThrows(FileNotFoundException::class.java) {
             app.contentResolver.openOutputStream(link("stickers_asset/${full.id}/${full.stickers[0].file}"))
         }
+    }
+
+    @Test
+    fun `a moving pack says it is moving, and a still one does not`() {
+        val moving = app.stickers.addReady(null, "Moving", movingSticker(), isMoving = true)
+        val still = app.stickers.addReady(null, "Still", movingSticker(), isMoving = false)
+        assertEquals("1", rows("metadata/${moving.id}").single()["animated_sticker_pack"])
+        assertEquals("0", rows("metadata/${still.id}").single()["animated_sticker_pack"])
+    }
+
+    @Test
+    fun `a moving sticker cannot be cropped into a still one`() {
+        val moving = app.stickers.addReady(null, "Moving", movingSticker(), isMoving = true)
+        val sticker = moving.stickers.single()
+        assertThrows(IOException::class.java) {
+            app.stickers.crop(moving.id, sticker.id, Look())
+        }
+        // and a still sticker cannot join it either
+        assertThrows(MixedKinds::class.java) {
+            app.stickers.addReady(moving.id, "Moving", movingSticker(), isMoving = false)
+        }
+    }
+
+    /** A small animated WebP, the way the converter makes one. */
+    private fun movingSticker(): ByteArray {
+        val frame = packedPicture()
+        return animatedWebp(listOf(WebpFrame(frame, 67), WebpFrame(frame, 67)), STICKER_PX)
+    }
+
+    private fun packedPicture(): ByteArray {
+        val body = ByteArrayOutputStream()
+        body.write("WEBP".toByteArray())
+        body.write("VP8 ".toByteArray())
+        body.write(byteArrayOf(4, 0, 0, 0, 1, 2, 3, 4))
+        val out = ByteArrayOutputStream()
+        out.write("RIFF".toByteArray())
+        out.write(byteArrayOf(body.size().toByte(), 0, 0, 0))
+        out.write(body.toByteArray())
+        return out.toByteArray()
     }
 
     @Test

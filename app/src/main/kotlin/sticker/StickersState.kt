@@ -28,6 +28,9 @@ sealed interface StickerResult {
     /** The open pack is all still or all moving, and these are the other kind. */
     data object Mixed : StickerResult
 
+    /** A moving sticker cannot be cropped, or the pack would mix the two kinds. */
+    data object Moving : StickerResult
+
     data object Full : StickerResult
 
     /** Nothing stands out in the photo, so the background stays. */

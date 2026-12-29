@@ -29,6 +29,7 @@ import com.wakit.app.sticker.StickersViewModel
 import com.wakit.app.sticker.addPack
 import com.wakit.app.sticker.convertTelegram
 import com.wakit.app.sticker.isRefusal
+import com.wakit.app.sticker.refusalReason
 import com.wakit.app.sticker.telegramName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -83,7 +84,8 @@ fun StickerTool(
         rememberLauncherForActivityResult(StartActivityForResult()) { answer ->
             when {
                 answer.resultCode == Activity.RESULT_OK -> tell(activity.getString(R.string.pack_added), isGood = true)
-                answer.data.isRefusal() -> tell(activity.getString(R.string.pack_refused))
+                answer.data.isRefusal() ->
+                    tell(answer.data.refusalReason() ?: activity.getString(R.string.pack_refused))
             }
         }
     val add =
@@ -148,6 +150,7 @@ private fun MainActivity.textOf(result: StickerResult) =
             resources.getQuantityString(R.plurals.telegram_broken, result.count, result.count)
         StickerResult.Full -> getString(R.string.pack_full)
         StickerResult.Mixed -> getString(R.string.pack_mixed)
+        StickerResult.Moving -> getString(R.string.moving_no_change)
         StickerResult.NotCut -> getString(R.string.background_stays)
         StickerResult.Failed -> getString(R.string.problem_save)
     }

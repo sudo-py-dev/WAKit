@@ -122,6 +122,8 @@ class PackStore(
         cut: Bitmap? = null,
     ) {
         val pack = find(packId) ?: return
+        // A crop makes a still file, and WhatsApp refuses a pack that mixes still and moving
+        if (pack.isAnimated) throw IOException("A moving sticker cannot be changed")
         val old = pack.stickers.find { it.id == stickerId } ?: return
         if (old.look == look) return
         val new = old.copy(look = look, change = old.change + 1)

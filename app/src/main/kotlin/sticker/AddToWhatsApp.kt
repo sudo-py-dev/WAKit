@@ -18,3 +18,6 @@ fun addPack(
 
 /** WhatsApp says why, but only when the pack itself is the problem. */
 fun Intent?.isRefusal() = this?.hasExtra("validation_error") == true
+
+/** WhatsApp's own words about what is wrong with the pack, when it says them. */
+fun Intent?.refusalReason(): String? = getStringExtra("reason")?.trim()?.takeIf { it.isNotEmpty() && isRefusal() }

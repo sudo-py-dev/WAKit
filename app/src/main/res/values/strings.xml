@@ -167,7 +167,8 @@
     <string name="sticker_number">Sticker %1$d</string>
     <string name="add_to_whatsapp">Add to WhatsApp</string>
     <string name="pack_added">The pack is in WhatsApp now</string>
-    <string name="pack_refused">WhatsApp did not take the pack. Delete the last sticker and try again.</string>
+    <string name="moving_no_change">A moving sticker cannot be changed here: WhatsApp takes a pack that is all moving or all still.</string>
+    <string name="pack_refused">WhatsApp did not take the pack. Its own reason appears here when it gives one.</string>
     <string name="telegram">Telegram</string>
     <string name="pack_mixed">A pack is all still or all moving. Open another pack for these.</string>
     <string name="pack_full">A pack holds 30 stickers. The rest was not added.</string>

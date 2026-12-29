@@ -114,8 +114,10 @@ internal fun shrinkToWhatsApp(pictures: List<Bitmap>): ByteArray {
     return tries
         .asSequence()
         .map { (quality, every) ->
-            val kept = pictures.filterIndexed { at, _ -> at % every == 0 }
-            animatedWebp(kept.map { WebpFrame(it.onStickerPage().packed(quality), FRAME_MS * every) }, STICKER_PX)
+            val step = FRAME_MS * every
+            // WhatsApp adds the frames up and refuses more than ten seconds
+            val kept = pictures.filterIndexed { at, _ -> at % every == 0 }.take(MOST_MS / step)
+            animatedWebp(kept.map { WebpFrame(it.onStickerPage().packed(quality), step) }, STICKER_PX)
         }.firstOrNull { it.size <= MOST_ANIMATED_BYTES } ?: throw IOException("Too big for WhatsApp")
 }
 

@@ -163,7 +163,8 @@
     <string name="sticker_number">סטיקר %1$d</string>
     <string name="add_to_whatsapp">הוספה ל‑WhatsApp</string>
     <string name="pack_added">החבילה נמצאת עכשיו ב‑WhatsApp</string>
-    <string name="pack_refused">WhatsApp לא קיבל את החבילה. מוחקים את הסטיקר האחרון ומנסים שוב.</string>
+    <string name="moving_no_change">סטיקר נע לא משתנה כאן: WhatsApp מקבל חבילה שכולה נעים או שכולה קבועים.</string>
+    <string name="pack_refused">WhatsApp לא קיבל את החבילה. הסיבה שלו מופיעה כאן כשהוא נותן אותה.</string>
     <string name="telegram">טלגרם</string>
     <string name="pack_mixed">חפיסה היא כולה סטיקרים קבועים או כולם נעים. לאלה צריך לפתוח חפיסה אחרת.</string>
     <string name="pack_full">בחבילה יש מקום ל‑30 סטיקרים. השאר לא נוספו.</string>
