@@ -65,7 +65,7 @@ class BinTest {
     @Test
     fun `many files go at once, and every one of them comes back`() =
         runTest {
-            List(10) { tree.write("WhatsApp Images/${it % 2}/p$it.jpg", "photo $it") }
+            repeat(10) { tree.write("WhatsApp Images/${it % 2}/p$it.jpg", "photo $it") }
             val before = tree.everything()
             val bin = Bin(tree) { start }
             val (batch, count) = bin.put(tree.scan())
