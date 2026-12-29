@@ -39,7 +39,7 @@ class WakitApp : Application() {
         JunkFinder(
             Dispatchers.IO,
             { contentResolver.photoToLookAt(it) },
-            { contentResolver.videoFrames(it) },
+            { videoFrames(it) },
         ) { JunkModel(assets) }
     }
     val thumbs by lazy { Thumbs(contentResolver, videos::frame) }
