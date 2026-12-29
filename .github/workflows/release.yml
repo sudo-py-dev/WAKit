@@ -24,7 +24,8 @@ jobs:
         run: |
           version=$(sed -nE 's/^ *versionName = "([0-9.]+)"$/\1/p' app/build.gradle.kts)
           mkdir out
-          awk -v title="## $version" '$0 == title { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > out/notes.md
+          awk -v title="## $version" '$0 == title && !found { found = 1; on = 1; next } on && /^## / { exit } on' CHANGELOG.md > out/notes.md
+          if grep -q '^## ' out/notes.md; then echo "notes for $version run into the next version"; exit 1; fi
           grep -q '[^[:space:]]' out/notes.md || { echo "CHANGELOG.md has nothing about $version"; exit 1; }
           cp app/build/outputs/apk/github/release/app-github-release-unsigned.apk out/unsigned.apk
           cp app/build/outputs/mapping/githubRelease/mapping.txt out/mapping.txt

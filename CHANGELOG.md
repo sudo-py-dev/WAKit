@@ -23,17 +23,6 @@
 - A pack follows WhatsApp's own rules before it is offered, and when WhatsApp still says no, the app shows WhatsApp's own reason.
 - Old junk has a new top: how much was found, and one bar for how old it has to be.
 
-## 1.0.8
-
-- A pack now follows WhatsApp's own rules before it is offered: three to thirty stickers, one size, one kind, under the size limits, and a tray picture that fits.
-- When WhatsApp still says no, WAKit shows WhatsApp's own reason instead of a guess.
-- A moving pack is capped at ten seconds, which WhatsApp refuses past.
-
-## 1.0.7
-
-- A Telegram sticker you downloaded can be chosen now, whatever Android calls the file: .webp, .png, .gif, .webm and .tgs.
-- In a pack, Photos and Telegram are the same height, and a pack that is still short says sticker, not photo.
-
 ## 1.0.3
 
 - Update inside the app: press Update, and WAKit gets the new version. Android asks you before it is installed.
