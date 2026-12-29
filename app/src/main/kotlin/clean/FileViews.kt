@@ -55,6 +55,7 @@ internal fun FileGrid(
     actions: CleanActions,
     modifier: Modifier,
     note: @Composable (WhatsAppFile) -> String?,
+    onPreview: (WhatsAppFile) -> Unit,
 ) = LazyVerticalGrid(
     // Bigger text, bigger pictures: so a date stays on one line
     GridCells.Adaptive(Size.tile * LocalDensity.current.fontScale.coerceIn(1f, 1.25f)),
@@ -64,7 +65,7 @@ internal fun FileGrid(
 ) {
     item(span = { GridItemSpan(maxLineSpan) }) { ChooseAll(hint, all, state, actions) }
     items(files, key = { it.id }) { file ->
-        FileTile(file, note(file), file.id in state.chosen, actions) {
+        FileTile(file, note(file), file.id in state.chosen, actions, { onPreview(file) }) {
             if (state.moving == null) actions.onToggle(file.id)
         }
     }
@@ -76,20 +77,28 @@ private fun FileTile(
     note: String?,
     isChosen: Boolean,
     actions: CleanActions,
+    onPreview: () -> Unit,
     onClick: () -> Unit,
 ) = Column {
     val date = dateOf(file)
-    PictureTile(
-        spoken = spoken(file, note),
-        icon = file.kind.icon,
-        isChosen = isChosen,
-        onClick = onClick,
-        onHold = { actions.onOpenFile(file) },
-        holdName = stringResource(R.string.open_file),
-        badge = note,
-        isVideo = file.isVideo,
-        key = file.link,
-    ) { actions.picture(file) }
+    Box {
+        PictureTile(
+            spoken = spoken(file, note),
+            icon = file.kind.icon,
+            isChosen = isChosen,
+            onClick = onClick,
+            onHold = { actions.onOpenFile(file) },
+            holdName = stringResource(R.string.open_file),
+            badge = note,
+            isVideo = file.isVideo,
+            key = file.link,
+        ) { actions.picture(file, false) }
+        PreviewButton(
+            stringResource(R.string.preview_of, file.name),
+            Modifier.align(Alignment.TopStart).padding(Space.xs),
+            onPreview,
+        )
+    }
     Text(size(file.size), style = MaterialTheme.typography.titleSmall)
     Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 }
@@ -104,10 +113,11 @@ internal fun FileList(
     actions: CleanActions,
     modifier: Modifier,
     note: @Composable (WhatsAppFile) -> String?,
+    onPreview: (WhatsAppFile) -> Unit,
 ) = LazyColumn(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
     item { ChooseAll(hint, all, state, actions) }
     items(files, key = { it.id }) { file ->
-        FileRow(file, note(file), file.id in state.chosen, file.id in all, actions) {
+        FileRow(file, note(file), file.id in state.chosen, file.id in all, actions, { onPreview(file) }) {
             if (file.id in all && state.moving == null) actions.onToggle(file.id)
         }
     }
@@ -120,6 +130,7 @@ private fun FileRow(
     isChosen: Boolean,
     canChoose: Boolean,
     actions: CleanActions,
+    onPreview: () -> Unit,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -136,7 +147,11 @@ private fun FileRow(
             },
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(Space.s).clearAndSetSemantics {},
+            Modifier
+                .fillMaxWidth()
+                .padding(Space.s)
+                .padding(end = Size.playSmall + Space.xs)
+                .clearAndSetSemantics {},
             Arrangement.spacedBy(Space.m),
             Alignment.CenterVertically,
         ) {
@@ -157,6 +172,11 @@ private fun FileRow(
             }
             if (canChoose) Checkbox(isChosen, onCheckedChange = null, Modifier.padding(end = Space.s))
         }
+        PreviewButton(
+            stringResource(R.string.preview_of, file.name),
+            Modifier.align(Alignment.CenterEnd).padding(end = Space.xs),
+            onPreview,
+        )
     }
 }
 
@@ -167,7 +187,7 @@ private fun FilePicture(
 ) {
     if (!file.hasPicture) return IconBadge(file.kind.icon, file.kind.tone, Size.thumb)
     Box(Modifier.size(Size.thumb), Alignment.Center) {
-        Picture(file.link, file.kind.icon, Modifier.fillMaxSize()) { actions.picture(file) }
+        Picture(file.link, file.kind.icon, Modifier.fillMaxSize()) { actions.picture(file, false) }
         if (file.isVideo) PlayMark(Modifier.size(Size.icon))
     }
 }

@@ -1,5 +1,9 @@
 # Changes
 
+## 1.0.9
+
+- Every file in the cleaner has a preview button: a photo shows big, a video plays, a voice note plays, a PDF shows its first page, and a text shows its start. Anything else opens in another app.
+
 ## 1.0.8
 
 - A pack now follows WhatsApp's own rules before it is offered: three to thirty stickers, one size, one kind, under the size limits, and a tray picture that fits.

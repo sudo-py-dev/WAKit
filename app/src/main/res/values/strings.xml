@@ -114,6 +114,9 @@
     <string name="copies_hint">The oldest one stays. Tap its copies to choose them.</string>
     <string name="kept">Stays</string>
     <string name="open_file">Open</string>
+    <string name="preview_of">Preview %1$s</string>
+    <string name="open_elsewhere">Open in another app</string>
+    <string name="nothing_to_preview">No preview for this kind of file here. Open it to see it.</string>
     <string name="move_to_bin">Move to bin, %1$s</string>
     <string name="gone_from_chat">These files will not open in their chats any more.</string>
     <string name="empty_bin">Empty bin</string>

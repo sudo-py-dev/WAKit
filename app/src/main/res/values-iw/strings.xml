@@ -111,6 +111,9 @@
     <string name="copies_hint">הקובץ הישן ביותר נשאר. לחיצה על העותקים בוחרת אותם.</string>
     <string name="kept">נשאר</string>
     <string name="open_file">פתיחה</string>
+    <string name="preview_of">תצוגה מקדימה של %1$s</string>
+    <string name="open_elsewhere">פתיחה באפליקציה אחרת</string>
+    <string name="nothing_to_preview">אין תצוגה לקובץ מהסוג הזה כאן. פתחו אותו כדי לראות.</string>
     <string name="move_to_bin">העברה לפח, %1$s</string>
     <string name="gone_from_chat">הקבצים האלה לא ייפתחו יותר בצ׳אטים.</string>
     <string name="empty_bin">ריקון הפח</string>

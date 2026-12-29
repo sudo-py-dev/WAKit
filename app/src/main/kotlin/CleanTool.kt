@@ -15,6 +15,9 @@ import com.wakit.app.share.viewFile
 import com.wakit.app.ui.rememberFeel
 import kotlinx.coroutines.launch
 
+/** A picture big enough for the whole screen. */
+private const val BIG_PX = 1440
+
 /** Connects Clean up with Android: the folder, the message with Undo, and opening a file. */
 @Composable
 fun cleanActions(
@@ -63,7 +66,7 @@ fun cleanActions(
             val isOpen = activity.tryToOpen(viewFile(file.link.toUri(), file.mime))
             if (!isOpen) scope.launch { say(activity.getString(R.string.share_failed)) }
         },
-        picture = { app.thumbs.load(it.link, it.isVideo, SMALL_PX) },
+        picture = { file, isBig -> app.thumbs.load(file.link, file.isVideo, if (isBig) BIG_PX else SMALL_PX) },
     )
 }
 

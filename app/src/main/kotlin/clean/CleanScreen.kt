@@ -48,7 +48,7 @@ class CleanActions(
     val onStopSearch: () -> Unit = {},
     val onMonths: (Int) -> Unit = {},
     val onOpenFile: (WhatsAppFile) -> Unit = {},
-    val picture: suspend (WhatsAppFile) -> ImageBitmap? = { null },
+    val picture: suspend (WhatsAppFile, isBig: Boolean) -> ImageBitmap? = { _, _ -> null },
 )
 
 @get:StringRes

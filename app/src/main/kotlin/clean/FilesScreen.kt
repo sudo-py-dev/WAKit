@@ -13,7 +13,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +50,12 @@ fun FilesScreen(
     val free = remember(files) { if (shelf == Shelf.COPIES) state.extraCopies else files }
     val ids = remember(free) { free.map { it.id }.toSet() }
     val chosen = files.filter { it.id in state.chosen }
+    var previewing by rememberSaveable { mutableStateOf<String?>(null) } // why: Compose keeps it
+    val shown = files.firstOrNull { it.id == previewing }
+    if (shown != null) {
+        FilePreview(shown, actions, onClose = { previewing = null })
+        return
+    }
     ChoosePage(
         title = stringResource(shelf.title),
         chosen = chosen.size,
@@ -84,10 +94,11 @@ fun FilesScreen(
                     }
                 val kept = stringResource(R.string.kept)
                 val note = @Composable { file: WhatsAppFile -> if (file.id in ids) null else kept }
+                val onPreview: (WhatsAppFile) -> Unit = { previewing = it.id }
                 if (shelf.isPictures) {
-                    FileGrid(files, ids, stringResource(hint), state, actions, modifier, note)
+                    FileGrid(files, ids, stringResource(hint), state, actions, modifier, note, onPreview)
                 } else {
-                    FileList(files, ids, stringResource(hint), state, actions, modifier, note)
+                    FileList(files, ids, stringResource(hint), state, actions, modifier, note, onPreview)
                 }
             }
         }
