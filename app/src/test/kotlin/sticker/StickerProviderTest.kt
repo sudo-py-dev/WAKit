@@ -3,6 +3,7 @@ package com.wakit.app.sticker
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import com.wakit.app.WakitApp
 import com.wakit.app.fit.samplePhoto
@@ -16,7 +17,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -114,23 +114,11 @@ class StickerProviderTest {
         }
     }
 
-    /** A small animated WebP, the way the converter makes one. */
-    private fun movingSticker(): ByteArray {
-        val frame = packedPicture()
-        return animatedWebp(listOf(WebpFrame(frame, 67), WebpFrame(frame, 67)), STICKER_PX)
-    }
-
-    private fun packedPicture(): ByteArray {
-        val body = ByteArrayOutputStream()
-        body.write("WEBP".toByteArray())
-        body.write("VP8 ".toByteArray())
-        body.write(byteArrayOf(4, 0, 0, 0, 1, 2, 3, 4))
-        val out = ByteArrayOutputStream()
-        out.write("RIFF".toByteArray())
-        out.write(byteArrayOf(body.size().toByte(), 0, 0, 0))
-        out.write(body.toByteArray())
-        return out.toByteArray()
-    }
+    /** A real animated WebP, made the way the converter makes one. */
+    private fun movingSticker(): ByteArray =
+        shrinkToWhatsApp(
+            List(3) { createBitmap(512, 512).also { page -> page.eraseColor(0x80224466.toInt()) } },
+        )
 
     @Test
     fun `only WhatsApp has the permission`() {

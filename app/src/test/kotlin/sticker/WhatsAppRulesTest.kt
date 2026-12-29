@@ -99,14 +99,20 @@ class WhatsAppRulesTest {
         return out
     }
 
-    private fun read24(bytes: ByteArray, at: Int): Int {
+    private fun read24(
+        bytes: ByteArray,
+        at: Int,
+    ): Int {
         val low = bytes[at].toInt() and 0xFF
         val middle = bytes[at + 1].toInt() and 0xFF
         val high = bytes[at + 2].toInt() and 0xFF
         return low or (middle shl 8) or (high shl 16)
     }
 
-    private fun read32(bytes: ByteArray, at: Int): Int {
+    private fun read32(
+        bytes: ByteArray,
+        at: Int,
+    ): Int {
         val low = read24(bytes, at)
         return low or ((bytes[at + 3].toInt() and 0xFF) shl 24)
     }
