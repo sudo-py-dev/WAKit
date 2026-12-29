@@ -74,8 +74,8 @@ class PreviewTest {
                 FilesScreen(Shelf.DOCUMENTS, stateWith(file), CleanActions(), onClose = {})
             }
         }
+        compose.onNodeWithContentDescription(file.name, substring = true).assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Preview").onFirst().assertExists()
-        compose.onNodeWithText(file.name, substring = true).assertIsDisplayed()
     }
 
     private fun document() =
