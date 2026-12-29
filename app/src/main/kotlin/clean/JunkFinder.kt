@@ -79,9 +79,13 @@ class JunkFinder(
 
     /** What is on the file, read without the model, so the slow part can go side by side. */
     private sealed interface Read {
-        class Picture(val picture: Bitmap) : Read
+        class Picture(
+            val picture: Bitmap,
+        ) : Read
 
-        class Frames(val pictures: List<Bitmap>) : Read
+        class Frames(
+            val pictures: List<Bitmap>,
+        ) : Read
 
         /** Not now: still being written, broken, or no access any more. */
         data object Broken : Read
