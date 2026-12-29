@@ -62,7 +62,16 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) receive(intent)
         enableEdgeToEdge()
         setContent {
-            AppRoot(app, Models(model, status, clean), this, showSplit, { showSplit = false }, sharedStickers) { sharedStickers = emptyList() }
+            AppRoot(
+                app,
+                Models(model, status, clean),
+                this,
+                showSplit,
+                { showSplit = false },
+                sharedStickers,
+            ) {
+                sharedStickers = emptyList()
+            }
         }
     }
 
@@ -106,7 +115,8 @@ class MainActivity : ComponentActivity() {
             }
             Intent.ACTION_SEND_MULTIPLE -> {
                 sharedStickers =
-                    IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+                    IntentCompat
+                        .getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
                         .orEmpty()
             }
         }

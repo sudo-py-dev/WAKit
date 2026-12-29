@@ -29,7 +29,7 @@ class ReadySticker(
     val saved: Uri,
 )
 
-class TelegramState(
+data class TelegramState(
     val ready: List<ReadySticker> = emptyList(),
     val isWorking: Boolean = false,
     val lottie: Int = 0,
