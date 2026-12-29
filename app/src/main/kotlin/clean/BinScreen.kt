@@ -94,7 +94,7 @@ private fun BinList(
     state,
     actions,
     modifier,
-    onPreview,
+    onPreview = onPreview,
 ) { file ->
     days[file.id]?.let { pluralStringResource(R.plurals.days_left, it, it) }
 }
