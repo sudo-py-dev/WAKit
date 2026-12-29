@@ -86,15 +86,12 @@ private fun BinList(
     modifier: Modifier,
     onPreview: (WhatsAppFile) -> Unit,
 ) = FileList(
-    state.bin.map {
-        it.file
-    },
-    days.keys,
-    stringResource(R.string.bin_hint),
-    state,
-    actions,
-    modifier,
+    files = state.bin.map { it.file },
+    all = days.keys,
+    hint = stringResource(R.string.bin_hint),
+    state = state,
+    actions = actions,
+    modifier = modifier,
+    note = { file -> days[file.id]?.let { pluralStringResource(R.plurals.days_left, it, it) } },
     onPreview = onPreview,
-) { file ->
-    days[file.id]?.let { pluralStringResource(R.plurals.days_left, it, it) }
-}
+)
