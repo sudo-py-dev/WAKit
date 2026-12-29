@@ -70,7 +70,7 @@ data class CleanState(
             else ->
                 files
                     .filter { if (shelf.junk == null) it.kind == shelf.kind else isOld(it, shelf.junk) }
-                    .sortedByDescending { it.size }
+                    .sortedByDescending { it.changed } // the newest first, as people look for what came today
         }
 
     /** A video is on its own shelf, so the same video is not counted twice. */

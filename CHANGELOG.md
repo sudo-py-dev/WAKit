@@ -5,6 +5,7 @@
 - The look for junk goes on in the background: a notification says how many files it has looked at, with Stop, and it keeps going when the app is closed.
 - Videos are looked at by default, and the switch moved to Settings.
 - Old junk has a Videos row of its own, beside the other kinds.
+- Every list in the cleaner is sorted by date now, the newest first, and the bin too.
 
 ## 1.0.5
 

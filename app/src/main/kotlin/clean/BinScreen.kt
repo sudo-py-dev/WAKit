@@ -86,7 +86,7 @@ private fun BinList(
     modifier: Modifier,
     onPreview: (WhatsAppFile) -> Unit,
 ) = FileList(
-    files = state.bin.map { it.file },
+    files = state.bin.sortedByDescending { it.file.changed }.map { it.file },
     all = days.keys,
     hint = stringResource(R.string.bin_hint),
     state = state,
