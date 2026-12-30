@@ -31,6 +31,8 @@ class SettingsActions(
     val onQuality: (Quality) -> Unit = {},
     val onSendWith: (WhatsApp?) -> Unit = {},
     val onJunkVideos: (Boolean) -> Unit = {},
+    /** Null when the first screen of the phone takes no widgets from an app. */
+    val onWidget: (() -> Unit)? = null,
 )
 
 private enum class Open { THEME, LANGUAGE, LENGTH, QUALITY, SEND_WITH }
@@ -87,6 +89,16 @@ fun SettingsScreen(
                     actions.onJunkVideos,
                     isInGroup = true,
                 )
+            }
+            if (actions.onWidget != null) {
+                Group(stringResource(R.string.home_screen)) {
+                    SettingsRow(
+                        R.drawable.ic_photo_library,
+                        stringResource(R.string.add_status_widget),
+                        end = R.drawable.ic_add,
+                        onClick = actions.onWidget,
+                    )
+                }
             }
             updates()
             Group(stringResource(R.string.support)) {

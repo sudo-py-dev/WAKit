@@ -28,6 +28,14 @@
     <string name="part_ready">מוכן</string>
     <string name="preparing">הסרטון בהכנה</string>
     <string name="part_of">חלק %1$d מתוך %2$d</string>
+    <string name="home_screen">מסך הבית</string>
+    <string name="add_status_widget">הוספת וידג׳ט הסטטוסים</string>
+    <string name="widget_about">הסטטוס החדש ביותר, וכמה עוד לא נשמרו</string>
+    <string name="widget_none">אין מה לשמור</string>
+    <string name="widget_none_about">סטטוסים חדשים יופיעו כאן</string>
+    <string name="widget_no_folder">לוחצים כדי להתחיל</string>
+    <string name="see_them">הצגה</string>
+    <string name="open">פתיחה</string>
     <string name="can_leave">אפשר לצאת מהאפליקציה</string>
     <string name="change_length">שינוי אורך או איכות</string>
     <!-- On a button, with how much is done -->
@@ -275,6 +283,11 @@
         <item quantity="one">חלק אחד מוכן</item>
         <item quantity="two">%d חלקים מוכנים</item>
         <item quantity="other">%d חלקים מוכנים</item>
+    </plurals>
+    <plurals name="waiting_about">
+        <item quantity="one">עוד לא נשמר</item>
+        <item quantity="two">עוד לא נשמרו</item>
+        <item quantity="other">עוד לא נשמרו</item>
     </plurals>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>

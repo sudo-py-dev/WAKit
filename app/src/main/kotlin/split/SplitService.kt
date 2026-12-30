@@ -13,9 +13,10 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
-import com.wakit.app.MainActivity
 import com.wakit.app.R
+import com.wakit.app.Screen
 import com.wakit.app.WakitApp
+import com.wakit.app.quick.jumpTo
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -112,11 +113,7 @@ class SplitService : Service() {
         PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java)
-                .setAction(MainActivity.SHOW_SPLIT)
-                .addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP,
-                ),
+            jumpTo(this, Screen.SPLIT),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

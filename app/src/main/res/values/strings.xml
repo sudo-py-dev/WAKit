@@ -29,6 +29,14 @@
     <string name="part_ready">Ready</string>
     <string name="preparing">Preparing your video</string>
     <string name="part_of">Part %1$d of %2$d</string>
+    <string name="home_screen">Home screen</string>
+    <string name="add_status_widget">Add the status widget</string>
+    <string name="widget_about">The newest status, and how many are not saved yet</string>
+    <string name="widget_none">Nothing to save</string>
+    <string name="widget_none_about">New statuses show up here</string>
+    <string name="widget_no_folder">Press to set it up</string>
+    <string name="see_them">See them</string>
+    <string name="open">Open</string>
     <string name="can_leave">You can leave the app</string>
     <string name="change_length">Change length or quality</string>
     <!-- On a button, with how much is done -->
@@ -275,6 +283,10 @@
     <plurals name="parts_are_ready">
         <item quantity="one">%d part is ready</item>
         <item quantity="other">%d parts are ready</item>
+    </plurals>
+    <plurals name="waiting_about">
+        <item quantity="one">not saved yet</item>
+        <item quantity="other">not saved yet</item>
     </plurals>
     <plurals name="parts">
         <item quantity="one">%d part</item>

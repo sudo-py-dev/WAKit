@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wakit.app.crash.Place
+import com.wakit.app.quick.offerStatusWidget
 import com.wakit.app.settings.SettingsActions
 import com.wakit.app.settings.chooseLanguage
 import com.wakit.app.settings.chosenLanguage
@@ -32,10 +33,8 @@ fun AppRoot(
     app: WakitApp,
     models: Models,
     activity: MainActivity,
-    showSplit: Boolean,
-    onSplitShown: () -> Unit,
-    showClean: Boolean = false,
-    onCleanShown: () -> Unit = {},
+    goTo: Screen?,
+    onThere: () -> Unit,
     sharedStickers: List<android.net.Uri> = emptyList(),
     onStickersShown: () -> Unit = {},
 ) {
@@ -59,16 +58,10 @@ fun AppRoot(
     LaunchedEffect(sharedStickers) {
         if (sharedStickers.isNotEmpty()) stack.open(Screen.STICKERS)
     }
-    LaunchedEffect(showSplit) {
-        if (showSplit) {
-            stack.open(Screen.SPLIT)
-            onSplitShown()
-        }
-    }
-    LaunchedEffect(showClean) {
-        if (showClean) {
-            stack.open(Screen.CLEAN)
-            onCleanShown()
+    LaunchedEffect(goTo) {
+        if (goTo != null) {
+            stack.open(goTo)
+            onThere()
         }
     }
     SideEffect { Place.screen = stack.top.name }
@@ -89,6 +82,7 @@ fun AppRoot(
                         onQuality = app.settings::setQuality,
                         onSendWith = app.settings::setSendWith,
                         onJunkVideos = app.settings::setJunkVideos,
+                        onWidget = offerStatusWidget(activity),
                     ),
                 smallTool = { screen ->
                     when (screen) {

@@ -17,12 +17,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.wakit.app.clean.CleanViewModel
 import com.wakit.app.clean.Memory
+import com.wakit.app.quick.jump
+import com.wakit.app.quick.showJumps
 import com.wakit.app.settings.inLanguage
-import com.wakit.app.share.WhatsApp
-import com.wakit.app.share.installedWhatsApps
 import com.wakit.app.split.SplitService
 import com.wakit.app.split.SplitViewModel
 import com.wakit.app.status.StatusViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -34,23 +35,20 @@ class MainActivity : ComponentActivity() {
     }
 
     private val status by viewModels<StatusViewModel> {
-        viewModelFactory { initializer { StatusViewModel(app.statuses, usualWhatsApp()) } }
+        viewModelFactory { initializer { StatusViewModel(app.statuses, app.usualWhatsApp()) } }
     }
     private val clean by viewModels<CleanViewModel> {
         viewModelFactory {
             initializer {
-                CleanViewModel(app.folders, usualWhatsApp(), finder = app.junkFinder, search = app.junkSearch) {
+                CleanViewModel(app.folders, app.usualWhatsApp(), finder = app.junkFinder, search = app.junkSearch) {
                     Memory(app.noBackupFilesDir.resolve("clean/${it.name}"))
                 }
             }
         }
     }
 
-    /** Set when something outside asked for the split screen. The screen takes it once. */
-    private var showSplit by mutableStateOf(false) // why: comes from Android, not from a press
-
-    /** Set when the notification of the look for junk was pressed. */
-    private var showClean by mutableStateOf(false) // why: the same
+    /** The screen that something outside asked for. It is taken once. */
+    private var goTo by mutableStateOf<Screen?>(null) // why: comes from Android, not from a press
 
     /** Telegram stickers that came in through Share. The screen takes them once. */
     private var sharedStickers by mutableStateOf<List<Uri>>(emptyList()) // why: comes from Android
@@ -64,15 +62,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) receive(intent)
         enableEdgeToEdge()
+        lifecycleScope.launch(Dispatchers.Default) { showJumps(this@MainActivity) }
         setContent {
             AppRoot(
                 app,
                 Models(model, status, clean),
                 this,
-                showSplit,
-                { showSplit = false },
-                showClean,
-                { showClean = false },
+                goTo,
+                { goTo = null },
                 sharedStickers,
             ) {
                 sharedStickers = emptyList()
@@ -98,23 +95,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         app.isVisible = false
+        app.refreshWidget()
         super.onStop()
-    }
-
-    private fun usualWhatsApp(): WhatsApp {
-        val installed = installedWhatsApps(this)
-        val usual = app.settings.state.value.sendWith
-        return usual?.takeIf { it in installed } ?: installed.firstOrNull() ?: WhatsApp.REGULAR
     }
 
     private fun receive(intent: Intent) {
         when (intent.action) {
-            SHOW_SPLIT -> showSplit = true
-            SHOW_CLEAN -> showClean = true
             Intent.ACTION_SEND -> {
                 val file = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
                 if (intent.type?.startsWith("video/") == true && intent.type != "video/webm") {
-                    showSplit = true
+                    goTo = Screen.SPLIT
                     model.open(file)
                 } else {
                     sharedStickers = listOf(file)
@@ -126,11 +116,7 @@ class MainActivity : ComponentActivity() {
                         .getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
                         .orEmpty()
             }
+            else -> goTo = intent.jump() ?: goTo
         }
-    }
-
-    companion object {
-        const val SHOW_SPLIT = "com.wakit.app.SHOW_SPLIT"
-        const val SHOW_CLEAN = "com.wakit.app.SHOW_CLEAN"
     }
 }

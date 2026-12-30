@@ -79,6 +79,18 @@
             android:name=".clean.CleanService"
             android:exported="false"
             android:foregroundServiceType="mediaProcessing|dataSync" />
+        <!-- Only Android can change a widget. Nothing in it comes from another app -->
+        <receiver
+            android:name=".quick.StatusWidgetReceiver"
+            android:exported="true"
+            android:label="@string/status_saver">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/status_widget" />
+        </receiver>
         <!-- Only WhatsApp has this permission -->
         <provider
             android:name=".sticker.StickerProvider"

@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Looper
 import androidx.core.content.IntentCompat
 import androidx.test.core.app.ActivityScenario
+import com.wakit.app.quick.jumpTo
 import com.wakit.app.share.WhatsApp
 import com.wakit.app.split.JobStore
 import com.wakit.app.split.Next
@@ -48,7 +49,7 @@ class MainActivityTest {
         app.splitter.restore()
         waitUntil { app.splitter.state.value.isReady }
 
-        val open = Intent(app, MainActivity::class.java).setAction(MainActivity.SHOW_SPLIT)
+        val open = jumpTo(app, Screen.SPLIT)
         ActivityScenario.launch<MainActivity>(open).use {
             waitUntil {
                 app.splitter.state.value.job

@@ -1,6 +1,7 @@
 package com.wakit.app
 
 import android.app.Application
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.datastore.preferences.preferencesDataStore
 import com.wakit.app.clean.CleanService
 import com.wakit.app.clean.JunkFinder
@@ -10,8 +11,12 @@ import com.wakit.app.clean.photoToLookAt
 import com.wakit.app.clean.videoFrames
 import com.wakit.app.crash.CrashActivity
 import com.wakit.app.folder.FolderAccess
+import com.wakit.app.quick.StatusNews
+import com.wakit.app.quick.refreshStatusWidget
 import com.wakit.app.settings.SettingsStore
 import com.wakit.app.share.Album
+import com.wakit.app.share.WhatsApp
+import com.wakit.app.share.installedWhatsApps
 import com.wakit.app.split.Gallery
 import com.wakit.app.split.Media3PartMaker
 import com.wakit.app.split.PartFolder
@@ -24,6 +29,7 @@ import com.wakit.app.sticker.PackStore
 import com.wakit.app.ui.Thumbs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 private val Application.settingsFile by preferencesDataStore("settings")
 
@@ -49,6 +55,11 @@ class WakitApp : Application() {
     val junkSearch by lazy { JunkSearch(scope, junkFinder) { CleanService.start(this) } }
 
     val thumbs by lazy { Thumbs(contentResolver, videos::frame) }
+
+    /** For the widget. It counts the same as the first screen. */
+    val statusNews by lazy {
+        StatusNews({ statuses.find(usualWhatsApp()) }) { thumbs.load(it.link, it.isVideo, SMALL_PX)?.asAndroidBitmap() }
+    }
     val splitter by lazy {
         Splitter(
             folder = parts,
@@ -63,6 +74,15 @@ class WakitApp : Application() {
     }
 
     var isVisible = false // why: set only by the one activity, and read when the work ends
+
+    fun usualWhatsApp(): WhatsApp {
+        val installed = installedWhatsApps(this)
+        val usual = settings.state.value.sendWith
+        return usual?.takeIf { it in installed } ?: installed.firstOrNull() ?: WhatsApp.REGULAR
+    }
+
+    /** When the person leaves, so the widget says the same as the app did. */
+    fun refreshWidget() = scope.launch { refreshStatusWidget(this@WakitApp) }
 
     /** Ends when the last video is back. Nothing is opened before that. */
     val restored by lazy { splitter.restore() }

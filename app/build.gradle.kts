@@ -96,10 +96,12 @@ dependencies {
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.datastore)
+    implementation(libs.glance.appwidget)
     implementation(libs.litert)
     implementation(libs.lottie)
     implementation(libs.media3.effect)
     implementation(libs.media3.transformer)
+    implementation(libs.work)
 
     debugImplementation(libs.compose.test.manifest)
     testImplementation(platform(libs.compose.bom))
