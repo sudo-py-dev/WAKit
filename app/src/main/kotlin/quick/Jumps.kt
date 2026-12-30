@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.createBitmap
@@ -67,7 +68,7 @@ private fun signOnStage(
     val edge = ((WHOLE - SIGN) / 2 * density).toInt()
     return createBitmap(side, side).also {
         it.eraseColor(Stage.back.toArgb())
-        context.getDrawable(icon)?.mutate()?.run {
+        ContextCompat.getDrawable(context, icon)?.mutate()?.run {
             setTint(Stage.main.toArgb())
             setBounds(edge, edge, side - edge, side - edge)
             draw(Canvas(it))

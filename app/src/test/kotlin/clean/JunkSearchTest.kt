@@ -10,17 +10,20 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /** The look lives in the app, so a screen that goes away does not take it with it. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class JunkSearchTest {
+    @get:Rule val folder = TemporaryFolder()
+
     private val now = 1_700_000_000_000L
     private val files =
         listOf(
@@ -41,7 +44,7 @@ class JunkSearchTest {
         runTest {
             val search = search(this)
             val told = mutableListOf<Steps>()
-            search.start(files, Memory(File("")), Long.MAX_VALUE, lookVideos = false)
+            search.start(files, Memory(folder.newFile()), Long.MAX_VALUE, lookVideos = false)
             assertTrue("It says at once that it is working", search.state.value.isRunning)
             told += search.state.value.steps ?: Steps(0, 0)
             advanceUntilIdle()
@@ -54,7 +57,7 @@ class JunkSearchTest {
     fun `stopping keeps what was found and says the person stopped it`() =
         runTest {
             val search = search(this)
-            search.start(files, Memory(File("")), Long.MAX_VALUE, lookVideos = false)
+            search.start(files, Memory(folder.newFile()), Long.MAX_VALUE, lookVideos = false)
             search.stop()
             assertFalse(search.state.value.isRunning)
             assertTrue(search.state.value.isStopped)

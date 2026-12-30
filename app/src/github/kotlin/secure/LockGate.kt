@@ -31,13 +31,13 @@ fun LockGate(
     onAsk: () -> Unit = rememberUnlock(title, lock::opened),
     content: @Composable () -> Unit,
 ) {
-    remember(lock) { lock.back() } // or it is drawn open once, when somebody comes back later
+    val now = remember(lock) { lock.apply { back() } } // or it is drawn open once, when somebody comes back later
     val kept = rememberSaveableStateHolder()
     LifecycleStartEffect(lock) {
         lock.back()
         onStopOrDispose { lock.left() }
     }
-    if (lock.isOpen) return kept.SaveableStateProvider(title, content)
+    if (now.isOpen) return kept.SaveableStateProvider(title, content)
     LaunchedEffect(Unit) { onAsk() }
     BackHandler(onBack = onBack)
     Page(

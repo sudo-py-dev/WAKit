@@ -11,6 +11,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.wakit.app.R
 import com.wakit.app.ui.theme.OnPicture
@@ -85,7 +86,7 @@ private fun cover(picture: Bitmap): Shader {
 private fun Canvas.sign(
     context: Context,
     @DrawableRes icon: Int,
-) = context.getDrawable(icon)?.mutate()?.run {
+) = ContextCompat.getDrawable(context, icon)?.mutate()?.run {
     val edge = SIDE / 3
     setTint(Stage.text.toArgb())
     setBounds(edge, edge, SIDE - edge, SIDE - edge)
