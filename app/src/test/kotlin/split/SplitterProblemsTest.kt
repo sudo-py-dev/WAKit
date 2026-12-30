@@ -5,6 +5,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -118,5 +119,53 @@ class SplitterProblemsTest : SplitterFixture() {
                 File(folder, "job.json").writeText(text)
                 assertNull(JobStore(folder).load())
             }
+        }
+
+    @Test
+    fun `without its video, unfinished parts are not shown and not started`() =
+        runTest {
+            val maker =
+                PartMaker { _, part, out, _ ->
+                    if (part.number == 3) throw SplitException(Problem.VIDEO_GONE)
+                    out.writeText("part ${part.number}")
+                }
+            val first = splitter(maker, canRead = { false })
+            first.openVideo()
+            first.start(Next.SEND)
+            advanceUntilIdle()
+            assertTrue("Lost in the middle of the work", first.state.value.isLost)
+
+            var isThere = false // why: the person gives the access back
+            val again = splitter(canRead = { isThere })
+            again.restore()
+            advanceUntilIdle()
+            assertTrue(again.state.value.isLost)
+            again.resume()
+            advanceUntilIdle()
+            assertEquals(emptyList<Int>(), made)
+
+            isThere = true
+            again.lookForVideo()
+            again.resume()
+            advanceUntilIdle()
+            assertEquals("The finished parts stayed", listOf(3, 4), made)
+        }
+
+    @Test
+    fun `without its video, finished parts stay, and a new length does not delete them`() =
+        runTest {
+            val first = splitter()
+            first.openVideo()
+            first.start(Next.SEND)
+            advanceUntilIdle()
+            val again = splitter(canRead = { false })
+            again.restore()
+            advanceUntilIdle()
+            assertFalse(again.state.value.isLost)
+            again.setLength(30_000)
+            again.setQuality(Quality.P1080)
+            advanceUntilIdle()
+            assertTrue(again.state.value.isReady)
+            assertEquals(4, parts(again).size)
         }
 }

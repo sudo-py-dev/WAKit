@@ -16,6 +16,8 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | The last part is 2 seconds | It stays its own part, nothing is cut | lastPartOfTwoSecondsStays |
 | Splitting stops halfway | Finished parts stay, the rest continues when the app opens | stoppedSplitContinues |
 | The screen goes off while it works | The phone stays awake until the parts are ready | the phone stays awake while it works |
+| The video is gone, or Android took the access back, and all parts are ready | The parts stay, with pictures from the parts themselves. They can be sent and saved. Length and quality are not offered, because nothing could be made again | without its video, finished parts stay, and a new length does not delete them |
+| The same, but parts are missing | No empty preview, here or on the first screen. It says so, and offers to choose the video again. When the access is back, it goes on | without its video, unfinished parts are not shown and not started |
 | You press Cancel | The unfinished parts are removed, the original is never touched | cancelKeepsOriginal |
 | One part fails | It is tried once more, then a clear message with **Try again**. Finished parts stay | failedPartIsTriedAgain |
 | You change the length after parts were made | The parts are made again, never mixed | newLengthMakesAllPartsAgain |
@@ -40,6 +42,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | The first screen opens, and WAKit may see WhatsApp's folder | It shows how many statuses are not saved yet, and the used space as of the last look. Only the statuses are read, Clean up does not start | the first screen says what is known, and reads none of the files |
 | WAKit may not see the folder, or never looked | The two tools say what they do, with no number | without a folder the first screen has no numbers |
 | You press **Stop** in the middle | What is done stays done, and the rest stays chosen, so one press continues | a stop keeps what was moved, and the rest stays chosen to go on |
+| A greeting video starts and ends in black | The black pictures say nothing, and the others decide | a greeting that starts and ends in black is found, and black alone is nothing |
 | **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
 | A see-through Telegram sticker moves | Each picture takes the place of the one before, so nothing piles up | a moving sticker leaves no trail of what it drew before |
 | You choose photos or Telegram files for stickers | You see them all first, the moving ones moving. A tap leaves one out. Nothing is in a pack before you press **Add** | nothing is in a pack before Add, and what was left out stays out |
@@ -124,7 +127,7 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 - Access to **one folder** that you pick, never to all files. Play rarely allows the other way
 - Videos and photos come from Android's own picker, with no permission
 - Google's Media3 library makes the parts
-- Old junk: two small MobileNetV3 models from Google, taught again as a whole for WAKit and joined in one file, find ads, greetings, memes and screenshots. On 3600 ordinary photos 25 were listed by mistake. On 408 pictures sorted by eye it found 88% of ads, 69% of greetings, memes and drawings, and 86% of screenshots. The first model found 85%, 59% and 84%, with 30 mistakes. Blurry is measured, stickers are known by their folder. Nothing is chosen for the person. **Ways looked at:** ML Kit (sends usage numbers), Gemini Nano (only on a few phones)
+- Old junk: two small MobileNetV3 models from Google, taught again as a whole for WAKit and joined in one file, find ads, greetings, memes and screenshots. On 3600 ordinary photos 25 were listed by mistake. On 408 pictures sorted by eye it found 88% of ads, 69% of greetings, memes and drawings, and 86% of screenshots. The first model found 85%, 59% and 84%, with 30 mistakes. A video is asked about through five pictures from inside it, never its black ends, and they answer together: videos made of drawn greetings and ads are found 99% of the time (72% before), of real ads and greetings 77% (49%), of real screenshots 80% (57%). Of 592 ordinary web videos it lists 5% by mistake, as before, nearly all of them TV, ads or lessons with words on them. Blurry is measured, stickers are known by their folder. Nothing is chosen for the person. **Ways looked at:** ML Kit (sends usage numbers), Gemini Nano (only on a few phones)
 - The small U-2-Net model removes a background on the phone. **Ways looked at:** Google's ML Kit (sends usage numbers), by hand with a finger (slow)
 - Android 9 and newer. MIT, no ads, no tracking
 - Repository `sudo-py-dev/WAKit`, public

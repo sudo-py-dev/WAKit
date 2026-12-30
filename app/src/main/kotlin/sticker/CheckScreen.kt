@@ -67,7 +67,8 @@ internal fun CheckScreen(
         if (check.broken.isNotEmpty()) line { NotTakenRow(check.broken.size) { asksWhy = true } }
         val target = check.target(packs)
         val batches = check.batches(packs)
-        check.kinds(packs).forEach { kind ->
+        val kinds = check.kinds(packs)
+        kinds.forEach { kind ->
             val drafts = check.good.filter { it.isMoving == kind }
             if (drafts.isEmpty()) return@forEach
             val fresh = batches.filter { it.pack == null && it.drafts.first().isMoving == kind }
@@ -76,7 +77,7 @@ internal fun CheckScreen(
                 val note =
                     when {
                         isSplit -> R.string.kind_too_many
-                        fresh.isNotEmpty() && (target != null || batches.size > 1) -> R.string.kind_new_pack
+                        fresh.isNotEmpty() && (target != null || kind != kinds.first()) -> R.string.kind_new_pack
                         else -> null
                     }
                 KindTitle(kind, drafts.size, note?.let { stringResource(it) })

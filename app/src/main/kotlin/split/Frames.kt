@@ -10,9 +10,10 @@ import com.wakit.app.ui.Picture
 @Composable
 fun Frame(
     job: SplitJob,
-    atMs: Long,
+    part: Part,
+    hasVideo: Boolean,
     actions: SplitActions,
     scale: ContentScale,
-) = Picture(job.video.uri to atMs, R.drawable.ic_movie, Modifier.fillMaxSize(), scale) {
-    actions.frame(job.video.uri, atMs)
+) = Picture(Triple(job.id, part.startMs, hasVideo), R.drawable.ic_movie, Modifier.fillMaxSize(), scale) {
+    actions.frame(job, part)
 }

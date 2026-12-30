@@ -19,7 +19,7 @@ class SplitActions(
     val onSend: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onCancel: () -> Unit = {},
-    val frame: suspend (uri: String, atMs: Long) -> ImageBitmap? = { _, _ -> null },
+    val frame: suspend (SplitJob, Part) -> ImageBitmap? = { _, _ -> null },
 )
 
 @Composable
@@ -37,6 +37,7 @@ fun SplitScreen(
                 Centered(it) { LateLoading(stringResource(R.string.opening_video)) }
             }
         opening is Opening.Failed -> Empty(R.drawable.ic_error, messageFor(opening.problem), actions)
+        state.isLost -> Empty(R.drawable.ic_error, messageFor(Problem.VIDEO_GONE), actions)
         job == null -> Empty(R.drawable.ic_movie, stringResource(R.string.no_video), actions)
         else ->
             Page(

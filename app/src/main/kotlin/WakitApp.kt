@@ -56,6 +56,7 @@ class WakitApp : Application() {
             saver = Gallery(album),
             scope = scope,
             io = Dispatchers.IO,
+            canRead = videos::canRead,
             freeBytes = { filesDir.usableSpace },
             onWork = { SplitService.start(this) },
         )

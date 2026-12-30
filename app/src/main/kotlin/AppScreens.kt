@@ -87,7 +87,8 @@ fun AppScreens(
     AnimatedContent(stack.top, transitionSpec = { softly }, label = "screen") { screen ->
         when (screen) {
             Screen.HOME -> {
-                val state = HomeState(shown.split, shown.status.new, shown.clean.files)
+                val state =
+                    HomeState(shown.split.takeUnless { it.isLost } ?: SplitState(), shown.status.new, shown.clean.files)
                 HomeScreen(
                     state,
                     HomeActions(

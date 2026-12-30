@@ -24,14 +24,14 @@ app/src/main/kotlin/
   folder/                   access to WhatsApp's folder, and what is in it (FileTree)
   status/  clean/           Status saver, and Clean up with its Bin and Memory (what was read before). JunkFinder looks at old photos with JunkModel
   work/                     Steps and Stop for each long work
-  chat/  fit/  sticker/     Open a chat, Fit photo, Stickers (StickerProvider is what WhatsApp reads, CutOut removes the background)
+  chat/  fit/  sticker/     Open a chat, Fit photo, Stickers (StickerImport checks new ones, StickerProvider is what WhatsApp reads, CutOut removes the background)
   crash/                    the screen after a crash, in a process of its own
   split/                    SplitPlan (where to cut), Splitter (the work), Media3PartMaker (one part), its screens (Deck: the parts to swipe)
   share/                    WhatsApp and its intents, and the album in the gallery
   ui/                       parts used by two screens or more, and theme/
 app/src/github/kotlin/
   Extra, UpdateTool         what `play` has only as empty functions of the same names
-  deleted/  update/         Deleted messages, and new versions from GitHub (UpdateInstaller gives them to Android)
+  deleted/  update/         Deleted messages by chat, and new versions from GitHub (UpdateInstaller gives them to Android)
 training/                   how the model of Old junk was taught, with its pictures as a list (Python, not in the app)
 ```
 

@@ -13,7 +13,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import java.util.UUID
+
+private const val KEEP_MS = 24 * 60 * 60 * 1_000L
 
 /**
  * Splits one video at a time. It belongs to the app and not to a screen, so it goes on when the person leaves.
@@ -28,6 +29,7 @@ class Splitter(
     io: CoroutineDispatcher,
     private val now: () -> Long = System::currentTimeMillis,
     private val freeBytes: () -> Long,
+    private val canRead: suspend (Video) -> Boolean = { true },
     private val onWork: () -> Unit = {},
 ) {
     private val disk = io.limitedParallelism(1) // one after the other, so an old save never wins
@@ -42,16 +44,23 @@ class Splitter(
         scope.launch {
             val found =
                 withContext(disk) {
-                    files.load(madeAfter = now() - KEEP_MS)?.let { SplitState(it, files.finished(it)) }
+                    files.load(madeAfter = now() - KEEP_MS)?.let {
+                        SplitState(it, files.finished(it), hasVideo = canRead(it.video))
+                    }
                 } ?: return@launch
             _state.update { if (it.job == null) found else it }
         }
 
+    /** The person can delete the video, or give it back, while the app is not on the screen. */
+    suspend fun lookForVideo() {
+        val job = state.value.job ?: return
+        val hasVideo = canRead(job.video)
+        show(job) { it.copy(hasVideo = hasVideo) }
+    }
+
     /** Goes on with what was stopped when Android closed the app. */
     fun resume() {
-        val job = state.value.job ?: return
-        val nothingToDo = job.next == null || (job.next == Next.SEND && state.value.isReady)
-        if (state.value.work == Work.Idle && !nothingToDo) work()
+        if (state.value.isWaiting) work()
     }
 
     fun open(
@@ -92,6 +101,7 @@ class Splitter(
     ) = files.file(job, part)
 
     private fun change(edit: (SplitJob) -> SplitJob) {
+        if (!state.value.hasVideo) return // the finished parts could never be made again
         val old = state.value.job ?: return
         val new = edit(old)
         if (new != old) replace(new.copy(id = newId(), createdAt = now(), next = null, sent = 0, saved = false))
@@ -128,7 +138,8 @@ class Splitter(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: SplitException) {
-                    show(job) { it.copy(work = Work.Stopped(e.problem, missingBytes(it))) }
+                    val hasVideo = e.problem != Problem.VIDEO_GONE || canRead(job.video)
+                    show(job) { it.copy(work = Work.Stopped(e.problem, missingBytes(it)), hasVideo = hasVideo) }
                 } catch (_: Throwable) {
                     // why: nothing here may close the app, not even too little memory
                     show(job) { it.copy(work = Work.Stopped(Problem.FAILED)) }
@@ -182,16 +193,5 @@ class Splitter(
         edit: (SplitState) -> SplitState,
     ) = _state.update { if (it.job?.id == job.id) edit(it) else it }
 
-    private fun missingBytes(state: SplitState): Long {
-        val job = state.job ?: return 0
-        val missing = job.parts.filter { it.number !in state.done }.sumOf { it.lengthMs }
-        val forGallery = if (job.next == Next.SAVE) job.video.durationMs else 0
-        return (bytesFor(missing + forGallery, job.quality.sizeOf(job.video.size)) - freeBytes()).coerceAtLeast(0)
-    }
-
-    private fun newId() = UUID.randomUUID().toString()
-
-    private companion object {
-        const val KEEP_MS = 24 * 60 * 60 * 1_000L
-    }
+    private fun missingBytes(state: SplitState) = (state.neededBytes - freeBytes()).coerceAtLeast(0)
 }
