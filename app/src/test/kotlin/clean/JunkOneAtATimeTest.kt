@@ -38,6 +38,8 @@ class JunkOneAtATimeTest {
                             inside.decrementAndGet()
                             return null
                         }
+
+                        override fun shares(picture: Bitmap): List<Float>? = null
                     }
                 val finder =
                     JunkFinder(

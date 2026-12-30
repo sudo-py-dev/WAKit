@@ -4,7 +4,7 @@ import java.util.Calendar
 
 /**
  * What people rarely miss. Stickers are known by their folder, and all others are a guess from the picture itself.
- * [VIDEOS] is no guess: it is the shelf of videos that two of their three pictures called junk.
+ * [VIDEOS] is no guess: it is the shelf of videos whose pictures together say junk.
  */
 enum class Junk { CARDS, SCREENSHOTS, BLURRY, STICKERS, VIDEOS }
 
