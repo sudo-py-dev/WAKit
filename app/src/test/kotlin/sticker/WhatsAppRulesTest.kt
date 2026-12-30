@@ -2,6 +2,9 @@ package com.wakit.app.sticker
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import org.junit.Assert.assertEquals
@@ -70,6 +73,15 @@ class WhatsAppRulesTest {
         assertTrue("at most 10 s: ${lengths.sum()}", lengths.sum() <= 10_000)
     }
 
+    @Test
+    fun `a moving sticker leaves no trail of what it drew before`() {
+        val dot = Paint().apply { color = Color.RED }
+        val pages =
+            List(3) { at -> createBitmap(512, 512).also { Canvas(it).drawCircle(100f + 150 * at, 256f, 40f, dot) } }
+        val looks = headsOf(shrinkToWhatsApp(pages)).map { it.last().toInt() }
+        assertEquals("each picture takes the place of the one before", List(3) { NOT_MIXED }, looks)
+    }
+
     private fun tray(pack: Pack) {
         val name = checkNotNull(pack.tray)
         val bytes = checkNotNull(store.file(pack.id, name)).readBytes()
@@ -85,15 +97,15 @@ class WhatsAppRulesTest {
     }
 
     /** The length of each frame in an animated WebP, read the way WhatsApp's reader does. */
-    private fun frames(webp: ByteArray): List<Int> {
-        val out = mutableListOf<Int>()
+    private fun frames(webp: ByteArray): List<Int> = headsOf(webp).map { read24(it, 12) }
+
+    /** What stands before each frame: its place, its size, its length, and in the last byte how it is drawn. */
+    private fun headsOf(webp: ByteArray): List<ByteArray> {
+        val out = mutableListOf<ByteArray>()
         var at = 12
         while (at + 8 <= webp.size) {
-            val name = webp.decodeToString(at, at + 4)
             val length = read32(webp, at + 4)
-            if (name == "ANMF") {
-                out += read24(webp, at + 8 + 12)
-            }
+            if (webp.decodeToString(at, at + 4) == "ANMF") out += webp.copyOfRange(at + 8, at + 8 + 16)
             at += 8 + length + length % 2
         }
         return out
@@ -126,4 +138,9 @@ class WhatsAppRulesTest {
     }
 
     private fun movingSticker(count: Int): ByteArray = shrinkToWhatsApp(List(count) { page() })
+
+    private companion object {
+        /** From the WebP format: bit 1 means that a frame is not drawn over the one before. */
+        const val NOT_MIXED = 2
+    }
 }

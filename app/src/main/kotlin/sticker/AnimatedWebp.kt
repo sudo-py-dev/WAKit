@@ -3,6 +3,9 @@ package com.wakit.app.sticker
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 
+/** Each picture is whole. Drawn over the one before, a see-through sticker would leave a trail. */
+private const val TAKES_THE_PLACE = 0x02
+
 /** One picture of an animated sticker, already packed as WebP, and how long it stays. */
 class WebpFrame(
     val packed: ByteArray,
@@ -29,7 +32,7 @@ internal fun animatedWebp(
         head.write24(sizePx - 1)
         head.write24(sizePx - 1)
         head.write24(frame.staysMs.coerceIn(10, 10_000))
-        head.write(0) // the next picture is drawn over this one, and nothing is thrown away
+        head.write(TAKES_THE_PLACE)
         head.write(frame.packed.pictureChunks())
         body.chunk("ANMF", head.toByteArray())
     }

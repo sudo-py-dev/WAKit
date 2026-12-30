@@ -41,6 +41,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | WAKit may not see the folder, or never looked | The two tools say what they do, with no number | without a folder the first screen has no numbers |
 | You press **Stop** in the middle | What is done stays done, and the rest stays chosen, so one press continues | a stop keeps what was moved, and the rest stays chosen to go on |
 | **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
+| A see-through Telegram sticker moves | Each picture takes the place of the one before, so nothing piles up | a moving sticker leaves no trail of what it drew before |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 | Nothing stands out in a sticker photo | The background stays, and a message says why | the background goes away once, and stays when nothing stands out |
 | A new version is on GitHub | A pop-up over the first screen: Download, Later (asks again after a day) or Ignore (until the next version). Never in the Google Play version | it asks once a day, Later is for a day, and Ignore is until the next version |
