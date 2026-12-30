@@ -137,6 +137,6 @@ private fun Fate(
     color: Color,
     text: String,
 ) = Row(horizontalArrangement = Arrangement.spacedBy(Space.xs), verticalAlignment = Alignment.CenterVertically) {
-    Icon(painterResource(icon), null, Modifier.size(Size.eyeIcon), color)
+    Icon(painterResource(icon), null, Modifier.size(Size.iconTiny), color)
     Text(text, color = color, style = MaterialTheme.typography.labelMedium)
 }

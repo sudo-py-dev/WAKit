@@ -1,6 +1,7 @@
 package com.wakit.app.clean
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.wakit.app.R
+import com.wakit.app.ui.BigMark
 import com.wakit.app.ui.PictureTile
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
@@ -75,10 +80,25 @@ private fun FileTile(
             isVideo = file.isVideo,
             key = file.link,
         ) { actions.picture(file, false) }
-        PreviewButton(true, Modifier.align(Alignment.TopStart).padding(Space.xs), onPreview)
+        PreviewPress(Modifier.align(Alignment.TopStart), onPreview)
     }
     Text(size(file.size), style = MaterialTheme.typography.titleSmall)
     Text(date, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+}
+
+/** Only the corner of the picture. The rest of it chooses. */
+@Composable
+private fun PreviewPress(
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val name = stringResource(R.string.preview)
+    Box(
+        modifier
+            .size(Size.touchMin)
+            .clickable(null, null, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = name },
+    ) { BigMark(Modifier.padding(Space.s)) }
 }
 
 @Composable

@@ -109,7 +109,8 @@ fun FilesScreen(
                         shelf == Shelf.COPIES -> R.string.copies_hint
                         shelf == Shelf.STICKERS || shelf == Shelf.OLD_STICKERS -> R.string.sticker_files_hint
                         shelf.junk != null -> R.string.junk_hint
-                        else -> R.string.files_hint
+                        shelf.isPictures -> R.string.files_hint
+                        else -> R.string.files_hint_list
                     }
                 val kept = stringResource(R.string.kept)
                 val note = @Composable { file: WhatsAppFile -> if (file.id in ids) null else kept }

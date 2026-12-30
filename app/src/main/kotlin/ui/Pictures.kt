@@ -104,6 +104,16 @@ fun CheckMark(modifier: Modifier = Modifier) {
     )
 }
 
+/** Says that a press here shows the file big. It has the size and the place of [CheckMark], in the other corner. */
+@Composable
+fun BigMark(modifier: Modifier = Modifier) =
+    Icon(
+        painterResource(R.drawable.ic_open_in_full),
+        null,
+        modifier.size(Size.icon).background(OnPicture.back, CircleShape).padding(Space.xs),
+        OnPicture.sign,
+    )
+
 /** Says that a picture is a video. Its dark circle makes it clear on every picture. */
 @Composable
 fun PlayMark(modifier: Modifier = Modifier) =
