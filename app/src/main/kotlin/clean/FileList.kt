@@ -1,6 +1,7 @@
 package com.wakit.app.clean
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -86,16 +88,12 @@ private fun FileRow(
             },
     ) {
         Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(Space.s)
-                .padding(end = Size.eye + Space.s)
-                .clearAndSetSemantics {},
+            Modifier.fillMaxWidth().padding(Space.s),
             Arrangement.spacedBy(Space.m),
             Alignment.CenterVertically,
         ) {
-            FilePicture(file, actions)
-            Column(Modifier.weight(1f)) {
+            FilePicture(file, actions, onPreview)
+            Column(Modifier.weight(1f).clearAndSetSemantics {}) {
                 Text(file.name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
                 // A short note stays on one line
                 val details =
@@ -111,20 +109,31 @@ private fun FileRow(
             }
             if (canChoose) Checkbox(isChosen, onCheckedChange = null, Modifier.padding(end = Space.s))
         }
-        PreviewButton(false, Modifier.align(Alignment.CenterEnd).padding(end = Space.xs), onPreview)
     }
 }
 
+/** The whole picture is the press that shows the file big, so nothing small stands beside the check box. */
 @Composable
 private fun FilePicture(
     file: WhatsAppFile,
     actions: CleanActions,
+    onPreview: () -> Unit,
 ) {
-    if (!file.hasPicture) {
-        return IconBadge(file.kind.icon, file.kind.tone, Size.thumb, RoundedCornerShape(Corner.picture))
-    }
-    Box(Modifier.size(Size.thumb), Alignment.Center) {
-        Picture(file.link, file.kind.icon, Modifier.fillMaxSize()) { actions.picture(file, false) }
-        if (file.isVideo) PlayMark(Modifier.size(Size.icon))
+    val name = stringResource(R.string.preview)
+    val shape = RoundedCornerShape(Corner.picture)
+    Box(
+        Modifier
+            .size(Size.thumb)
+            .clip(shape)
+            .clickable(role = Role.Button, onClick = onPreview)
+            .semantics { contentDescription = name },
+        Alignment.Center,
+    ) {
+        if (file.hasPicture) {
+            Picture(file.link, file.kind.icon, Modifier.fillMaxSize()) { actions.picture(file, false) }
+            if (file.isVideo) PlayMark(Modifier.size(Size.icon))
+        } else {
+            IconBadge(file.kind.icon, file.kind.tone, Size.thumb, shape)
+        }
     }
 }

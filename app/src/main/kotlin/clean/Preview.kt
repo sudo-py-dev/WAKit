@@ -7,7 +7,6 @@ import android.media.MediaPlayer
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,12 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,33 +45,11 @@ import com.wakit.app.ui.Page
 import com.wakit.app.ui.Picture
 import com.wakit.app.ui.SideButton
 import com.wakit.app.ui.VideoPlayer
-import com.wakit.app.ui.theme.OnPicture
 import com.wakit.app.ui.theme.OnStage
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
 import kotlinx.coroutines.delay
 import java.io.IOException
-
-/**
- * The small press on a file that shows it big. [onPicture] draws it dark, so it is seen on a photo; in a list it is
- * only the icon.
- */
-@Composable
-internal fun PreviewButton(
-    onPicture: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    val name = stringResource(R.string.preview)
-    // The press is bigger than what is drawn, so the circle belongs to the inside
-    val circle = if (onPicture) Modifier.background(OnPicture.back, CircleShape) else Modifier
-    val color = if (onPicture) OnPicture.sign else MaterialTheme.colorScheme.onSurfaceVariant
-    IconButton(onClick, modifier.size(Size.eye)) {
-        Box(circle.size(Size.eye), Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_visibility), name, Modifier.size(Size.eyeIcon), color)
-        }
-    }
-}
 
 /**
  * One file, as big as the screen allows, without another app. A video plays here, a PDF shows its
