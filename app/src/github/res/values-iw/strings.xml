@@ -12,11 +12,15 @@
     <string name="deleted_muted">צ׳אטים מושתקים, תמונות וסרטונים לא מופיעים, כי WhatsApp לא שולח עליהם טקסט. גם צ׳אט שפתוח כשההודעה מגיעה לא מופיע.</string>
     <string name="deleted_none">פועל. עדיין לא נמחקה אף הודעה.</string>
     <string name="only_deleted">נמחקו</string>
-    <string name="maybe_deleted">אולי נמחקה</string>
+    <string name="deleted_at">נמחקה, %1$s</string>
+    <string name="maybe_deleted_at">אולי נמחקה, %1$s</string>
+    <string name="changed_at">שונתה, %1$s. עכשיו:</string>
+    <string name="nothing_found">לא נמצא דבר עבור \"%1$s\".</string>
+    <string name="today">היום</string>
+    <string name="yesterday">אתמול</string>
     <string name="maybe_about">אולי נמחקה: WhatsApp הסיר את ההודעה. זה קורה גם כשקוראים את הצ׳אט.</string>
     <string name="all_about">כל ההודעות מ-3 הימים האחרונים שהגיעו כהתראה.</string>
     <string name="all_none">פועל. עדיין לא הגיעה אף הודעה.</string>
-    <string name="changed_to">שונתה ל: %1$s</string>
     <string name="switch_blocked">Android חוסם את המתג?</string>
     <string name="switch_blocked_steps">1. מנסים את המתג פעם אחת.\n2. פותחים את הדף של WAKit.\n3. לוחצים על שלוש הנקודות למעלה, ואז על \"אישור הגדרות מוגבלות\".\n4. חוזרים ולוחצים שוב על \"הפעלה\".</string>
     <string name="open_app_page">פתיחת הדף</string>
@@ -44,4 +48,9 @@
     <string name="update_looking">בבדיקה</string>
     <string name="update_newest">זו הגרסה החדשה ביותר.</string>
     <string name="update_failed">אין תשובה. כדאי לבדוק את האינטרנט ולנסות שוב.</string>
+    <plurals name="deleted_count">
+        <item quantity="one">הודעה אחת נמחקה</item>
+        <item quantity="two">%d הודעות נמחקו</item>
+        <item quantity="other">%d הודעות נמחקו</item>
+    </plurals>
 </resources>
