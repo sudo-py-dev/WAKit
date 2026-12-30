@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.wakit.app.R
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Space
@@ -28,6 +30,25 @@ import com.wakit.app.ui.theme.Tone
 @Composable
 fun Group(rows: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.clip(RoundedCornerShape(Corner.card)), Arrangement.spacedBy(Space.hair), content = rows)
+
+/** The same, under their name. */
+@Composable
+fun Group(
+    title: String,
+    rows: @Composable ColumnScope.() -> Unit,
+) = Column {
+    GroupTitle(title)
+    Group(rows)
+}
+
+@Composable
+fun GroupTitle(title: String) =
+    Text(
+        title,
+        Modifier.padding(start = Space.l, top = Space.l, bottom = Space.s).semantics { heading() },
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.titleSmall,
+    )
 
 /** With text this big, there is no place for two things side by side. */
 const val BIG_TEXT = 1.5f

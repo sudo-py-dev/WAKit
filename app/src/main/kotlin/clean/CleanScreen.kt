@@ -3,7 +3,6 @@ package com.wakit.app.clean
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -69,14 +68,14 @@ val Shelf.title get() =
     }
 
 @get:DrawableRes
-private val Shelf.icon get() =
+internal val Shelf.icon get() =
     when (this) {
         Shelf.COPIES -> R.drawable.ic_copy
         Shelf.BIGGEST -> R.drawable.ic_hard_drive
         else -> junk?.icon ?: kind.icon
     }
 
-private val Shelf.tone get() =
+internal val Shelf.tone get() =
     when (this) {
         Shelf.COPIES -> Tone.ROSE
         Shelf.BIGGEST -> Tone.BLUE
@@ -144,24 +143,21 @@ private fun Overview(
         )
     },
 ) { modifier ->
-    Column(modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.m)) {
+    Column(modifier.verticalScroll(rememberScrollState())) {
         SpaceUsed(state.files, state.isCounting)
-        Group {
-            Shelf.entries.filter { it.kind != null }.forEach { shelf ->
-                val files = remember(state.files) { state.on(shelf) }
-                ShelfRow(shelf, files) { open(Part.OVERVIEW, shelf) }
-            }
-        }
-        Group {
+        Group(stringResource(R.string.free_up_space)) {
             val biggest = remember(state.files) { state.on(Shelf.BIGGEST) }
             ShelfRow(Shelf.BIGGEST, biggest) { open(Part.OVERVIEW, Shelf.BIGGEST) }
             ShelfRow(Shelf.COPIES, state.extraCopies.takeIf { state.copies != null }) {
                 open(Part.OVERVIEW, Shelf.COPIES)
             }
+        }
+        KindTiles(state) { open(Part.OVERVIEW, it) }
+        Group(stringResource(R.string.bin)) {
             RowCard(
                 R.drawable.ic_delete,
-                stringResource(R.string.bin),
                 pluralStringResource(R.plurals.files, state.bin.size, state.bin.size),
+                stringResource(R.string.bin_hint),
                 { open(Part.BIN, null) },
                 value = size(state.bin.sumOf { it.file.size }),
                 isInGroup = true,

@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.wakit.app.R
 import com.wakit.app.settings.REPOSITORY
-import com.wakit.app.settings.SettingsGroup
 import com.wakit.app.settings.SettingsRow
+import com.wakit.app.ui.Group
 import com.wakit.app.ui.SwitchRow
 
 /** Always a file of our own page. */
@@ -17,7 +17,7 @@ fun UpdateRows(
     onTurn: (Boolean) -> Unit,
     onLook: () -> Unit,
     onOpen: () -> Unit,
-) = SettingsGroup(stringResource(R.string.updates)) {
+) = Group(stringResource(R.string.updates)) {
     SwitchRow(
         R.drawable.ic_mobile_arrow_down,
         stringResource(R.string.update_by_itself),

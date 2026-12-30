@@ -158,4 +158,12 @@ class CleanScreenTest {
         assertEquals(emptySet<String>(), state.chosen)
         compose.onNodeWithText("Empty bin").assertIsDisplayed()
     }
+
+    @Test
+    fun `only kinds that have files are shown, and a press opens them`() {
+        show()
+        compose.onNodeWithText("Voice and audio").assertDoesNotExist()
+        compose.onNodeWithText("Photos").performScrollTo().performClick()
+        compose.onNodeWithContentDescription(files[0].name, substring = true).assertIsDisplayed()
+    }
 }

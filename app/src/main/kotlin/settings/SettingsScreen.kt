@@ -17,6 +17,7 @@ import com.wakit.app.share.WhatsApp
 import com.wakit.app.split.LengthDialog
 import com.wakit.app.split.Quality
 import com.wakit.app.ui.ChoiceDialog
+import com.wakit.app.ui.Group
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.SwitchRow
 import com.wakit.app.ui.theme.Appearance
@@ -47,7 +48,7 @@ fun SettingsScreen(
     var open by rememberSaveable { mutableStateOf<Open?>(null) } // why: Compose keeps what is open in here
     Page(stringResource(R.string.settings), onBack = onBack) { modifier ->
         Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.l)) {
-            SettingsGroup(stringResource(R.string.appearance)) {
+            Group(stringResource(R.string.appearance)) {
                 SettingsRow(
                     R.drawable.ic_contrast,
                     stringResource(R.string.theme),
@@ -59,7 +60,7 @@ fun SettingsScreen(
                     open = Open.LANGUAGE
                 }
             }
-            SettingsGroup(stringResource(R.string.whatsapp)) {
+            Group(stringResource(R.string.whatsapp)) {
                 val length = stringResource(R.string.seconds, settings.partSeconds)
                 SettingsRow(R.drawable.ic_timer, stringResource(R.string.part_length), length) { open = Open.LENGTH }
                 SettingsRow(
@@ -77,7 +78,7 @@ fun SettingsScreen(
                     open = Open.SEND_WITH
                 }
             }
-            SettingsGroup(stringResource(R.string.cleaning)) {
+            Group(stringResource(R.string.cleaning)) {
                 SwitchRow(
                     R.drawable.ic_movie,
                     stringResource(R.string.look_at_videos),
@@ -88,7 +89,7 @@ fun SettingsScreen(
                 )
             }
             updates()
-            SettingsGroup(stringResource(R.string.support)) {
+            Group(stringResource(R.string.support)) {
                 SettingsRow(
                     R.drawable.ic_feedback,
                     stringResource(R.string.send_feedback),
