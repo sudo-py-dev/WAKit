@@ -107,7 +107,8 @@
     <string name="same_file_twice">אותו קובץ פעמיים</string>
     <string name="comparing">הקבצים מושווים</string>
     <string name="biggest_files">הקבצים הגדולים</string>
-    <string name="nothing_chosen">שום דבר לא נבחר מראש. קודם רואים כל קובץ.</string>
+    <string name="free_up_space">פינוי מקום</string>
+    <string name="by_kind">לפי סוג</string>
     <string name="bin">פח</string>
     <string name="no_files">אין כאן קבצים.</string>
     <string name="files_hint">לחיצה בוחרת. לחיצה ארוכה פותחת.</string>

@@ -42,6 +42,13 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | You press **Stop** in the middle | What is done stays done, and the rest stays chosen, so one press continues | a stop keeps what was moved, and the rest stays chosen to go on |
 | **Old junk** guesses wrong | Nothing is chosen for you, only files older than 1, 3, 6 or 12 months are listed, and all go to the bin first | old junk is found, kept for the next time, and can go to the bin |
 | A see-through Telegram sticker moves | Each picture takes the place of the one before, so nothing piles up | a moving sticker leaves no trail of what it drew before |
+| You choose photos or Telegram files for stickers | You see them all first, the moving ones moving. A tap leaves one out. Nothing is in a pack before you press **Add** | nothing is in a pack before Add, and what was left out stays out |
+| Moving and still stickers come together, or more than fit | Each kind has its own heading, and what does not fit the chosen pack gets a new one. Nothing is refused | moving and still ones get a pack each; more than 30 go on in a new pack |
+| A chosen file is not a sticker | The others go on. **Why?** shows its name and the reason | a file that does not open says why, and the others go on |
+| You press **Stop** while stickers are added | What is added stays, the rest is still chosen, so one press continues | a stop keeps the stickers that are made, and the rest is still chosen |
+| Android closes the app while you check | The same files are looked at again | what was chosen is there after Android closed the app |
+| You tap a sticker that moves | It plays big, and can be deleted. It cannot be cropped | a moving sticker opens big, and never the crop |
+| You search in Deleted messages | Names, senders and texts, without capital letters, accents and vowel signs. The chat opens at the message found | the search finds names, senders and texts |
 | A wrong number in **Open a chat** | It says what is missing, before WhatsApp opens | wrongNumberIsExplained |
 | Nothing stands out in a sticker photo | The background stays, and a message says why | the background goes away once, and stays when nothing stands out |
 | A new version is on GitHub | A pop-up over the first screen: Download, Later (asks again after a day) or Ignore (until the next version). Never in the Google Play version | it asks once a day, Later is for a day, and Ignore is until the next version |
@@ -60,13 +67,14 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | Split video | The parts as a deck to swipe, how many, length (30, 60, 90, Other), quality, progress | Send to WhatsApp |
 | Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
 | One status | Photo or video, swipe, Post again, Share | Save |
-| Clean up | Space used, five kinds with sizes, the biggest files, the same file twice, Bin | Find old junk |
+| Clean up | Space used, then three groups: free up space (biggest files, the same file twice), by kind (small tiles, only kinds that have files), and the bin | Find old junk |
 | Files | Pictures with size and date, nothing chosen before | Move to bin, or Delete forever |
 | Open a chat | Country, number, optional message | Open chat |
 | Fit photo | Photo on a 9:16 page, blurred or plain color | Send to WhatsApp |
 | Stickers | Packs, 3 to 30 photos in each, crop, rotate, remove the background | Add to WhatsApp |
-| Telegram stickers | Still and moving Telegram stickers become WhatsApp stickers, 512 by 512. A .tgs drawing cannot be changed yet | Choose stickers |
-| Deleted messages (GitHub only) | What it reads, on or off, the list | Turn on |
+| Check the stickers | All that was chosen, from photos or Telegram (.tgs, .webp, .webm, .gif), moving and still apart, and the pack they go to. A tap leaves one out | Add 8 stickers |
+| Deleted messages (GitHub only) | What it reads, on or off. Then the chats, the newest first, with how many were deleted, and a search. Deleted or All | Turn on |
+| One chat | Its messages as in WhatsApp, the newest at the bottom, under the day | none |
 | Settings and About | Part length, video quality, which WhatsApp, look, language, updates (GitHub), privacy | none |
 
 ## What is saved

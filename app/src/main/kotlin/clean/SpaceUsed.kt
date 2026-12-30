@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,16 +57,15 @@ internal fun SpaceUsed(
     files: List<WhatsAppFile>,
     isCounting: Boolean,
 ) = Column(
-    Modifier.fillMaxWidth().padding(bottom = Space.s).semantics(mergeDescendants = true) {},
+    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
     Arrangement.spacedBy(Space.xs),
 ) {
     val total = remember(files) { files.sumOf { it.size } }
     Text(size(total), style = MaterialTheme.typography.displayMedium)
-    Text(stringResource(R.string.used_by_whatsapp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Box(Modifier.padding(vertical = Space.s)) { SpaceBar(files, Size.bigBar) }
-    if (isCounting) LinearProgressIndicator(Modifier.fillMaxWidth())
-    val text = if (isCounting) R.string.counting else R.string.nothing_chosen
+    // In one place, so nothing jumps when the counting ends
+    val text = if (isCounting) R.string.counting else R.string.used_by_whatsapp
     Text(stringResource(text), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(Modifier.padding(top = Space.s)) { SpaceBar(files, Size.bigBar) }
 }
 
 /** One piece for each kind of file, as long as the space it takes. */

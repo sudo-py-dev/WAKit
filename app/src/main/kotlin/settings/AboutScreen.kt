@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.wakit.app.BuildConfig
 import com.wakit.app.R
 import com.wakit.app.ui.AppIcon
+import com.wakit.app.ui.Group
 import com.wakit.app.ui.Page
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
@@ -41,7 +42,7 @@ fun AboutScreen(
             )
             Text(stringResource(R.string.about_app), textAlign = TextAlign.Center)
         }
-        SettingsGroup(stringResource(R.string.project)) {
+        Group(stringResource(R.string.project)) {
             SettingsRow(
                 R.drawable.ic_github,
                 stringResource(R.string.source_code),
