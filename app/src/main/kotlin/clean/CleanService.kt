@@ -16,6 +16,7 @@ import com.wakit.app.R
 import com.wakit.app.Screen
 import com.wakit.app.WakitApp
 import com.wakit.app.quick.jumpTo
+import com.wakit.app.work.asLiveWork
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.takeWhile
@@ -86,9 +87,8 @@ class CleanService : Service() {
                 } else {
                     getString(R.string.junk_progress, steps.done, steps.total)
                 },
-            ).setProgress(if (steps == null) 0 else steps.total, if (steps == null) 0 else steps.done, steps == null)
-            .setOngoing(true)
-            .addAction(R.drawable.ic_close, getString(R.string.cancel), stopIntent())
+            ).asLiveWork(steps?.takeIf { it.total > 0 }?.let { it.done.toFloat() / it.total })
+            .addAction(R.drawable.ic_close, getString(R.string.stop), stopIntent())
             .build()
     }
 

@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
 import android.os.Build
 import android.os.Looper
+import androidx.core.app.NotificationCompat
 import com.wakit.app.BuildConfig
 import com.wakit.app.WakitApp
 import org.junit.Assert.assertEquals
@@ -37,6 +38,15 @@ class SplitServiceTest {
         val media = Build.VERSION.SDK_INT >= 35
         val wanted = if (media) FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING else FOREGROUND_SERVICE_TYPE_DATA_SYNC
         assertEquals(wanted, started().get().foregroundServiceType)
+    }
+
+    /** On a phone it is a live update from the second version of Android 16. */
+    @Test
+    fun `it may stand in the status bar, with how far it is and Stop`() {
+        val shown = shadowOf(started().get()).lastForegroundNotification
+        assertTrue(NotificationCompat.hasPromotableCharacteristics(shown))
+        assertEquals("0%", NotificationCompat.getShortCriticalText(shown))
+        assertEquals("Stop", shown.actions.single().title)
     }
 
     @Test

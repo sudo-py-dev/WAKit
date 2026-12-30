@@ -17,6 +17,7 @@ import com.wakit.app.R
 import com.wakit.app.Screen
 import com.wakit.app.WakitApp
 import com.wakit.app.quick.jumpTo
+import com.wakit.app.work.asLiveWork
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -89,9 +90,8 @@ class SplitService : Service() {
         val part = (state.work as? Work.Making)?.part ?: total
         return builder(R.drawable.ic_content_cut, R.string.preparing)
             .setContentText(getString(R.string.part_of, part, total))
-            .setProgress(100, (state.progress * 100).toInt(), false)
-            .setOngoing(true)
-            .addAction(R.drawable.ic_close, getString(R.string.cancel), cancelIntent())
+            .asLiveWork(state.progress, total)
+            .addAction(R.drawable.ic_close, getString(R.string.stop), cancelIntent())
             .build()
     }
 
