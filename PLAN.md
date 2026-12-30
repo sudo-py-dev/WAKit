@@ -153,3 +153,4 @@ Icon: number 2, a white status ring in three parts around a yellow play button (
 | 0.0.2 | Status saver, Clean up with the bin | Save, delete and undo work on your phone |
 | 0.0.3 | Open a chat, Fit photo, Stickers, Deleted messages, updates and crash reports | Each one tried |
 | 1.0.1 | Remove background. First public version, GitHub, then Google Play | All of step 6 passed |
+| 1.1.0 | The new look, Telegram stickers with a check first, deleted messages by chat, junk videos | The signed app is tried on a phone |

@@ -1,20 +1,13 @@
 # Changes
 
-## Next
+## 1.1.0
 
-- A new look: your last video fills the top of the first screen like a status, with one line for each part.
-- Split video shows the parts as a deck. Swipe to see each one, and watch it follow the part that is being made.
-- The first screen says how many statuses are not saved yet, and how much space WhatsApp uses.
-- One status opens on black, so only the picture has color.
-- Buttons answer your finger, and screens come softly.
-- A moving Telegram sticker no longer leaves a trail of its earlier pictures. Add the sticker again to repair an old one.
-- Clean up fits on one screen: what frees up space first, then the kinds as small tiles, then the bin.
-- Deleted messages are sorted by chat, with a search. A chat opens as in WhatsApp, under its days.
-- New stickers are shown first, the moving ones moving. Leave some out, choose the pack, then add them. Moving and still ones get a pack each.
-- A moving sticker opens big, and can be deleted. Before, it opened a crop that could not work.
-- When WAKit may not open your video any more, it says so in place of an empty preview. Finished parts stay, and can still be sent.
-- Old junk finds many more junk videos: it looks at five pictures from inside each one, and no more at the black start and end. Videos are looked at once more, photos are not.
-- In the lists of Clean up, a press on the picture shows the file big. The small eye beside the check box is gone.
+- A new look: your last video fills the first screen, and you swipe through its parts.
+- Stickers from Telegram, also moving ones. You see them all first, and choose which go into the pack.
+- Deleted messages are sorted by chat, with a search.
+- Clean up is faster and fits on one screen. Each file can be seen big before it goes.
+- Old junk also finds ads, greetings and memes in videos, and goes on when the app is closed.
+- When a video cannot be opened any more, WAKit says so, and its finished parts stay.
 
 ## 1.0.8
 
