@@ -1,10 +1,13 @@
 package com.wakit.app.deleted
 
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,16 +46,28 @@ class DeletedActions(
 
 private enum class Asking { DELETE, HELP }
 
-/** Off: what it reads, before the person turns it on. On: the deleted messages. */
+/** Off: what it reads, before the person turns it on. On: the chats, or the one that is open. */
 @Composable
 fun DeletedScreen(
     isOn: Boolean,
     kept: Kept?,
     actions: DeletedActions,
+    start: Looking = Looking(),
 ) {
+    var withAll by rememberSaveable { mutableStateOf(start.withAll) } // why: Compose keeps what is asked in here
+    var query by rememberSaveable { mutableStateOf(start.query) } // why: the same
+    var openId by rememberSaveable { mutableStateOf<String?>(null) } // why: the same
+    var opensAt by remember { mutableStateOf<Message?>(null) } // why: only for the moment of opening
+    val place = rememberLazyListState()
+    val open = remember(kept, withAll, openId) { kept?.chats(withAll)?.find { it.id == openId } }
+    if (open != null) {
+        BackHandler { openId = null }
+        return ChatPage(open, opensAt) { openId = null }
+    }
     var asking by rememberSaveable { mutableStateOf<Asking?>(null) } // why: Compose keeps the open dialog in here
     Page(
         stringResource(R.string.deleted_messages),
+        Modifier.imePadding(),
         onBack = actions.onBack,
         action = {
             Row(Modifier.atEdge(end = true)) {
@@ -71,7 +87,14 @@ fun DeletedScreen(
     ) { modifier ->
         when {
             kept == null -> Centered(modifier) { LateLoading(stringResource(R.string.deleted_messages)) }
-            isOn || kept.all.isNotEmpty() || kept.deleted.isNotEmpty() -> MessageLists(kept, modifier)
+            isOn || kept.all.isNotEmpty() || kept.deleted.isNotEmpty() ->
+                ChatList(kept, Looking(withAll, query), place, modifier, {
+                    withAll = it.withAll
+                    query = it.query
+                }) {
+                    openId = it.chat.id
+                    opensAt = it.shown.message
+                }
             else -> Explained(modifier)
         }
     }

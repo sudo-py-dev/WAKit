@@ -9,6 +9,7 @@
 - Buttons answer your finger, and screens come softly.
 - A moving Telegram sticker no longer leaves a trail of its earlier pictures. Add the sticker again to repair an old one.
 - Clean up fits on one screen: what frees up space first, then the kinds as small tiles, then the bin.
+- Deleted messages are sorted by chat, with a search. A chat opens as in WhatsApp, under its days.
 
 ## 1.0.8
 

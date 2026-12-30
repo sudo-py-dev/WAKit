@@ -12,11 +12,15 @@
     <string name="deleted_muted">Muted chats, photos and videos are not shown, because WhatsApp sends no text for them. A chat that is open when the message comes is not shown either.</string>
     <string name="deleted_none">It is on. No message was deleted yet.</string>
     <string name="only_deleted">Deleted</string>
-    <string name="maybe_deleted">Maybe deleted</string>
+    <string name="deleted_at">Deleted, %1$s</string>
+    <string name="maybe_deleted_at">Maybe deleted, %1$s</string>
+    <string name="changed_at">Changed, %1$s. Now:</string>
+    <string name="nothing_found">Nothing found for \"%1$s\".</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
     <string name="maybe_about">Maybe deleted: WhatsApp took the message away. It does that too when you read the chat.</string>
     <string name="all_about">All messages of the last 3 days that came as a notification.</string>
     <string name="all_none">It is on. No message came yet.</string>
-    <string name="changed_to">Changed to: %1$s</string>
     <string name="switch_blocked">Android blocks the switch?</string>
     <string name="switch_blocked_steps">1. Try the switch once.\n2. Open the page of WAKit.\n3. Press the three dots at the top, then \"Allow restricted settings\".\n4. Come back and press \"Turn on\" again.</string>
     <string name="open_app_page">Open the page</string>
@@ -44,4 +48,8 @@
     <string name="update_looking">Checking</string>
     <string name="update_newest">You have the newest version.</string>
     <string name="update_failed">No answer. Check the internet, then try again.</string>
+    <plurals name="deleted_count">
+        <item quantity="one">%d deleted message</item>
+        <item quantity="other">%d deleted messages</item>
+    </plurals>
 </resources>
