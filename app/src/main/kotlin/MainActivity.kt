@@ -11,7 +11,6 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -20,6 +19,7 @@ import com.wakit.app.clean.Memory
 import com.wakit.app.quick.jump
 import com.wakit.app.quick.showJumps
 import com.wakit.app.settings.inLanguage
+import com.wakit.app.share.sharedFiles
 import com.wakit.app.split.SplitService
 import com.wakit.app.split.SplitViewModel
 import com.wakit.app.status.StatusViewModel
@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
     private fun receive(intent: Intent) {
         when (intent.action) {
             Intent.ACTION_SEND -> {
-                val file = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java) ?: return
+                val file = intent.sharedFiles(packageName).firstOrNull() ?: return
                 if (intent.type?.startsWith("video/") == true && intent.type != "video/webm") {
                     goTo = Screen.SPLIT
                     model.open(file)
@@ -110,12 +110,7 @@ class MainActivity : ComponentActivity() {
                     sharedStickers = listOf(file)
                 }
             }
-            Intent.ACTION_SEND_MULTIPLE -> {
-                sharedStickers =
-                    IntentCompat
-                        .getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-                        .orEmpty()
-            }
+            Intent.ACTION_SEND_MULTIPLE -> sharedStickers = intent.sharedFiles(packageName)
             else -> goTo = intent.jump() ?: goTo
         }
     }

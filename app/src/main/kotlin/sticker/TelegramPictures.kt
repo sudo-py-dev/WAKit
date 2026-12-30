@@ -9,9 +9,11 @@ import android.graphics.RectF
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.util.Size
 import androidx.core.graphics.createBitmap
 import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieDrawable
+import com.wakit.app.ui.within
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlin.math.roundToInt
@@ -62,11 +64,15 @@ internal fun gifPictures(
     uri: Uri,
 ): List<Bitmap> {
     val movie = files.openInputStream(uri)?.use { Movie.decodeStream(it) } ?: throw IOException("Cannot open")
+    val whole = Size(movie.width().coerceAtLeast(1), movie.height().coerceAtLeast(1))
+    val size = whole.within(Size(STICKER_PX, STICKER_PX)) // each picture of a big one would fill the memory
     val length = movie.duration().takeIf { it > 0 }?.coerceAtMost(MOST_MS) ?: MOST_MS
     return (0 until length step FRAME_MS).map { at ->
         movie.setTime(at)
-        createBitmap(movie.width().coerceAtLeast(1), movie.height().coerceAtLeast(1)).also {
-            movie.draw(Canvas(it), 0f, 0f)
+        createBitmap(size.width, size.height).also {
+            val canvas = Canvas(it)
+            canvas.scale(size.width / whole.width.toFloat(), size.height / whole.height.toFloat())
+            movie.draw(canvas, 0f, 0f)
         }
     }
 }
@@ -78,7 +84,8 @@ internal fun webmPictures(
 ): List<Bitmap> {
     val reader = MediaMetadataRetriever()
     try {
-        reader.setDataSource(files.openFileDescriptor(uri, "r")?.fileDescriptor ?: throw IOException("Cannot open"))
+        files.openFileDescriptor(uri, "r")?.use { reader.setDataSource(it.fileDescriptor) }
+            ?: throw IOException("Cannot open")
         val length =
             reader
                 .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
@@ -86,7 +93,12 @@ internal fun webmPictures(
                 ?.coerceAtMost(MOST_MS.toLong())
                 ?: throw IOException("No length")
         return (0L until length step FRAME_MS.toLong()).mapNotNull { at ->
-            reader.getFrameAtTime(at * 1_000, MediaMetadataRetriever.OPTION_CLOSEST)
+            reader.getScaledFrameAtTime(
+                at * 1_000,
+                MediaMetadataRetriever.OPTION_CLOSEST,
+                STICKER_PX,
+                STICKER_PX,
+            )
         }
     } finally {
         reader.release()

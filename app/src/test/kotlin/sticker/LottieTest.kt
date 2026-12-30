@@ -1,6 +1,7 @@
 package com.wakit.app.sticker
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,6 +20,16 @@ class LottieTest {
         val packed = ByteArrayOutputStream()
         GZIPOutputStream(packed).use { it.write(DRAWING.toByteArray()) }
         assertEquals(DRAWING, tgsJson(ByteArrayInputStream(packed.toByteArray())))
+    }
+
+    @Test
+    fun `a small file that unpacks to a huge one is refused, and does not fill the phone`() {
+        val packed = ByteArrayOutputStream()
+        val empty = ByteArray(1_000_000)
+        GZIPOutputStream(packed).use { zip -> repeat(20) { zip.write(empty) } }
+        assertTrue("packed: ${packed.size()}", packed.size() < 100_000)
+        val refused = assertThrows(NotTaken::class.java) { tgsJson(ByteArrayInputStream(packed.toByteArray())) }
+        assertEquals(Why.TOO_BIG, refused.why)
     }
 
     @Test

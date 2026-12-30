@@ -5,7 +5,10 @@ import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.util.Size
 import com.wakit.app.ui.readPhoto
+import com.wakit.app.ui.within
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.GZIPInputStream
@@ -79,7 +82,12 @@ fun convertTelegram(
 private fun still(
     files: ContentResolver,
     uri: Uri,
-): ByteArray = stillPage(readPhoto(ImageDecoder.createSource(files, uri), toDraw = true) { it })
+): ByteArray =
+    stillPage(
+        readPhoto(ImageDecoder.createSource(files, uri), toDraw = true) {
+            it.within(Size(STICKER_PX, STICKER_PX))
+        },
+    )
 
 /** As sharp as WhatsApp's 100 KB allows. */
 private fun stillPage(photo: Bitmap): ByteArray {
@@ -127,5 +135,18 @@ internal fun ContentResolver.telegramName(uri: Uri): String =
         ?.use { row -> if (row.moveToFirst()) row.getString(0) else null }
         ?: uri.lastPathSegment.orEmpty()
 
-/** The drawing without its gzip, as Lottie reads it. */
-internal fun tgsJson(packed: InputStream): String = GZIPInputStream(packed).use { it.readBytes().decodeToString() }
+/** Telegram's own are much smaller. */
+private const val MOST_DRAWING_BYTES = 5_000_000
+
+/** The drawing without its gzip, as Lottie reads it. A small gzip can hide a huge file, so it stops in time. */
+internal fun tgsJson(packed: InputStream): String {
+    val json = ByteArrayOutputStream()
+    val some = ByteArray(DEFAULT_BUFFER_SIZE)
+    GZIPInputStream(packed).use { zip ->
+        generateSequence { zip.read(some).takeIf { it >= 0 } }.forEach {
+            if (json.size() + it > MOST_DRAWING_BYTES) throw NotTaken(Why.TOO_BIG)
+            json.write(some, 0, it)
+        }
+    }
+    return json.toString(Charsets.UTF_8.name())
+}
