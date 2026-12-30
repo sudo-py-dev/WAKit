@@ -40,20 +40,20 @@ import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.theme.Corner
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
-import com.wakit.app.work.Steps
 
 private const val MOST_NAME = 60
 
-private enum class Asking { NAME, DELETE }
+private enum class Asking { NAME, DELETE, STICKER }
 
 /** One pack: its stickers, and the way to WhatsApp. */
 @Composable
 internal fun PackScreen(
     pack: Pack,
-    adding: Steps?,
     actions: StickerActions,
 ) {
     var asking by rememberSaveable { mutableStateOf<Asking?>(null) } // why: Compose keeps the open dialog in here
+    var bigId by rememberSaveable { mutableStateOf<Int?>(null) } // why: the same
+    val big = pack.stickers.find { it.id == bigId }
     Page(
         pack.name,
         onBack = actions.onBack,
@@ -63,7 +63,7 @@ internal fun PackScreen(
                 IconAction(R.drawable.ic_delete, stringResource(R.string.delete_pack)) { asking = Asking.DELETE }
             }
         },
-        bottom = { PackButtons(pack, adding, actions) },
+        bottom = { PackButtons(pack, actions) },
     ) { modifier ->
         LazyVerticalGrid(
             GridCells.Adaptive(Size.tile),
@@ -72,10 +72,15 @@ internal fun PackScreen(
             horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text(stringResource(R.string.stickers_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(if (pack.isAnimated) R.string.moving_hint else R.string.stickers_hint),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             itemsIndexed(pack.stickers, key = { _, it -> it.id }) { number, sticker ->
-                StickerTile(pack, sticker, number + 1, actions)
+                StickerTile(pack, sticker, number + 1, actions) {
+                    if (pack.isAnimated) bigId = sticker.id else actions.onCrop(sticker)
+                }
             }
         }
     }
@@ -90,7 +95,13 @@ internal fun PackScreen(
                 asking = null
                 actions.onDeletePack()
             }) { asking = null }
-        null -> Unit
+        Asking.STICKER ->
+            DeleteDialog(stringResource(R.string.delete_sticker_title), stringResource(R.string.cannot_be_undone), {
+                asking = null
+                bigId = null
+                big?.let(actions.onDelete)
+            }) { asking = null }
+        null -> if (big != null) BigSticker(pack, big, actions, { asking = Asking.STICKER }) { bigId = null }
     }
 }
 
@@ -100,32 +111,32 @@ private fun StickerTile(
     sticker: Sticker,
     number: Int,
     actions: StickerActions,
+    onClick: () -> Unit,
 ) {
     val name = stringResource(R.string.sticker_number, number)
-    StickerPicture(
-        pack,
-        sticker,
-        actions,
+    val modifier =
         Modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(Corner.picture))
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable { actions.onCrop(sticker) }
+            .clickable(onClick = onClick)
             .semantics { contentDescription = name }
-            .padding(Space.xs),
-    )
+            .padding(Space.xs)
+    if (pack.isAnimated) {
+        StickerPlayer(sticker.file, modifier) { actions.playing(pack, sticker) }
+    } else {
+        StickerPicture(pack, sticker, actions, modifier)
+    }
 }
 
 @Composable
 private fun PackButtons(
     pack: Pack,
-    adding: Steps?,
     actions: StickerActions,
 ) {
     val photos = stringResource(R.string.photos)
     val telegram = stringResource(R.string.telegram)
     when {
-        adding != null -> AddingPhotos(adding, actions.onStop)
         pack.missing > 0 -> {
             Text(
                 pluralStringResource(R.plurals.stickers_missing, pack.missing, pack.missing),

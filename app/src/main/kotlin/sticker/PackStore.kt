@@ -4,17 +4,16 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
-import android.util.AtomicFile
 import android.util.Size
 import com.wakit.app.ui.readPhoto
 import com.wakit.app.ui.within
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.json.JSONException
 import java.io.File
 import java.io.IOException
 
 private val SOURCE = Size(1024, 1024)
+private val SMALL = Size(64, 64)
 
 /** WhatsApp refuses a pack that mixes still and moving stickers. */
 class MixedKinds : IOException("Mixed")
@@ -29,22 +28,11 @@ class PackStore(
     private val cutOut: CutOut,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
-    private val list = AtomicFile(File(folder, "packs.json"))
-    private val current by lazy { MutableStateFlow(read()) }
+    private val list = PackFile(File(folder, "packs.json"))
+    private val current by lazy { MutableStateFlow(list.read()) }
 
     /** The first look reads the phone's files. */
     val packs: StateFlow<List<Pack>> get() = current
-
-    private fun read(): List<Pack> =
-        try {
-            packsFrom(list.readFully().decodeToString())
-        } catch (_: IOException) {
-            emptyList()
-        } catch (_: JSONException) {
-            emptyList()
-        } catch (_: IllegalArgumentException) {
-            emptyList()
-        }
 
     fun find(id: String) = packs.value.find { it.id == id }
 
@@ -69,12 +57,21 @@ class PackStore(
 
     private fun read(photo: File) = readPhoto(ImageDecoder.createSource(photo), toDraw = true) { it }
 
+    /** Throws when this is no photo. It is read small, so many are quick. */
+    fun check(photo: Uri) {
+        readPhoto(ImageDecoder.createSource(files, photo)) { it.within(SMALL) }
+    }
+
     /** The first photo starts the pack. When it is broken, no empty pack stays. */
     @Synchronized
     fun start(
         name: String,
         photo: Uri,
-    ): Pack = add(Pack("pack-${now()}", name), photo)
+    ): Pack = add(newPack(name), photo)
+
+    /** Two packs can start in one moment, and each needs a folder of its own. */
+    private fun newPack(name: String) =
+        Pack(generateSequence(now()) { it + 1 }.map { "pack-$it" }.first { find(it) == null }, name)
 
     @Synchronized
     fun add(
@@ -86,13 +83,21 @@ class PackStore(
         pack: Pack,
         uri: Uri,
     ): Pack {
-        if (pack.room == 0) throw IOException("Full")
+        checkRoom(pack, isMoving = false)
         val photo = readPhoto(ImageDecoder.createSource(files, uri), toDraw = true) { it.within(SOURCE) }
         val sticker = Sticker(pack.nextSticker)
         return keep(
-            pack.copy(nextSticker = pack.nextSticker + 1, stickers = pack.stickers + sticker),
+            pack.copy(nextSticker = pack.nextSticker + 1, stickers = pack.stickers + sticker, isAnimated = false),
             mapOf(sticker.source to photo.toSource(), sticker.file to stickerFile(photo, sticker.look)),
         )
+    }
+
+    private fun checkRoom(
+        pack: Pack,
+        isMoving: Boolean,
+    ) {
+        if (pack.room == 0) throw IOException("Full")
+        if (pack.stickers.isNotEmpty() && pack.isAnimated != isMoving) throw MixedKinds()
     }
 
     /** A sticker that is ready, from a Telegram file: it goes in as it is, with no crop. */
@@ -103,9 +108,8 @@ class PackStore(
         bytes: ByteArray,
         isMoving: Boolean,
     ): Pack {
-        val pack = packId?.let { find(it) ?: throw IOException("Gone") } ?: Pack("pack-${now()}", name)
-        if (pack.room == 0) throw IOException("Full")
-        if (pack.stickers.isNotEmpty() && pack.isAnimated != isMoving) throw MixedKinds()
+        val pack = packId?.let { find(it) ?: throw IOException("Gone") } ?: newPack(name)
+        checkRoom(pack, isMoving)
         val sticker = Sticker(pack.nextSticker)
         return keep(
             pack.copy(nextSticker = pack.nextSticker + 1, stickers = pack.stickers + sticker, isAnimated = isMoving),
@@ -184,15 +188,7 @@ class PackStore(
     }
 
     private fun write(packs: List<Pack>) {
-        folder.mkdirs()
-        val out = list.startWrite()
-        try {
-            out.write(packs.toJson().toByteArray())
-            list.finishWrite(out)
-        } catch (e: IOException) {
-            list.failWrite(out)
-            throw e
-        }
+        list.write(packs)
         current.value = packs
     }
 }
