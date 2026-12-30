@@ -3,6 +3,7 @@ package com.wakit.app.split
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -167,5 +168,25 @@ class SplitterProblemsTest : SplitterFixture() {
             advanceUntilIdle()
             assertTrue(again.state.value.isReady)
             assertEquals(4, parts(again).size)
+        }
+
+    @Test
+    fun `parts that only wait go on after Android closed the app, and are not saved or sent`() =
+        runTest {
+            val never = CompletableDeferred<Unit>()
+            val closed =
+                splitter({ _, part, out, _ -> if (part.number == 2) never.await() else out.writeText("part") })
+            closed.openVideo()
+            closed.start(Next.KEEP)
+            runCurrent()
+            val again = splitter()
+            again.restore()
+            runCurrent()
+            again.resume()
+            runCurrent()
+            assertEquals(listOf(2, 3, 4), made)
+            assertTrue(again.state.value.isFresh)
+            assertFalse("Nothing more to do", again.state.value.isWaiting)
+            assertEquals(emptyList<String>(), saved)
         }
 }

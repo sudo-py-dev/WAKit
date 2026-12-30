@@ -58,6 +58,19 @@ class SplitViewModelTest {
         }
 
     @Test
+    fun `a video from the first screen is cut at once, and waits to be sent`() =
+        runTest(thread) {
+            val model = model(::video)
+            model.open(first, cutsNow = true)
+            advanceUntilIdle()
+            assertEquals(
+                Next.KEEP,
+                splitter.state.value.job
+                    ?.next,
+            )
+        }
+
+    @Test
     fun `the video chosen last wins, also when the first one is slower`() =
         runTest(thread) {
             val slow = CompletableDeferred<Unit>()

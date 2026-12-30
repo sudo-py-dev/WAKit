@@ -28,6 +28,10 @@
     <string name="part_ready">מוכן</string>
     <string name="preparing">הסרטון בהכנה</string>
     <string name="part_of">חלק %1$d מתוך %2$d</string>
+    <string name="can_leave">אפשר לצאת מהאפליקציה</string>
+    <string name="change_length">שינוי אורך או איכות</string>
+    <!-- On a button, with how much is done -->
+    <string name="stop_at">עצירה, %1$d%%</string>
     <string name="you_can_leave">אפשר לצאת מהאפליקציה. תגיע התראה כשהכול מוכן.</string>
     <string name="saving">נשמר בגלריה</string>
     <string name="send_to_whatsapp">שליחה ל‑WhatsApp</string>
@@ -266,6 +270,11 @@
         <item quantity="one">%d עוד לא נשמר</item>
         <item quantity="two">%d עוד לא נשמרו</item>
         <item quantity="other">%d עוד לא נשמרו</item>
+    </plurals>
+    <plurals name="parts_are_ready">
+        <item quantity="one">חלק אחד מוכן</item>
+        <item quantity="two">%d חלקים מוכנים</item>
+        <item quantity="other">%d חלקים מוכנים</item>
     </plurals>
     <plurals name="parts">
         <item quantity="one">חלק %d</item>

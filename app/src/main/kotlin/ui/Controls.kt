@@ -110,7 +110,7 @@ fun QuietButton(
 }
 
 @Composable
-private fun IconAndText(
+internal fun IconAndText(
     @DrawableRes icon: Int?,
     text: String,
     style: TextStyle,

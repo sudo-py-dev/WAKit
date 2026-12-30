@@ -37,14 +37,18 @@ data class SplitState(
     val isReady get() = job != null && done.size == job.parts.size
 
     /** It was asked for and stopped in the middle, so it can go on. */
-    val isWaiting get() = work == Work.Idle && !isLost && (job?.next == Next.SAVE || job?.next == Next.SEND && !isReady)
+    val isWaiting get() =
+        work == Work.Idle && !isLost && job?.next != null && (job.next == Next.SAVE || !isReady)
+
+    /** The parts are ready, and not all of them were sent or saved. */
+    val isFresh get() = job != null && isReady && !job.saved && job.sent < job.parts.size
 
     /** How the work ended. Null when it goes on, or the person stopped it. */
     val isGood: Boolean?
         get() =
             when {
                 work is Work.Stopped -> false
-                !isBusy && isReady && (job?.saved == true || job?.next == Next.SEND) -> true
+                !isBusy && isReady && (job?.saved == true || job?.next == Next.SEND || job?.next == Next.KEEP) -> true
                 else -> null
             }
 

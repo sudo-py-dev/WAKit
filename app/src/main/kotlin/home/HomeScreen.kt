@@ -55,6 +55,8 @@ class HomeState(
     val last: SplitState = SplitState(),
     val statuses: List<Status> = emptyList(),
     val files: List<WhatsAppFile> = emptyList(),
+    val hasWhatsApp: Boolean = true,
+    val isOpening: Boolean = false,
 )
 
 @Composable
@@ -68,7 +70,7 @@ fun HomeScreen(
             val shape = RoundedCornerShape(topEnd = Corner.stage, bottomEnd = Corner.stage)
             Box(Modifier.weight(1f).fillMaxHeight(), propagateMinConstraints = true) {
                 HomeStage(
-                    state.last,
+                    state,
                     actions,
                     shape,
                     safe.only(WindowInsetsSides.Top + WindowInsetsSides.Start),
@@ -84,10 +86,11 @@ fun HomeScreen(
             )
         }
     } else {
-        FillAbove(Size.stageMin, Modifier.fillMaxSize(), {
+        val least = if (state.last.shape == StageShape.WHOLE) Size.stageMin else Size.stageParts
+        FillAbove(least, Modifier.fillMaxSize(), {
             val sides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
             HomeStage(
-                state.last,
+                state,
                 actions,
                 RoundedCornerShape(bottomStart = Corner.stage, bottomEnd = Corner.stage),
                 safe.only(sides),

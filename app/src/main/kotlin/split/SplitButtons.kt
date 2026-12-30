@@ -68,15 +68,7 @@ private fun Ready(
     val job = state.job ?: return
     if (job.saved) Quiet(stringResource(R.string.saved_in_gallery))
     if (hasWhatsApp) {
-        val group = nextGroup(job.sent, job.parts.size)
-        val all = group.first == 1 && group.last == job.parts.size
-        val text =
-            if (all) {
-                stringResource(R.string.send_to_whatsapp)
-            } else {
-                stringResource(R.string.send_group, group.first, group.last)
-            }
-        MainButton(R.drawable.ic_send, text, actions.onSend)
+        MainButton(R.drawable.ic_send, sendText(job), actions.onSend)
         if (job.saved) {
             OtherVideo(actions)
         } else {
@@ -93,6 +85,18 @@ private fun Ready(
             enabled = !job.saved,
         )
         OtherVideo(actions)
+    }
+}
+
+/** WhatsApp takes only so many at once, and then the button says which ones go now. */
+@Composable
+internal fun sendText(job: SplitJob): String {
+    val group = nextGroup(job.sent, job.parts.size)
+    val isAll = group.first == 1 && group.last == job.parts.size
+    return if (isAll) {
+        stringResource(R.string.send_to_whatsapp)
+    } else {
+        stringResource(R.string.send_group, group.first, group.last)
     }
 }
 

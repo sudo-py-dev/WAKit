@@ -88,7 +88,13 @@ fun AppScreens(
         when (screen) {
             Screen.HOME -> {
                 val state =
-                    HomeState(shown.split.takeUnless { it.isLost } ?: SplitState(), shown.status.new, shown.clean.files)
+                    HomeState(
+                        shown.split.takeUnless { it.isLost } ?: SplitState(),
+                        shown.status.new,
+                        shown.clean.files,
+                        shown.installed.isNotEmpty(),
+                        shown.opening == Opening.Now,
+                    )
                 HomeScreen(
                     state,
                     HomeActions(

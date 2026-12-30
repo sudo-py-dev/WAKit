@@ -38,6 +38,9 @@ object Size {
 
     /** The least that the first screen gives to the last video. */
     val stageMin = 296.dp
+
+    /** The same when its parts are shown, so the cards are not too small. */
+    val stageParts = 420.dp
     val stageSign = 136.dp
     val deckMin = 176.dp
     val deckMinBigText = 288.dp
@@ -59,6 +62,10 @@ object Size {
     val bigBar = 20.dp
     val pile = 52.dp
     val tile = 104.dp
+
+    /** A part as a card on the stage. Under the least there is only the picture. */
+    val card = 222.dp
+    val cardMin = 88.dp
     val contentMax = 640.dp
 }
 
@@ -66,8 +73,17 @@ object Motion {
     const val SMALL_MS = 180
     const val SCREEN_MS = 260
 
+    /** The scissors go through the video. */
+    const val CUT_MS = 800
+
+    /** The cards breathe a little, and then they lie still, so the phone can rest. */
+    const val BREATHE_MS = 15_000
+
     /** What a finger touched, and numbers. */
     fun <T> touch() = spring<T>(dampingRatio = 0.6f, stiffness = 800f)
+
+    /** Big things that move over the stage. */
+    fun <T> stage() = spring<T>(dampingRatio = 0.68f, stiffness = 110f)
 
     /** The one small reward, when something is done. */
     fun <T> done() = spring<T>(dampingRatio = 0.4f, stiffness = 300f)

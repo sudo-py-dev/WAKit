@@ -21,6 +21,17 @@ import kotlinx.coroutines.launch
 fun MainActivity.isAllowed(permission: String) =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
+/** Asks once for the messages at the end of long work. A "no" is a normal answer: the work goes on without them. */
+@Composable
+fun rememberAskToNotify(activity: MainActivity): () -> Unit {
+    val ask = rememberLauncherForActivityResult(RequestPermission()) {}
+    return {
+        if (Build.VERSION.SDK_INT >= 33 && !activity.isAllowed(Manifest.permission.POST_NOTIFICATIONS)) {
+            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
 /** Saves at once. Only Android 9 asks first, and a "no" gets a message. */
 @Composable
 fun rememberSave(

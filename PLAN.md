@@ -6,7 +6,7 @@ One sentence: tools for people who use WhatsApp a lot, on the phone only, with n
 
 ## One use, from start to end
 
-You open WAKit and press **Split video**. You choose a video of 3:25. You see it, with 60 s chosen, and 4 parts below it. You press **Send to WhatsApp**. The parts are prepared, and you may leave the app: a notification says when they are ready. WhatsApp opens with all 4 parts in order. You choose **My status** and send. A video can also come in through **Share** from the gallery.
+You open WAKit and press **Split video**. You choose a video of 3:25. On the same screen it is cut into 4 strips, and each one fills while its part is made. The same button now says **Stop, 43%**. You may leave the app: a notification says when it is ready. The strips become 4 cards, and the button says **Send to WhatsApp**. WhatsApp opens with all 4 parts in order. You choose **My status** and send. Another length or quality: a press on the cards. A video can also come in through **Share** from the gallery, and then you choose first.
 
 ## When this happens, the app does that
 
@@ -18,6 +18,9 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 | The screen goes off while it works | The phone stays awake until the parts are ready | the phone stays awake while it works |
 | The video is gone, or Android took the access back, and all parts are ready | The parts stay, with pictures from the parts themselves. They can be sent and saved. Length and quality are not offered, because nothing could be made again | without its video, finished parts stay, and a new length does not delete them |
 | The same, but parts are missing | No empty preview, here or on the first screen. It says so, and offers to choose the video again. When the access is back, it goes on | without its video, unfinished parts are not shown and not started |
+| You choose a video on the first screen | It is cut at once, with the length and quality of Settings. Nothing is sent or saved by itself | a video from the first screen is cut at once, and waits to be sent |
+| A video chosen there cannot be opened | Split video opens, with the reason and **Choose a video** | an error nobody thought of keeps the last video |
+| Android closes the app while it is cut | It goes on when the app opens, and then waits | parts that only wait go on after Android closed the app, and are not saved or sent |
 | You press Cancel | The unfinished parts are removed, the original is never touched | cancelKeepsOriginal |
 | One part fails | It is tried once more, then a clear message with **Try again**. Finished parts stay | failedPartIsTriedAgain |
 | You change the length after parts were made | The parts are made again, never mixed | newLengthMakesAllPartsAgain |
@@ -66,7 +69,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 
 | Screen | What is on it | Main button |
 |---|---|---|
-| Tools | The last video on the stage, with its state. Status saver with the newest pictures, Clean up with the used space, four small tools, Settings | Split video |
+| Tools | The last video on the stage, that cuts itself into its parts. Status saver with the newest pictures, Clean up with the used space, four small tools, Settings | Split video, then Stop, then Send to WhatsApp |
 | Split video | The parts as a deck to swipe, how many, length (30, 60, 90, Other), quality, progress | Send to WhatsApp |
 | Status saver | New and Saved, All, Photos, Videos, hold to choose more | Tap a status |
 | One status | Photo or video, swipe, Post again, Share | Save |
@@ -96,7 +99,7 @@ You open WAKit and press **Split video**. You choose a video of 3:25. You see it
 
 From: look C, "On stage", chosen by the user from three looks. The chosen one is `docs/design/looks/on-stage.png`. Before it was "Cutting room" (`docs/design/board.png`). Never WhatsApp's logo or its icon.
 Style: the person's own video is the color. All around it is black, white and one yellow, the one of the icon. Buttons, chips and fields are round (28dp), cards 24dp.
-Its own thing: **the stage.** The last video fills the top half of the first screen, like a status, with one line for each part above it. In Split video the parts are a deck: a swipe takes the first one away, and the line above follows. While it works, the lines fill, and the deck goes to the part that is made now. More than 30 parts would be lines too thin to see, so then it is one line for all.
+Its own thing: **the stage.** The last video fills the top half of the first screen, like a status, with one line for each part above it. A new video is cut there: scissors go down, the strips come apart and fill, and then they are a hand of cards. They move for a quarter of a minute and then lie still, so the phone can rest. Up to five strips, more parts share them. On a low stage the picture stays whole. In Split video the parts are a deck: a swipe takes the first one away, and the line above follows. While it works, the lines fill, and the deck goes to the part that is made now. More than 30 parts would be lines too thin to see, so then it is one line for all.
 Motion: special. A button gives way a little, a screen comes softly, the number of parts rolls, the check mark springs in when a part is ready. With animations off in the phone, things simply appear.
 Learned from: a status itself (one line for each part, a swipe for the next), and Google's Androidify (a big photo first, shapes that answer a touch, https://android-developers.googleblog.com/2025/05/androidify-building-delightful-ui-with-compose.html).
 Parts: every button that acts has an icon and its word: send, download, share, repeat, delete, put back. The strong button is for the main thing, soft ones for the others. Yellow on black is the main button only on the stage. New or Saved is one bar with two sides, a filter is a chip, Regular or Business and quality are menus that open in place. What is chosen is filled and strong. Photos and videos are a grid, other files are a list with check boxes. A bar shows what fills the space, in the color of each kind. One status, big, is always on black.

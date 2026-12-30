@@ -33,7 +33,11 @@ class SplitViewModel(
 
     private var current: Job? = null // why: a second video stops the first one
 
-    fun open(uri: Uri) {
+    /** [cutsNow]: the parts are made at once. Another length or quality can still be chosen, and makes them again. */
+    fun open(
+        uri: Uri,
+        cutsNow: Boolean = false,
+    ) {
         current?.cancel()
         _opening.value = Opening.Now
         current =
@@ -42,6 +46,7 @@ class SplitViewModel(
                     restored.join()
                     val video = read(uri)
                     splitter.open(video, settings.value.partSeconds * 1_000L, settings.value.quality)
+                    if (cutsNow) splitter.start(Next.KEEP)
                     _opening.value = Opening.Done
                 } catch (e: CancellationException) {
                     throw e

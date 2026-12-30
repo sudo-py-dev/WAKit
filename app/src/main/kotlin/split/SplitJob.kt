@@ -14,8 +14,8 @@ data class Video(
     val size: VideoSize,
 )
 
-/** What happens when all parts are ready. */
-enum class Next { SEND, SAVE }
+/** What happens when all parts are ready. [KEEP]: nothing, they wait until the person sends or saves them. */
+enum class Next { KEEP, SEND, SAVE }
 
 /** One video and how it is split. Other settings get a new [id], so old and new parts never mix. */
 data class SplitJob(

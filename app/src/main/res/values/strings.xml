@@ -29,6 +29,10 @@
     <string name="part_ready">Ready</string>
     <string name="preparing">Preparing your video</string>
     <string name="part_of">Part %1$d of %2$d</string>
+    <string name="can_leave">You can leave the app</string>
+    <string name="change_length">Change length or quality</string>
+    <!-- On a button, with how much is done -->
+    <string name="stop_at">Stop, %1$d%%</string>
     <string name="you_can_leave">You can leave the app. A notification says when it is ready.</string>
     <string name="saving">Saving to the gallery</string>
     <string name="send_to_whatsapp">Send to WhatsApp</string>
@@ -267,6 +271,10 @@
     <plurals name="not_saved_yet">
         <item quantity="one">%d not saved yet</item>
         <item quantity="other">%d not saved yet</item>
+    </plurals>
+    <plurals name="parts_are_ready">
+        <item quantity="one">%d part is ready</item>
+        <item quantity="other">%d parts are ready</item>
     </plurals>
     <plurals name="parts">
         <item quantity="one">%d part</item>

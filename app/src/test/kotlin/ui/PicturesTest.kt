@@ -1,6 +1,9 @@
 package com.wakit.app.ui
 
 import android.view.View
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -34,6 +37,7 @@ class PicturesTest(
     look: Look,
 ) : Pictures(look) {
     private val job = sampleJob()
+    private val all = job.parts.map { it.number }.toSet()
     private val homeActions =
         HomeActions(
             split =
@@ -74,9 +78,36 @@ class PicturesTest(
 
     @Test fun homeReady() =
         draw("home-3-ready") {
-            val last = SplitState(job, job.parts.map { it.number }.toSet())
+            val last = SplitState(job.copy(sent = 4), all)
             HomeScreen(HomeState(last, sampleStatuses(14), sampleFiles()), homeActions)
         }
+
+    @Test fun homeFresh() =
+        draw("home-4-fresh") {
+            HomeScreen(HomeState(SplitState(job, all), sampleStatuses(14), sampleFiles()), homeActions)
+        }
+
+    /** From one video to a hand of cards. */
+    @Test fun homeMoves() {
+        var last by mutableStateOf(SplitState(job.copy(id = "0", sent = 4), all)) // why: the work goes on
+        draw("home-5-0") { HomeScreen(HomeState(last, sampleStatuses(14), sampleFiles()), homeActions) }
+
+        fun shows(
+            name: String,
+            state: SplitState,
+            afterMs: Long,
+        ) {
+            compose.runOnUiThread { last = state }
+            compose.mainClock.advanceTimeBy(afterMs)
+            save("home-5-$name")
+        }
+        shows("1-cut", SplitState(job, work = Work.Making(1, 0.1f)), 450)
+        shows("2-apart", SplitState(job, work = Work.Making(1, 0.6f)), 650)
+        shows("3-fills", SplitState(job, setOf(1, 2), Work.Making(3, 0.4f)), 900)
+        shows("4-cards", SplitState(job, all), 260)
+        shows("5-hand", SplitState(job, all), 2_500)
+        shows("6-whole", SplitState(job.copy(sent = 4), all), 2_500)
+    }
 
     @Test fun splitEmpty() = split("split-1-empty", SplitState())
 

@@ -14,17 +14,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -33,10 +35,9 @@ import com.wakit.app.R
 import com.wakit.app.Screen
 import com.wakit.app.split.Frame
 import com.wakit.app.split.PartLines
-import com.wakit.app.split.SplitState
 import com.wakit.app.split.made
+import com.wakit.app.ui.FeelTheEnd
 import com.wakit.app.ui.IconAction
-import com.wakit.app.ui.MainButton
 import com.wakit.app.ui.atEdge
 import com.wakit.app.ui.theme.Size
 import com.wakit.app.ui.theme.Space
@@ -45,13 +46,13 @@ import com.wakit.app.ui.theme.StageColors
 import com.wakit.app.ui.theme.WhiteClock
 
 /**
- * The last video, as big as the screen allows, with one line for each part. A press on it opens it, and the button
- * starts a new one. [head] and [foot] keep the words away from the clock and the camera, not the picture.
+ * The last video, as big as the screen allows, with one line for each part. A new one is cut right here, and becomes a
+ * hand of cards. A press on it opens it. [head] and [foot] keep the words away from the clock and the camera, not the picture.
  * [isLow]: the phone lies on its side, and the sign of the app gives way to the button.
  */
 @Composable
 internal fun HomeStage(
-    last: SplitState,
+    state: HomeState,
     actions: HomeActions,
     shape: Shape,
     head: WindowInsets,
@@ -59,7 +60,12 @@ internal fun HomeStage(
     isLow: Boolean = false,
 ) = StageColors {
     WhiteClock()
+    val last = state.last
     val job = last.job
+    val motion = rememberCutMotion(last)
+    val headEnd = remember { mutableFloatStateOf(0f) }
+    val footStart = remember { mutableFloatStateOf(0f) }
+    FeelTheEnd(last.isBusy, last.isGood)
     Box(
         Modifier
             .clip(shape)
@@ -67,16 +73,19 @@ internal fun HomeStage(
             .clickable(onClick = if (job == null) actions.onSplit else actions.onLast),
         propagateMinConstraints = true,
     ) {
-        if (job !=
-            null
-        ) {
-            Box(
-                Modifier.matchParentSize(),
-            ) { Frame(job, job.parts.first(), last.hasVideo, actions.split, ContentScale.Crop) }
+        if (job != null) {
+            Box(Modifier.matchParentSize()) {
+                Frame(job, job.parts.first(), last.hasVideo, actions.split, ContentScale.Crop)
+                CutVideo(last, motion, actions.split) { headEnd.floatValue..footStart.floatValue }
+            }
         }
         Column(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
             Column(
-                Modifier.background(Stage.head).windowInsetsPadding(head).padding(Space.l, Space.xs, Space.l, Space.l),
+                Modifier
+                    .onPlaced { headEnd.floatValue = it.boundsInParent().bottom }
+                    .background(Stage.head)
+                    .windowInsetsPadding(head)
+                    .padding(Space.l, Space.xs, Space.l, Space.l),
             ) {
                 Title { actions.onOpen(Screen.SETTINGS) }
                 if (job != null) PartLines(job.parts, last::made)
@@ -93,16 +102,15 @@ internal fun HomeStage(
                 }
             }
             Column(
-                Modifier.background(Stage.foot).windowInsetsPadding(foot).padding(Space.l, Space.xxl, Space.l, Space.l),
+                Modifier
+                    .onPlaced { footStart.floatValue = it.boundsInParent().top }
+                    .background(Stage.foot)
+                    .windowInsetsPadding(foot)
+                    .padding(Space.l, Space.xxl, Space.l, Space.l),
                 Arrangement.spacedBy(Space.l),
             ) {
-                Words(last)
-                MainButton(
-                    R.drawable.ic_content_cut,
-                    stringResource(R.string.split_video),
-                    actions.onSplit,
-                    colors = ButtonDefaults.buttonColors(Stage.main, Stage.onMain),
-                )
+                StageWords(state)
+                StageButtons(state, actions)
             }
         }
     }
@@ -118,27 +126,3 @@ private fun Title(onSettings: () -> Unit) =
         )
         IconAction(R.drawable.ic_settings, stringResource(R.string.settings), Modifier.atEdge(end = true), onSettings)
     }
-
-@Composable
-private fun Words(last: SplitState) {
-    if (last.job == null) {
-        return Text(
-            stringResource(R.string.split_video_about),
-            Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.titleLarge,
-        )
-    }
-    val status =
-        when {
-            last.isBusy -> R.string.preparing
-            last.isReady -> R.string.last_video_ready
-            else -> R.string.last_video_not_ready
-        }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.last_video), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(status), style = MaterialTheme.typography.bodyLarge)
-        }
-        Icon(painterResource(R.drawable.ic_chevron_right), null)
-    }
-}

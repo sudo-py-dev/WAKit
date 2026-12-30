@@ -128,6 +128,13 @@ object Stage {
     val main = Color(0xFFFFC95C)
     val onMain = Color(0xFF2B1D00)
 
+    /** The main button while it works: how much is done, on what is left. White words are clear on both. */
+    val left = Color(0xFF3B3120)
+    val made = Color(0xFF7A5C1E)
+
+    /** Over what is not cut yet. */
+    val shade = Color(0x9E0C0C10)
+
     /** Behind words on a picture, at its top and at its foot. They are as high as the words, so any size is clear. */
     val head = Brush.verticalGradient(listOf(Color(0xB3000000), Color(0x66000000), Color.Transparent))
     val foot = Brush.verticalGradient(0f to Color.Transparent, 0.25f to Color(0x99000000), 1f to Color(0xD9000000))
