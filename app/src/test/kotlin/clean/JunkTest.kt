@@ -2,6 +2,7 @@ package com.wakit.app.clean
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
@@ -22,6 +23,9 @@ import java.io.File
 /** Stands in for the model: it finds what the width of the photo says, and 9 is a photo to keep. */
 class WidthEye : Eye {
     override fun look(photo: Bitmap) = Junk.entries.getOrNull(photo.width - 1)
+
+    override fun shares(picture: Bitmap) =
+        listOf(Junk.CARDS, Junk.SCREENSHOTS, null).map { if (it == look(picture)) 1f else 0f }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -83,10 +87,10 @@ class JunkTest {
 
     @Test
     fun `only a sure answer is junk, and it is the bigger of the two kinds`() {
-        assertEquals(Junk.CARDS, junkOf(listOf(0.6f, 0.2f, 0.2f)))
-        assertEquals(Junk.SCREENSHOTS, junkOf(listOf(0.1f, 0.8f, 0.1f)))
-        assertEquals("Not sure enough", null, junkOf(listOf(0.6f, 0f, 0.4f)))
-        assertEquals(null, junkOf(listOf(0f, 0f, 1f)))
+        assertEquals(Junk.CARDS, junkOf(listOf(0.6f, 0.2f, 0.2f), SURE))
+        assertEquals(Junk.SCREENSHOTS, junkOf(listOf(0.1f, 0.8f, 0.1f), SURE))
+        assertEquals("Not sure enough", null, junkOf(listOf(0.6f, 0f, 0.4f), SURE))
+        assertEquals(null, junkOf(listOf(0f, 0f, 1f), SURE))
     }
 
     @Test
@@ -96,5 +100,13 @@ class JunkTest {
         val blurry = photo.scale(9, 9).scale(LOOK_PX, LOOK_PX)
         assertTrue("${sharpness(photo.dots())}", sharpness(photo.dots()) > 20)
         assertTrue("${sharpness(blurry.dots())}", sharpness(blurry.dots()) < 8)
+    }
+
+    @Test
+    fun `black has nothing in it, and a dark photo has`() {
+        val photo = createBitmap(LOOK_PX, LOOK_PX).apply { eraseColor(Color.BLACK) }
+        assertEquals(0.0, spread(photo.dots()), 0.0)
+        Canvas(photo).drawCircle(60f, 60f, 40f, Paint().apply { color = Color.DKGRAY })
+        assertTrue("${spread(photo.dots())}", spread(photo.dots()) > 4)
     }
 }

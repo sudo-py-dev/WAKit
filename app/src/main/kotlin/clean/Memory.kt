@@ -93,8 +93,8 @@ class Memory(
 internal val WhatsAppFile.startKey get() = "s $size $changed $id"
 internal val WhatsAppFile.wholeKey get() = "w $size $changed $id"
 
-/** The number goes up with a new model, so each photo is looked at again. */
-internal val WhatsAppFile.lookKey get() = "l2 $size $changed $id"
+/** The number goes up with a new model, so each photo is looked at again. Videos have their own rule and number. */
+internal val WhatsAppFile.lookKey get() = "${if (isVideoToLookAt) "v3" else "l2"} $size $changed $id"
 
 private fun DataOutputStream.write(folder: Folder) {
     writeUTF(folder.id)

@@ -18,6 +18,9 @@ private const val FINE = "-"
 interface Eye : AutoCloseable {
     fun look(photo: Bitmap): Junk?
 
+    /** How much of a video's picture is a card, a screenshot, and a photo to keep. Null when it is empty. */
+    fun shares(picture: Bitmap): List<Float>?
+
     override fun close() = Unit
 }
 
@@ -47,7 +50,7 @@ class JunkFinder(
 
     /**
      * Each file is looked at only once: what was found stays in [memory]. The oldest are first. Videos are looked at
-     * through three pictures each, and only when the person asked for them.
+     * through some pictures of each, and only when the person asked for them.
      */
     suspend fun look(
         files: List<WhatsAppFile>,
@@ -106,6 +109,6 @@ class JunkFinder(
         when (read) {
             Read.Broken -> null
             is Read.Picture -> eye.look(read.picture)?.name ?: FINE
-            is Read.Frames -> videoJunk(read.pictures.map { eye.look(it) })?.name ?: FINE
+            is Read.Frames -> videoJunk(read.pictures.map(eye::shares))?.name ?: FINE
         }
 }

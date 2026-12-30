@@ -13,6 +13,7 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
+import kotlin.math.sqrt
 
 /** Taught for WAKit. It gives three shares that add up to 1: card, screenshot, and a photo to keep. */
 private const val MODEL = "junk.tflite"
@@ -29,6 +30,9 @@ private const val THREADS = 2
 /** The photo is measured in 8 x 8 parts. Soft skin and snow are near 9, so only less than this is really blurry. */
 private const val PARTS = 8
 private const val BLURRY = 8f
+
+/** A picture of a video with less than this in it is black, or another single color. */
+private const val EMPTY = 4.0
 
 /** Small, because the model wants it so and because a small one is read quickly. Null when it cannot be opened. */
 fun ContentResolver.photoToLookAt(file: WhatsAppFile): Bitmap? =
@@ -52,6 +56,13 @@ class JunkModel(
     @Synchronized
     override fun look(photo: Bitmap): Junk? {
         val dots = photo.dots()
+        return junkOf(ask(dots), SURE) ?: Junk.BLURRY.takeIf { sharpness(dots) < BLURRY }
+    }
+
+    @Synchronized
+    override fun shares(picture: Bitmap): List<Float>? = picture.dots().takeIf { spread(it) > EMPTY }?.let(::ask)
+
+    private fun ask(dots: IntArray): List<Float> {
         question.clear()
         dots.forEach { dot ->
             question.putFloat(Color.red(dot).toFloat())
@@ -62,22 +73,34 @@ class JunkModel(
         answer.clear()
         model.run(question, answer)
         answer.rewind()
-        val shares = ANSWERS.map { answer.getFloat() }
-        return junkOf(shares) ?: Junk.BLURRY.takeIf { sharpness(dots) < BLURRY }
+        return ANSWERS.map { answer.getFloat() }
     }
 
     override fun close() = model.close()
 }
 
 /** What the three shares say. Null is a photo to keep. */
-internal fun junkOf(shares: List<Float>): Junk? {
+internal fun junkOf(
+    shares: List<Float>,
+    sure: Float,
+): Junk? {
     val junk = shares.dropLast(1)
-    return if (1 - shares.last() > SURE) ANSWERS[junk.indexOf(junk.max())] else null
+    return if (1 - shares.last() > sure) ANSWERS[junk.indexOf(junk.max())] else null
 }
+
+/** How far the dots are from their middle. Near 0 is one color all over, such as black before a video starts. */
+internal fun spread(dots: IntArray): Double {
+    val gray = gray(dots)
+    val middle = gray.average()
+    return sqrt(gray.sumOf { (it - middle) * (it - middle) } / gray.size)
+}
+
+private fun gray(dots: IntArray) =
+    IntArray(dots.size) { (Color.red(dots[it]) * 3 + Color.green(dots[it]) * 6 + Color.blue(dots[it])) / 10 }
 
 /** How much each dot differs from those around it, in the sharpest part of the photo. */
 internal fun sharpness(dots: IntArray): Float {
-    val gray = IntArray(dots.size) { (Color.red(dots[it]) * 3 + Color.green(dots[it]) * 6 + Color.blue(dots[it])) / 10 }
+    val gray = gray(dots)
     val side = (LOOK_PX - 2) / PARTS
     val parts = IntArray(PARTS * PARTS)
     for (y in 0 until side * PARTS) {

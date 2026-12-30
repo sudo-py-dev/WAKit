@@ -56,7 +56,7 @@ data class CleanState(
     val junk: Map<String, Junk> = emptyMap(),
     /** Junk is at least so old: [months], which means from before the moment [before]. */
     val months: Int = 3,
-    /** Videos are looked at too, through three pictures each. On unless the person turned it off in Settings. */
+    /** Videos are looked at too, through some pictures of each. On unless the person turned it off in Settings. */
     val junkVideos: Boolean = true,
     val before: Long = 0,
     /** The photos that are being looked at. */

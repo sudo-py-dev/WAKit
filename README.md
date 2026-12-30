@@ -75,7 +75,7 @@ Saved ones are in your gallery, in the album WAKit. Nothing is saved by itself.
 
 See what uses the space, and choose files yourself. Of files that are there twice, the oldest stays. Deleted files wait 7 days in the bin, and **Undo** brings them back. In the bin, choose files and press **Restore** or **Delete**, or empty it all. Press **Stop** to end a long move, search or emptying: what is done stays done, and the rest stays where it is. The bin is inside WhatsApp's folder, so removing WhatsApp removes it too. A deleted file does not open in its chat any more.
 
-Press **Find old junk** to list old ads, greetings, memes, screenshots, blurry photos and stickers. You choose how old they are. A small model inside WAKit looks at the photos on your phone, without internet. It is a guess: it misses some, and about 1 of 100 ordinary photos can be listed by mistake. So nothing is chosen for you. **Scan again** looks at all of them once more.
+Press **Find old junk** to list old ads, greetings, memes, screenshots, blurry photos and stickers. You choose how old they are. A small model inside WAKit looks at the photos on your phone, without internet. It is a guess: it misses some, and about 1 of 100 ordinary photos can be listed by mistake. Of videos it is about 5 of 100, mostly TV and lessons with words on them. So nothing is chosen for you. **Scan again** looks at all of them once more.
 
 ## Open a chat
 

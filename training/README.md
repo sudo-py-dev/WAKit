@@ -31,6 +31,7 @@ After a new model: put its SHA-256 in `NOTICE.md`, and change the number in `loo
 | `train.py` | Teaches one model |
 | `models/` | The two taught models |
 | `join.py`, `measure.py` | Make the file for the app, and measure it |
+| `videos.py` | Measures the rule for videos |
 
 In `pictures.csv`, **group** says if a photo is for teaching (`train`) or only for measuring (`check`, `test`). No photo is in both. **weight** is how much it counts. **rounds** says in which of the two rounds it was used: after the first, pictures that were sorted wrongly were repaired, and more drawings were added.
 
@@ -53,9 +54,28 @@ The limit was chosen with the `check` pictures. The `test` pictures were sorted 
 
 It is weakest with pencil drawings, photos of paper cards, and maps.
 
+### Videos
+
+The app asks the model about five pictures of a video, and they answer together. `pip install av` and `python videos.py` measure it on pictures that the model was not taught with:
+
+| | Found |
+|---|---|
+| Drawn greetings, memes and ads, one after the other | 150 of 150 |
+| Moving video with words or an ad on it | 150 of 150 |
+| Real ads, greetings and memes, one after the other | 109 of 150 |
+| Drawn phone screens | 150 of 150 |
+| Real screenshots, one after the other | 136 of 150 |
+
+| | Wrong |
+|---|---|
+| Ordinary videos from the web | 27 of 592 |
+
+The junk videos are made up, because there is no open collection of real ones. Nearly all of the 27 are TV, ads or lessons with words on them. The five moments and the limit were chosen with 280 other videos.
+
 ## Where it comes from
 
 - Photos: [Open Images](https://storage.googleapis.com/openimages/web/index.html), listed as [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), with labels by Google under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Many labels were changed here by eye. The photos are not in this repository, only their numbers.
 - The start: MobileNetV3 small of [Keras](https://github.com/keras-team/keras), [Apache License 2.0](../licenses/Apache-2.0.txt).
 - Fonts: [Google Fonts](https://github.com/google/fonts) and [Noto Emoji](https://github.com/googlefonts/noto-emoji). `get.py` downloads them.
+- Videos, only to measure: some of [Kinetics](https://github.com/cvdfoundation/kinetics-dataset). They are not in this repository.
 - The first round also had 150 pictures of WAKit's own screens. They are not in the list.
