@@ -77,6 +77,12 @@ See what uses the space, and choose files yourself. Of files that are there twic
 
 Press **Find old junk** to list old ads, greetings, memes, screenshots, blurry photos and stickers. You choose how old they are. A small model inside WAKit looks at the photos on your phone, without internet. It is a guess: it misses some, and about 1 of 100 ordinary photos can be listed by mistake. Of videos it is about 5 of 100, mostly TV and lessons with words on them. So nothing is chosen for you. **Scan again** looks at all of them once more.
 
+## On the home screen
+
+- **Widget:** the newest status, in a ring with one line for each that is not saved yet. A press opens Status saver. Add it in **Settings**, **Add the status widget**. It looks once an hour, and only while you have it. The picture is a status of one of your contacts, so whoever sees your home screen sees it too.
+- **Long press on the icon:** Split video, Status saver, Clean up or Stickers, at once.
+- **While a video is cut:** a notification shows how far it is, with **Stop**. From Android 16 the percent can also stand in the status bar.
+
 ## Open a chat
 
 Choose the country, type or paste a number, and press **Open chat**. The number is not saved anywhere.
@@ -93,7 +99,7 @@ Tap a sticker to crop it, rotate it, or turn on **Remove background**. A small m
 
 ## Deleted messages
 
-Only in the version from GitHub, because Google Play may refuse it. It is off until you turn it on. Then WAKit reads WhatsApp's notifications, and keeps the text of a message that someone deletes or changes for 30 days. They are sorted by chat, and you can search names and texts. **All** shows every message of the last 3 days. **Maybe deleted** means that WhatsApp took a message away, which it also does when you read the chat. Everything stays on your phone. Muted chats, photos, and a chat that is open when the message comes are not shown.
+Only in the version from GitHub, because Google Play may refuse it. It is off until you turn it on. Then WAKit reads WhatsApp's notifications, and keeps the text of a message that someone deletes or changes for 30 days. They are sorted by chat, and you can search names and texts. **All** shows every message of the last 3 days. **Maybe deleted** means that WhatsApp took a message away, which it also does when you read the chat. Everything stays on your phone. In **Settings** you can lock them: then they open only with your finger, face or PIN. Muted chats, photos, and a chat that is open when the message comes are not shown.
 
 ## Privacy
 
@@ -104,10 +110,12 @@ Your files and messages never leave your phone by themselves. No ads and no trac
 | WhatsApp's folder, only when you choose it | Status saver and Clean up. WAKit sees no other folder |
 | Foreground service | The video goes on when you leave the app |
 | Keep awake | The video goes on when the screen is off |
-| Notifications | To say that the parts are ready. You can refuse it |
+| Notifications, also live ones | How far a long work is, and that the parts are ready. You can refuse it |
+| After a restart | The status widget goes on. Without a widget nothing runs |
 | Storage, only on Android 9 | To save to the gallery |
 | Internet, only from GitHub | To see that a new version is there, and to get it |
 | Install apps, only from GitHub | Its own updates, after you press **Update**. Android asks each time |
+| Finger or face, only from GitHub, and only when you turn the lock on | Android checks it. WAKit gets only a yes or no |
 | Reading notifications, only from GitHub, and only when you turn it on | Deleted messages |
 
 ## Problems

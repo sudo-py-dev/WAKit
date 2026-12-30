@@ -7,7 +7,7 @@ WAKit itself is under the [MIT license](LICENSE). These parts are under the [Apa
 | U-2-Net, the small model | Finds the person or thing in a photo, for stickers without a background | [xuebinqin/U-2-Net](https://github.com/xuebinqin/U-2-Net) by Xuebin Qin and others |
 | MobileNetV3 small, from Keras | The start of the model that finds old junk | [keras-team/keras](https://github.com/keras-team/keras) |
 | LiteRT | Runs the models on the phone | [google-ai-edge/LiteRT](https://github.com/google-ai-edge/LiteRT) |
-| AndroidX, Jetpack Compose, Media3 | The screens, and the parts of a video | [androidx/androidx](https://github.com/androidx/androidx), [androidx/media](https://github.com/androidx/media) |
+| AndroidX, Jetpack Compose, Media3, Glance, WorkManager, Biometric | The screens, the parts of a video, the widget, and the lock | [androidx/androidx](https://github.com/androidx/androidx), [androidx/media](https://github.com/androidx/media) |
 | Kotlin and its coroutines | The language | [JetBrains/kotlin](https://github.com/JetBrains/kotlin) |
 | Material Symbols | The icons | [google/material-design-icons](https://github.com/google/material-design-icons) |
 

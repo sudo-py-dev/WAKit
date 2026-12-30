@@ -1,5 +1,14 @@
 # Changes
 
+## Next version
+
+- The first screen cuts your video itself: it comes apart into its parts, and the same button becomes Send.
+- A widget for the home screen: the newest status in a ring, and how many are not saved yet.
+- A long press on the icon opens Split video, Status saver, Clean up or Stickers.
+- From Android 16 the percent of a long work can stand in the status bar.
+- Deleted messages can be locked with your finger, face or PIN. Turn it on in Settings.
+- WAKit checks more strictly what other apps send to it.
+
 ## 1.1.0
 
 - A new look: your last video fills the first screen, and you swipe through its parts.

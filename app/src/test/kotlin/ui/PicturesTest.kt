@@ -178,7 +178,10 @@ class PicturesTest(
             )
         }
 
-    @Test fun settings() = draw("settings-1") { SettingsScreen(Settings(), "", SettingsActions(), {}, {}, {}) }
+    @Test fun settings() =
+        draw(
+            "settings-1",
+        ) { SettingsScreen(Settings(), "", SettingsActions(onWidget = {}), {}, {}, {}) }
 
     @Test fun about() = draw("settings-2-about") { AboutScreen({}, {}) }
 }

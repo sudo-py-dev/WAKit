@@ -62,6 +62,13 @@ You open WAKit and press **Split video**. You choose a video of 3:25. On the sam
 | Android does not let WAKit install yet | The sheet says so and opens the switch. Nothing is downloaded before | nothing is downloaded before Android allows it |
 | The download breaks off, or Android refuses the file | It says so, with **Try again** and **Open in the browser** | a file that ends too early, or that Android refuses, says that it did not work |
 | No internet, or a strange answer | Nothing is shown. Only "Check for updates" says so | no internet is quiet, and asked again |
+| A status is not saved yet, and there is a widget | The newest one is in a ring with one line for each. It looks when you leave WAKit, and once an hour | the widget counts what is not saved, and shows the newest of it |
+| The widget may not see the folder | It says **Press to set it up**, with no number | without the folder the widget has no number |
+| You press long on the icon | Four tools. No other app can open the deleted messages this way | a long press opens four tools, and no app can open another screen |
+| Deleted messages are locked | They open after the finger, the face or the PIN. After 30 seconds away they are locked again, and the recent apps show an empty picture | locked shows no message, asks again, and lets go back; who comes back later does not see the messages, not even for a moment |
+| The phone has no screen lock | The lock cannot be turned on, and a press opens Android's settings for it. Was it taken away later, the messages open | lockRow |
+| Another app sends an address inside WAKit | It is not opened | an app cannot make WAKit read its own files |
+| A small sticker file unpacks to a huge one | It stops, and says that it is too big | a small file that unpacks to a huge one is refused, and does not fill the phone |
 | A finger chooses, or something ends | A small vibration of the phone itself: a step, on or off, done, did not work. None for a simple press | a choice is felt once |
 | WAKit crashes | A calm screen with the report: Open again, Copy, Report on GitHub. Nothing is sent by itself | the report has no message of the error |
 
@@ -81,7 +88,8 @@ You open WAKit and press **Split video**. You choose a video of 3:25. On the sam
 | Check the stickers | All that was chosen, from photos or Telegram (.tgs, .webp, .webm, .gif), moving and still apart, and the pack they go to. A tap leaves one out | Add 8 stickers |
 | Deleted messages (GitHub only) | What it reads, on or off. Then the chats, the newest first, with how many were deleted, and a search. Deleted or All | Turn on |
 | One chat | Its messages as in WhatsApp, the newest at the bottom, under the day | none |
-| Settings and About | Part length, video quality, which WhatsApp, look, language, updates (GitHub), privacy | none |
+| Settings and About | Part length, video quality, which WhatsApp, look, language, the widget, the lock and updates (GitHub), privacy | none |
+| Outside the app | The status widget in four sizes, a long press on the icon, the live notification | See them |
 
 ## What is saved
 

@@ -23,14 +23,16 @@ app/src/main/kotlin/
   home/  settings/          the first screen (HomeStage: the last video, LiveCards: what is known), and Settings
   folder/                   access to WhatsApp's folder, and what is in it (FileTree)
   status/  clean/           Status saver, and Clean up with its Bin and Memory (what was read before). JunkFinder looks at old photos with JunkModel
-  work/                     Steps and Stop for each long work
+  work/                     Steps and Stop for each long work, and LiveWork: how its notification looks
+  quick/                    outside the app: the status widget (StatusNews: what it says), and Jumps, the long press on the icon
   chat/  fit/  sticker/     Open a chat, Fit photo, Stickers (StickerImport checks new ones, StickerProvider is what WhatsApp reads, CutOut removes the background)
   crash/                    the screen after a crash, in a process of its own
   split/                    SplitPlan (where to cut), Splitter (the work), Media3PartMaker (one part), its screens (Deck: the parts to swipe)
   share/                    WhatsApp and its intents, and the album in the gallery
   ui/                       parts used by two screens or more, and theme/
 app/src/github/kotlin/
-  Extra, UpdateTool         what `play` has only as empty functions of the same names
+  Extra, LockSettings, UpdateTool   what `play` has only as empty functions of the same names
+  secure/                   the lock of Deleted messages
   deleted/  update/         Deleted messages by chat, and new versions from GitHub (UpdateInstaller gives them to Android)
 training/                   how the model of Old junk was taught, with its pictures as a list (Python, not in the app)
 ```
@@ -43,6 +45,7 @@ Builds: `github` has everything. `play` leaves out what Google Play may refuse, 
 - Every moment of a video is in exactly one part. `SplitPlanTest` checks it for thousands of lengths.
 - A part is finished when its file has its real name. New settings get a new folder, so parts never mix.
 - The original video is only read.
+- Any app can send an intent: `Jumps` opens only its own list, and `Shared` takes no address inside WAKit.
 - WhatsApp's files are only moved, by `Bin`, and deleted only from there. `BinTest` checks that nothing is lost.
 - Sizes, colors and times are in `ui/theme`. Texts are in `strings.xml`, in English and Hebrew, in the same commit.
 - `val`, not `var`. No `!!`. An exception has a `// why:` note.
