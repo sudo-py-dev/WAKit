@@ -53,4 +53,9 @@
         <item quantity="two">%d הודעות נמחקו</item>
         <item quantity="other">%d הודעות נמחקו</item>
     </plurals>
+    <string name="unlock">פתיחת הנעילה</string>
+    <string name="messages_locked">נעול. רק לך אפשר לראות את ההודעות.</string>
+    <string name="lock_messages">נעילת ההודעות</string>
+    <string name="lock_messages_about">נפתח בטביעת אצבע, בזיהוי פנים או בקוד</string>
+    <string name="lock_needs_phone_lock">קודם צריך להגדיר נעילת מסך בטלפון</string>
 </resources>

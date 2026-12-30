@@ -35,6 +35,8 @@ data class Settings(
     val junkMonths: Int = 3,
     /** Videos are looked at too, through some pictures of each. On unless the person turns it off. */
     val junkVideos: Boolean = true,
+    /** Deleted messages open only with the finger, the face or the PIN of the phone. */
+    val lockMessages: Boolean = false,
 )
 
 class SettingsStore(
@@ -60,6 +62,8 @@ class SettingsStore(
 
     fun setJunkVideos(value: Boolean) = change { it[VIDEOS] = value }
 
+    fun setLockMessages(value: Boolean) = change { it[LOCK] = value }
+
     private fun change(edit: (MutablePreferences) -> Unit) =
         scope.launch {
             try {
@@ -79,6 +83,7 @@ class SettingsStore(
             sendWith = WhatsApp.entries.find { it.name == saved[SEND_WITH] },
             junkMonths = saved[JUNK]?.takeIf { it in JUNK_MONTHS } ?: first.junkMonths,
             junkVideos = saved[VIDEOS] ?: first.junkVideos,
+            lockMessages = saved[LOCK] ?: first.lockMessages,
         )
     }
 
@@ -89,6 +94,7 @@ class SettingsStore(
         val QUALITY = stringPreferencesKey("quality")
         val JUNK = intPreferencesKey("junkMonths")
         val VIDEOS = booleanPreferencesKey("junkVideos")
+        val LOCK = booleanPreferencesKey("lockMessages")
         val SEND_WITH = stringPreferencesKey("sendWith")
     }
 }

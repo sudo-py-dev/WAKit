@@ -102,6 +102,7 @@ dependencies {
     implementation(libs.media3.effect)
     implementation(libs.media3.transformer)
     implementation(libs.work)
+    "githubImplementation"(libs.biometric)
 
     debugImplementation(libs.compose.test.manifest)
     testImplementation(platform(libs.compose.bom))

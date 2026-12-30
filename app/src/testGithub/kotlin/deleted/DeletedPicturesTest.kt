@@ -1,5 +1,11 @@
 package com.wakit.app.deleted
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.res.stringResource
+import com.wakit.app.LockRow
+import com.wakit.app.R
+import com.wakit.app.secure.AppLock
+import com.wakit.app.secure.LockGate
 import com.wakit.app.ui.Look
 import com.wakit.app.ui.Pictures
 import org.junit.Test
@@ -63,4 +69,17 @@ class DeletedPicturesTest(
     @Test fun maybe() = chat("deleted-9-maybe", "+972 50 000 0000")
 
     @Test fun blocked() = draw("dialog-7-blocked") { BlockedDialog({}, {}) }
+
+    @Test fun locked() =
+        draw("deleted-8-locked") {
+            LockGate(AppLock(), stringResource(R.string.deleted_messages), {}, {}) {}
+        }
+
+    @Test fun lockRow() =
+        draw("deleted-9-lock-row") {
+            Column {
+                LockRow(isOn = true, canLock = true) {}
+                LockRow(isOn = false, canLock = false) {}
+            }
+        }
 }

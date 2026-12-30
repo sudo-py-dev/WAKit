@@ -119,7 +119,10 @@ fun AppScreens(
                     onBack = stack::back,
                     onFeedback = { onLink("$REPOSITORY/issues/new/choose") },
                     onAbout = { stack.open(Screen.ABOUT) },
-                ) { UpdateSettings(onLink) }
+                ) {
+                    ExtraSettings()
+                    UpdateSettings(onLink)
+                }
             Screen.ABOUT -> AboutScreen(stack::back, onLink)
         }
     }

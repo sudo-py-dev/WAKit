@@ -21,6 +21,9 @@ import com.wakit.app.deleted.DeletedActions
 import com.wakit.app.deleted.DeletedScreen
 import com.wakit.app.deleted.MessageAccess
 import com.wakit.app.deleted.MessageStore
+import com.wakit.app.secure.AppLock
+import com.wakit.app.secure.HiddenInRecents
+import com.wakit.app.secure.LockGate
 import com.wakit.app.ui.ToolButton
 import com.wakit.app.ui.theme.Tone
 import kotlinx.coroutines.Dispatchers
@@ -52,9 +55,25 @@ private fun isReading(): Boolean {
     return isOn
 }
 
-/** Connects Deleted messages with Android: the switch for notifications, and the messages that are kept. */
+/** Open for all screens at once, so turning the phone does not lock it. */
+private val messagesLock = AppLock()
+
+/** Behind the lock, when the person turned it on in Settings. */
 @Composable
 fun ExtraTool(
+    activity: MainActivity,
+    say: Say,
+    onBack: () -> Unit,
+) {
+    val settings by (activity.application as WakitApp).settings.state.collectAsStateWithLifecycle()
+    if (!settings.lockMessages) return DeletedTool(activity, say, onBack)
+    HiddenInRecents(activity)
+    LockGate(messagesLock, stringResource(R.string.deleted_messages), onBack) { DeletedTool(activity, say, onBack) }
+}
+
+/** Connects Deleted messages with Android: the switch for notifications, and the messages that are kept. */
+@Composable
+private fun DeletedTool(
     activity: MainActivity,
     say: Say,
     onBack: () -> Unit,

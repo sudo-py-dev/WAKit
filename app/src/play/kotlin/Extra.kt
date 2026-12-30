@@ -14,6 +14,10 @@ fun ExtraTool(
     onBack: () -> Unit,
 ) = Unit
 
+/** Only for the tools above. */
+@Composable
+fun ExtraSettings() = Unit
+
 /** Google Play updates the app itself. */
 @Composable
 @Suppress("UNUSED_PARAMETER") // the same

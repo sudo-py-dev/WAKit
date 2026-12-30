@@ -52,4 +52,9 @@
         <item quantity="one">%d deleted message</item>
         <item quantity="other">%d deleted messages</item>
     </plurals>
+    <string name="unlock">Unlock</string>
+    <string name="messages_locked">Locked. Only you can see the messages.</string>
+    <string name="lock_messages">Lock the messages</string>
+    <string name="lock_messages_about">Opens with your finger, face or PIN</string>
+    <string name="lock_needs_phone_lock">First set a screen lock on your phone</string>
 </resources>
