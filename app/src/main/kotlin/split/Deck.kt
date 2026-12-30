@@ -140,7 +140,7 @@ private fun PartCard(
                     drawRect(page, alpha = (PALER * behind()).coerceIn(0f, PALER * BEHIND))
                 }.clearAndSetSemantics { contentDescription = spoken },
         ) {
-            Frame(job, part.startMs, actions, ContentScale.Crop)
+            Frame(job, part, state.hasVideo, actions, ContentScale.Crop)
             Column(Modifier.fillMaxSize(), Arrangement.SpaceBetween) {
                 // As in a status: what came before is full
                 Box(Modifier.background(Stage.head).padding(Space.m)) {

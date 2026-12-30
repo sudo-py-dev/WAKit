@@ -60,6 +60,18 @@ class VideoFiles(
             .forEach { files.releasePersistableUriPermission(it, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
+    /** False when it was deleted, or Android took the access back. */
+    suspend fun canRead(video: Video): Boolean =
+        withContext(io) {
+            try {
+                context.contentResolver.openAssetFileDescriptor(video.uri.toUri(), "r")?.use { true } == true
+            } catch (_: IOException) {
+                false
+            } catch (_: RuntimeException) {
+                false // no access any more
+            }
+        }
+
     /** The picture at this moment, about [px] wide. Null when the video has none there. */
     suspend fun frame(
         uri: String,

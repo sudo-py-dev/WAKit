@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
         SplitService.clearResult(this)
         lifecycleScope.launch {
             app.restored.join()
+            app.splitter.lookForVideo()
             app.splitter.resume()
         }
     }

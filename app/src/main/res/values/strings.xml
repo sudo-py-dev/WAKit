@@ -45,6 +45,7 @@
     <string name="whatsapp_missing">WhatsApp did not open. The parts are still here, and you can save them to the gallery.</string>
     <string name="problem_not_a_video">This file is not a video that the phone can open.</string>
     <string name="problem_gone">The video cannot be read any more. Choose it again.</string>
+    <string name="only_parts_left">The video cannot be opened any more, but its parts are ready.</string>
     <string name="problem_space">Not enough space. Free about %1$s and try again.</string>
     <string name="problem_space_copy">Not enough space for this video. Free some space and try again.</string>
     <string name="problem_sharp">Your phone cannot make parts in this quality.</string>
@@ -115,6 +116,7 @@
     <string name="bin">Bin</string>
     <string name="no_files">No files here.</string>
     <string name="files_hint">Tap to choose. Hold to open.</string>
+    <string name="files_hint_list">Tap to choose. Tap the picture to see it big.</string>
     <string name="copies_hint">The oldest one stays. Tap its copies to choose them.</string>
     <string name="kept">Stays</string>
     <string name="open_file">Open</string>
@@ -202,7 +204,7 @@
     <string name="from_photos">From photos</string>
     <string name="from_photos_about">You can crop, turn, or remove the background later.</string>
     <string name="from_telegram">From Telegram</string>
-    <string name="from_telegram_about">Files like .tgs, .webp, .webm and .gif. Moving ones keep moving.</string>
+    <string name="from_telegram_about">Files like tgs, webp, webm or gif. Moving ones keep moving.</string>
     <string name="moving_hint">Tap a sticker to see it big or delete it.</string>
     <string name="too_many_files">Up to %1$d at once. The rest was left out.</string>
     <string name="telegram">Telegram</string>

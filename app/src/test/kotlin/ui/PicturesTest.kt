@@ -35,14 +35,35 @@ class PicturesTest(
 ) : Pictures(look) {
     private val job = sampleJob()
     private val homeActions =
-        HomeActions(split = SplitActions(frame = { _, at -> sampleFrame(at) }), picture = { sampleFrame(it.changed) })
+        HomeActions(
+            split =
+                SplitActions(frame = {
+                    _,
+                    part,
+                    ->
+                    sampleFrame(part.startMs)
+                }),
+            picture = { sampleFrame(it.changed) },
+        )
 
     private fun split(
         name: String,
         state: SplitState,
         opening: Opening = Opening.Done,
         hasWhatsApp: Boolean = true,
-    ) = draw(name) { SplitScreen(opening, state, hasWhatsApp, SplitActions(frame = { _, at -> sampleFrame(at) })) }
+    ) = draw(name) {
+        SplitScreen(
+            opening,
+            state,
+            hasWhatsApp,
+            SplitActions(frame = {
+                _,
+                part,
+                ->
+                sampleFrame(part.startMs)
+            }),
+        )
+    }
 
     @Test fun homeNew() = draw("home-1-new") { HomeScreen(HomeState(), homeActions) }
 
@@ -69,6 +90,11 @@ class PicturesTest(
         val standing = job.copy(video = job.video.copy(durationMs = 115_000, size = VideoSize(1080, 1920)))
         split("split-9-standing", SplitState(standing, setOf(1, 2)))
     }
+
+    @Test fun splitOnlyParts() =
+        split("split-13-only-parts", SplitState(job, job.parts.map { it.number }.toSet(), hasVideo = false))
+
+    @Test fun splitLost() = split("split-14-lost", SplitState(job, setOf(1), hasVideo = false))
 
     @Test fun splitWorking() = split("split-5-working", SplitState(job, setOf(1), Work.Making(2, 0.4f)))
 

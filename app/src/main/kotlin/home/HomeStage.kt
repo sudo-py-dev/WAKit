@@ -67,7 +67,13 @@ internal fun HomeStage(
             .clickable(onClick = if (job == null) actions.onSplit else actions.onLast),
         propagateMinConstraints = true,
     ) {
-        if (job != null) Box(Modifier.matchParentSize()) { Frame(job, 0, actions.split, ContentScale.Crop) }
+        if (job !=
+            null
+        ) {
+            Box(
+                Modifier.matchParentSize(),
+            ) { Frame(job, job.parts.first(), last.hasVideo, actions.split, ContentScale.Crop) }
+        }
         Column(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
             Column(
                 Modifier.background(Stage.head).windowInsetsPadding(head).padding(Space.l, Space.xs, Space.l, Space.l),

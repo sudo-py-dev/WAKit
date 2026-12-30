@@ -12,6 +12,9 @@
 - Deleted messages are sorted by chat, with a search. A chat opens as in WhatsApp, under its days.
 - New stickers are shown first, the moving ones moving. Leave some out, choose the pack, then add them. Moving and still ones get a pack each.
 - A moving sticker opens big, and can be deleted. Before, it opened a crop that could not work.
+- When WAKit may not open your video any more, it says so in place of an empty preview. Finished parts stay, and can still be sent.
+- Old junk finds many more junk videos: it looks at five pictures from inside each one, and no more at the black start and end. Videos are looked at once more, photos are not.
+- In the lists of Clean up, a press on the picture shows the file big. The small eye beside the check box is gone.
 
 ## 1.0.8
 

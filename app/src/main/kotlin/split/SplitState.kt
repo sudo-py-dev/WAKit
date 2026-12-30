@@ -27,9 +27,17 @@ data class SplitState(
     val job: SplitJob? = null,
     val done: Set<Int> = emptySet(),
     val work: Work = Work.Idle,
+    /** False: the video was deleted, or Android took the access back. The finished parts are still here. */
+    val hasVideo: Boolean = true,
 ) {
+    /** Parts are missing, and can never be made. There is nothing to show. */
+    val isLost get() = job != null && !hasVideo && !isReady && !isBusy
+
     val isBusy get() = work is Work.Making || work is Work.Saving
     val isReady get() = job != null && done.size == job.parts.size
+
+    /** It was asked for and stopped in the middle, so it can go on. */
+    val isWaiting get() = work == Work.Idle && !isLost && (job?.next == Next.SAVE || job?.next == Next.SEND && !isReady)
 
     /** How the work ended. Null when it goes on, or the person stopped it. */
     val isGood: Boolean?
@@ -39,6 +47,15 @@ data class SplitState(
                 !isBusy && isReady && (job?.saved == true || job?.next == Next.SEND) -> true
                 else -> null
             }
+
+    /** For the parts that are missing, and for the copies in the gallery. */
+    val neededBytes: Long
+        get() {
+            val video = job?.video ?: return 0
+            val missing = job.parts.filter { it.number !in done }.sumOf { it.lengthMs }
+            val forGallery = if (job.next == Next.SAVE) video.durationMs else 0
+            return bytesFor(missing + forGallery, job.quality.sizeOf(video.size))
+        }
 
     val firstMissing get() = job?.parts?.firstOrNull { it.number !in done }?.number ?: 1
 

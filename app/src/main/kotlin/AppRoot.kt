@@ -154,7 +154,13 @@ fun AppRoot(
                         onSend = send,
                         onSave = save,
                         onCancel = app.splitter::cancel,
-                        frame = { uri, atMs -> app.videos.frame(uri, atMs, FRAME_PX)?.asImageBitmap() },
+                        frame = { job, part ->
+                            // Without the video, a finished part shows itself
+                            val hasVideo = app.splitter.state.value.hasVideo
+                            val file = app.splitter.file(job, part.number)
+                            val from = if (hasVideo) job.video.uri to part.startMs else "${file.toUri()}" to 0L
+                            app.videos.frame(from.first, from.second, FRAME_PX)?.asImageBitmap()
+                        },
                     ),
                 statusActions = statusActions(app, models.status, status, activity, stack, say),
                 cleanActions =

@@ -6,6 +6,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.util.UUID
 
 data class Video(
     val uri: String,
@@ -30,6 +31,9 @@ data class SplitJob(
 ) {
     val parts: List<Part> by lazy { planParts(video.durationMs, partMs) }
 }
+
+/** For [SplitJob.id]. */
+internal fun newId() = UUID.randomUUID().toString()
 
 /** Keeps the job on the phone, so it goes on after Android closed the app. */
 class JobStore(

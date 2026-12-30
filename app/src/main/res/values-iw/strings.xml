@@ -42,6 +42,7 @@
     <string name="whatsapp_missing">WhatsApp לא נפתח. החלקים עדיין כאן, ואפשר לשמור אותם בגלריה.</string>
     <string name="problem_not_a_video">הקובץ הזה אינו סרטון שהטלפון יכול לפתוח.</string>
     <string name="problem_gone">כבר אי אפשר לקרוא את הסרטון. צריך לבחור אותו שוב.</string>
+    <string name="only_parts_left">הסרטון כבר לא נפתח, אבל החלקים שלו מוכנים.</string>
     <string name="problem_space">אין מספיק מקום. צריך לפנות בערך %1$s ולנסות שוב.</string>
     <string name="problem_space_copy">אין מספיק מקום לסרטון הזה. צריך לפנות מקום ולנסות שוב.</string>
     <string name="problem_sharp">הטלפון לא יכול להכין חלקים באיכות הזאת.</string>
@@ -112,6 +113,7 @@
     <string name="bin">פח</string>
     <string name="no_files">אין כאן קבצים.</string>
     <string name="files_hint">לחיצה בוחרת. לחיצה ארוכה פותחת.</string>
+    <string name="files_hint_list">לחיצה בוחרת. לחיצה על התמונה מגדילה אותה.</string>
     <string name="copies_hint">הקובץ הישן ביותר נשאר. לחיצה על העותקים בוחרת אותם.</string>
     <string name="kept">נשאר</string>
     <string name="open_file">פתיחה</string>

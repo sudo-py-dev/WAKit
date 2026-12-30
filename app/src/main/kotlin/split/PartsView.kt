@@ -53,7 +53,16 @@ internal fun PartsView(
             // While it works, the buttons below say how far it is, and the deck gets the room
             if (!state.isBusy) {
                 Count(job)
-                Choices(job, actions) { asksLength = true }
+                if (state.hasVideo) {
+                    Choices(job, actions) { asksLength = true }
+                } else {
+                    Text(
+                        stringResource(R.string.only_parts_left),
+                        Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

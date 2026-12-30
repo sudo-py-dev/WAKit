@@ -27,8 +27,9 @@ abstract class SplitterFixture {
         saver: PartSaver = PartSaver { files -> saved += files.map { it.readText() } },
         free: Long = Long.MAX_VALUE,
         now: Long = 1_000,
+        canRead: () -> Boolean = { true },
     ) = StandardTestDispatcher(testScheduler).let {
-        Splitter(folder, maker, saver, CoroutineScope(it), it, { now }, { free })
+        Splitter(folder, maker, saver, CoroutineScope(it), it, { now }, { free }, { canRead() })
     }
 
     protected fun Splitter.openVideo() = open(video, 60_000, Quality.P720)
