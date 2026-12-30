@@ -165,11 +165,10 @@
     <string name="back_black">שחור</string>
     <string name="photo_saved">נשמר ב‑Pictures/WAKit</string>
     <string name="stickers">סטיקרים</string>
-    <string name="stickers_about">מהתמונות שלך</string>
+    <string name="stickers_about">מתמונות ומטלגרם</string>
     <string name="new_pack">חבילה חדשה</string>
-    <string name="packs_none">בוחרים לפחות 3 תמונות, והן הופכות לחבילת סטיקרים ל‑WhatsApp.</string>
+    <string name="packs_none">כאן מכינים חבילת סטיקרים ל‑WhatsApp, עם 3 עד 30 סטיקרים.</string>
     <string name="my_stickers">הסטיקרים שלי</string>
-    <string name="making_sticker">תמונה %1$d מתוך %2$d</string>
     <string name="rename">שינוי השם</string>
     <string name="pack_name">שם החבילה</string>
     <string name="delete_pack">מחיקת החבילה</string>
@@ -179,11 +178,31 @@
     <string name="sticker_number">סטיקר %1$d</string>
     <string name="add_to_whatsapp">הוספה ל‑WhatsApp</string>
     <string name="pack_added">החבילה נמצאת עכשיו ב‑WhatsApp</string>
-    <string name="moving_no_change">סטיקר נע לא משתנה כאן: WhatsApp מקבל חבילה שכולה נעים או שכולה קבועים.</string>
     <string name="pack_refused">WhatsApp לא קיבל את החבילה. הסיבה שלו מופיעה כאן כשהוא נותן אותה.</string>
+    <string name="check_stickers">בדיקת הסטיקרים</string>
+    <string name="check_hint">לחיצה על סטיקר משאירה אותו בחוץ.</string>
+    <string name="add_to_pack">הוספה אל</string>
+    <string name="choose_others">בחירת אחרים</string>
+    <string name="looking_at_sticker">בדיקה %1$d מתוך %2$d</string>
+    <string name="adding_sticker">הוספה %1$d מתוך %2$d</string>
+    <string name="kind_moving">נעים</string>
+    <string name="kind_moving_count">נעים, %1$d</string>
+    <string name="kind_still_count">קבועים, %1$d</string>
+    <string name="kind_new_pack">הם מקבלים חבילה חדשה: WhatsApp לא מערבב נעים וקבועים.</string>
+    <string name="kind_too_many">בחבילה יש מקום ל‑30. השאר מקבלים חבילה חדשה.</string>
+    <string name="why">למה?</string>
+    <string name="not_taken_title">לא נוספו</string>
+    <string name="why_archive">זה קובץ zip. פותחים אותו קודם, ובוחרים את הסטיקרים שבתוכו.</string>
+    <string name="why_not_a_sticker">זה לא סטיקר ולא תמונה.</string>
+    <string name="why_too_big">הוא נשאר גדול מדי ל‑WhatsApp, גם בחדות נמוכה.</string>
+    <string name="why_broken">הוא לא נפתח. אולי הוא פגום, או שכבר נמחק.</string>
+    <string name="from_photos">מתמונות</string>
+    <string name="from_photos_about">אפשר אחר כך לחתוך, לסובב או להסיר את הרקע.</string>
+    <string name="from_telegram">מטלגרם</string>
+    <string name="from_telegram_about">קבצים כמו tgs, webp, webm או gif. סטיקרים נעים ממשיכים לזוז.</string>
+    <string name="moving_hint">לחיצה על סטיקר מציגה אותו בגדול, ושם אפשר למחוק אותו.</string>
+    <string name="too_many_files">עד %1$d בבת אחת. השאר לא נבחרו.</string>
     <string name="telegram">טלגרם</string>
-    <string name="pack_mixed">חפיסה היא כולה סטיקרים קבועים או כולם נעים. לאלה צריך לפתוח חפיסה אחרת.</string>
-    <string name="pack_full">בחבילה יש מקום ל‑30 סטיקרים. השאר לא נוספו.</string>
     <string name="crop">עריכת סטיקר</string>
     <string name="shape">צורה</string>
     <string name="shape_whole">מלא</string>
@@ -321,11 +340,6 @@
         <item quantity="two">למחוק %d קבצים לתמיד?</item>
         <item quantity="other">למחוק %d קבצים לתמיד?</item>
     </plurals>
-    <plurals name="telegram_broken">
-        <item quantity="one">קובץ אחד לא שונה.</item>
-        <item quantity="two">שני קבצים לא שונו.</item>
-        <item quantity="other">%d קבצים לא שונו.</item>
-    </plurals>
     <plurals name="stickers_count">
         <item quantity="one">סטיקר אחד</item>
         <item quantity="two">%d סטיקרים</item>
@@ -336,9 +350,19 @@
         <item quantity="two">חסרים עוד %d סטיקרים. WhatsApp מקבל חבילות של 3 עד 30.</item>
         <item quantity="other">חסרים עוד %d סטיקרים. WhatsApp מקבל חבילות של 3 עד 30.</item>
     </plurals>
-    <plurals name="photos_broken">
-        <item quantity="one">לא ניתן לפתוח תמונה אחת</item>
-        <item quantity="two">לא ניתן לפתוח %d תמונות</item>
-        <item quantity="other">לא ניתן לפתוח %d תמונות</item>
+    <plurals name="add_stickers">
+        <item quantity="one">הוספת סטיקר אחד</item>
+        <item quantity="two">הוספת %d סטיקרים</item>
+        <item quantity="other">הוספת %d סטיקרים</item>
+    </plurals>
+    <plurals name="files_not_taken">
+        <item quantity="one">קובץ אחד לא נוסף</item>
+        <item quantity="two">%d קבצים לא נוספו</item>
+        <item quantity="other">%d קבצים לא נוספו</item>
+    </plurals>
+    <plurals name="more_needed">
+        <item quantity="one">חסר עוד אחד</item>
+        <item quantity="two">חסרים עוד %d</item>
+        <item quantity="other">חסרים עוד %d</item>
     </plurals>
 </resources>

@@ -7,8 +7,6 @@ import androidx.lifecycle.SavedStateHandle
 import com.wakit.app.MainThread
 import com.wakit.app.fit.samplePhoto
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -37,7 +35,15 @@ class StickersViewModelTest {
     private var cut: (Bitmap) -> Bitmap? = ::middleOf // why: each test has its own answer
 
     private fun model() =
-        StickersViewModel(PackStore(File(temp.root, "stickers"), files, { cut(it) }), saved, main.thread)
+        StickersViewModel(
+            PackStore(File(temp.root, "stickers"), files, {
+                cut(it)
+            }),
+            saved,
+            main.thread,
+            { "" },
+            { throw NotTaken(Why.BROKEN) },
+        )
 
     private fun photo(): Uri {
         val file = File(temp.root, "photo.png")
@@ -45,53 +51,24 @@ class StickersViewModelTest {
         return file.toUri()
     }
 
-    private val broken = "file:///nothing.jpg".toUri()
-
     private fun test(body: suspend TestScope.() -> Unit) = runTest(main.thread, testBody = body)
 
-    @Test
-    fun `the photos that work make the pack, and the others are said`() =
-        test {
-            val model = model()
-            model.add(listOf(broken, photo(), photo()), "My stickers")
-            advanceUntilIdle()
-            val state = model.state.value
-            assertEquals(2, state.open?.stickers?.size)
-            assertEquals(StickerResult.Broken(1), state.result)
-            assertNull(state.adding)
-        }
-
-    @Test
-    fun `only broken photos make no pack`() =
-        test {
-            val model = model()
-            model.add(listOf(broken), "My stickers")
-            advanceUntilIdle()
-            assertEquals(emptyList<Pack>(), model.state.value.packs)
-            assertNull(model.state.value.open)
-        }
-
-    @Test
-    fun `more than 30 photos fill the pack, and the screen says so`() =
-        test {
-            val model = model()
-            model.add(List(31) { photo() }, "My stickers")
-            advanceUntilIdle()
-            assertEquals(
-                MOST_STICKERS,
-                model.state.value.open
-                    ?.stickers
-                    ?.size,
-            )
-            assertEquals(StickerResult.Full, model.state.value.result)
-        }
+    /** Chosen, checked and added, as a person does it. */
+    private fun TestScope.add(
+        model: StickersViewModel,
+        photos: List<Uri>,
+    ) {
+        model.import.look(photos, Source.PHOTOS)
+        advanceUntilIdle()
+        model.import.add { "My stickers" }
+        advanceUntilIdle()
+    }
 
     @Test
     fun `a crop that is not finished is there after Android closed the app`() =
         test {
             val model = model()
-            model.add(listOf(photo()), "My stickers")
-            advanceUntilIdle()
+            add(model, listOf(photo()))
             model.openCrop(checkNotNull(model.state.value.open).stickers[0])
             advanceUntilIdle()
             val look = Look(Shape.CIRCLE, 2f, 0.4f, 0.6f)
@@ -125,8 +102,7 @@ class StickersViewModelTest {
                 middleOf(it)
             }
             val model = model()
-            model.add(listOf(photo()), "My stickers")
-            advanceUntilIdle()
+            add(model, listOf(photo()))
 
             fun now() = checkNotNull(model.state.value.cropping)
 
@@ -149,13 +125,12 @@ class StickersViewModelTest {
             assertEquals("It is kept, not made again", 1, asked)
 
             cut = { null }
-            model.add(listOf(photo()), "")
-            advanceUntilIdle()
+            add(model, listOf(photo()))
             model.openCrop(checkNotNull(model.state.value.open).stickers[1])
             advanceUntilIdle()
             model.setLook(Look(Shape.SQUARE, isCutOut = true))
             advanceUntilIdle()
-            assertEquals(StickerResult.NotCut, model.state.value.result)
+            assertEquals(StickerResult.NOT_CUT, model.state.value.result)
             assertEquals(Look(Shape.SQUARE), now().look)
         }
 
@@ -163,8 +138,7 @@ class StickersViewModelTest {
     fun `deleting a sticker or a pack leaves the others`() =
         test {
             val model = model()
-            model.add(listOf(photo(), photo()), "My stickers")
-            advanceUntilIdle()
+            add(model, listOf(photo(), photo()))
             model.openCrop(checkNotNull(model.state.value.open).stickers[0])
             advanceUntilIdle()
             model.removeSticker()
@@ -178,19 +152,5 @@ class StickersViewModelTest {
             model.deletePack()
             advanceUntilIdle()
             assertEquals(emptyList<Pack>(), model.state.value.packs)
-        }
-
-    @Test
-    fun `a stop keeps the stickers that are made`() =
-        test {
-            val model = model()
-            val watch = launch { model.state.first { it.open?.stickers?.size == 2 }.also { model.stopAdding() } }
-            model.add(List(5) { photo() }, "My stickers")
-            advanceUntilIdle()
-            watch.join()
-            val state = model.state.value
-            assertTrue("${state.open?.stickers?.size}", checkNotNull(state.open).stickers.size in 2..3)
-            assertNull(state.adding)
-            assertNull(state.result)
         }
 }

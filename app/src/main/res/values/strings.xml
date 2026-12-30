@@ -168,11 +168,10 @@
     <string name="back_black">Black</string>
     <string name="photo_saved">Saved in Pictures/WAKit</string>
     <string name="stickers">Stickers</string>
-    <string name="stickers_about">From your photos</string>
+    <string name="stickers_about">From photos and Telegram</string>
     <string name="new_pack">New pack</string>
-    <string name="packs_none">Choose at least 3 photos, and they become a sticker pack for WhatsApp.</string>
+    <string name="packs_none">Make a sticker pack for WhatsApp, with 3 to 30 stickers.</string>
     <string name="my_stickers">My stickers</string>
-    <string name="making_sticker">Photo %1$d of %2$d</string>
     <string name="rename">Change the name</string>
     <string name="pack_name">Name of the pack</string>
     <string name="delete_pack">Delete the pack</string>
@@ -182,11 +181,31 @@
     <string name="sticker_number">Sticker %1$d</string>
     <string name="add_to_whatsapp">Add to WhatsApp</string>
     <string name="pack_added">The pack is in WhatsApp now</string>
-    <string name="moving_no_change">A moving sticker cannot be changed here: WhatsApp takes a pack that is all moving or all still.</string>
     <string name="pack_refused">WhatsApp did not take the pack. Its own reason appears here when it gives one.</string>
+    <string name="check_stickers">Check the stickers</string>
+    <string name="check_hint">Tap a sticker to leave it out.</string>
+    <string name="add_to_pack">Add to</string>
+    <string name="choose_others">Choose others</string>
+    <string name="looking_at_sticker">Looking at %1$d of %2$d</string>
+    <string name="adding_sticker">Adding %1$d of %2$d</string>
+    <string name="kind_moving">Moving</string>
+    <string name="kind_moving_count">Moving, %1$d</string>
+    <string name="kind_still_count">Still, %1$d</string>
+    <string name="kind_new_pack">They get a new pack: WhatsApp does not mix moving and still.</string>
+    <string name="kind_too_many">A pack holds 30. The rest gets a new pack.</string>
+    <string name="why">Why?</string>
+    <string name="not_taken_title">Not taken</string>
+    <string name="why_archive">This is a zip. Open it first, and choose the stickers inside.</string>
+    <string name="why_not_a_sticker">This is not a sticker or a picture.</string>
+    <string name="why_too_big">It stays too big for WhatsApp, also when it is made less sharp.</string>
+    <string name="why_broken">It does not open. It may be broken, or gone.</string>
+    <string name="from_photos">From photos</string>
+    <string name="from_photos_about">You can crop, turn, or remove the background later.</string>
+    <string name="from_telegram">From Telegram</string>
+    <string name="from_telegram_about">Files like .tgs, .webp, .webm and .gif. Moving ones keep moving.</string>
+    <string name="moving_hint">Tap a sticker to see it big or delete it.</string>
+    <string name="too_many_files">Up to %1$d at once. The rest was left out.</string>
     <string name="telegram">Telegram</string>
-    <string name="pack_mixed">A pack is all still or all moving. Open another pack for these.</string>
-    <string name="pack_full">A pack holds 30 stickers. The rest was not added.</string>
     <string name="crop">Edit sticker</string>
     <string name="shape">Shape</string>
     <string name="shape_whole">Whole</string>
@@ -307,10 +326,6 @@
         <item quantity="one">Delete %d file forever?</item>
         <item quantity="other">Delete %d files forever?</item>
     </plurals>
-    <plurals name="telegram_broken">
-        <item quantity="one">%d file could not be changed.</item>
-        <item quantity="other">%d files could not be changed.</item>
-    </plurals>
     <plurals name="stickers_count">
         <item quantity="one">%d sticker</item>
         <item quantity="other">%d stickers</item>
@@ -319,8 +334,16 @@
         <item quantity="one">%d more sticker is needed. WhatsApp takes packs of 3 to 30.</item>
         <item quantity="other">%d more stickers are needed. WhatsApp takes packs of 3 to 30.</item>
     </plurals>
-    <plurals name="photos_broken">
-        <item quantity="one">%d photo could not be opened</item>
-        <item quantity="other">%d photos could not be opened</item>
+    <plurals name="add_stickers">
+        <item quantity="one">Add %d sticker</item>
+        <item quantity="other">Add %d stickers</item>
+    </plurals>
+    <plurals name="files_not_taken">
+        <item quantity="one">%d file was not taken</item>
+        <item quantity="other">%d files were not taken</item>
+    </plurals>
+    <plurals name="more_needed">
+        <item quantity="one">%d more needed</item>
+        <item quantity="other">%d more needed</item>
     </plurals>
 </resources>

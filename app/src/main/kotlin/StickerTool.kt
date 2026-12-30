@@ -2,6 +2,7 @@ package com.wakit.app
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.graphics.ImageDecoder
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,7 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.wakit.app.sticker.MOST_STICKERS
+import com.wakit.app.sticker.MOST_AT_ONCE
+import com.wakit.app.sticker.Source
 import com.wakit.app.sticker.StickerActions
 import com.wakit.app.sticker.StickerResult
 import com.wakit.app.sticker.StickersScreen
@@ -29,12 +31,16 @@ import com.wakit.app.sticker.StickersViewModel
 import com.wakit.app.sticker.addPack
 import com.wakit.app.sticker.convertTelegram
 import com.wakit.app.sticker.isRefusal
+import com.wakit.app.sticker.readSticker
 import com.wakit.app.sticker.refusalReason
 import com.wakit.app.sticker.telegramName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.nio.ByteBuffer
 
 private const val TILE_PX = 256
+private const val BIG_PX = 512
 
 /** What a Telegram sticker can be. */
 internal val TELEGRAM_KINDS =
@@ -73,12 +79,12 @@ fun StickerTool(
     }
 
     val picker =
-        rememberLauncherForActivityResult(PickMultipleVisualMedia(MOST_STICKERS)) { photos ->
-            model.add(photos, activity.newPackName(app))
+        rememberLauncherForActivityResult(PickMultipleVisualMedia(MOST_AT_ONCE)) { photos ->
+            model.import.look(photos, Source.PHOTOS)
         }
     val telegram =
         rememberLauncherForActivityResult(OpenMultipleDocuments()) { files ->
-            model.addTelegram(files, activity.newPackName(app))
+            model.import.look(files, Source.TELEGRAM)
         }
     val whatsApp =
         rememberLauncherForActivityResult(StartActivityForResult()) { answer ->
@@ -102,6 +108,8 @@ fun StickerTool(
     fun back() =
         when {
             state.cropping != null -> model.finishCrop()
+            state.check?.isAdding == true -> model.import.stop()
+            state.check != null -> model.import.close()
             state.open != null -> model.open(null)
             else -> onBack()
         }
@@ -109,7 +117,7 @@ fun StickerTool(
     BackHandler(onBack = ::back)
     LaunchedEffect(shared) {
         if (shared.isNotEmpty()) {
-            model.addTelegram(shared, activity.newPackName(app))
+            model.import.look(shared, Source.TELEGRAM)
             onSharedTaken()
         }
     }
@@ -130,7 +138,7 @@ fun StickerTool(
             onOpen = model::open,
             onPhotos = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
             onTelegram = { telegram.launch(TELEGRAM_KINDS) },
-            onStop = model::stopAdding,
+            onStop = model.import::stop,
             onAddToWhatsApp = add,
             onRename = model::rename,
             onDeletePack = model::deletePack,
@@ -138,21 +146,38 @@ fun StickerTool(
             onLook = model::setLook,
             onCropDone = model::finishCrop,
             onRemove = model::removeSticker,
+            playing = { pack, sticker ->
+                withContext(Dispatchers.IO) {
+                    app.stickers.file(pack.id, sticker.file)?.let {
+                        readSticker(ImageDecoder.createSource(it), BIG_PX)
+                    }
+                }
+            },
+            drawing = { draft ->
+                withContext(Dispatchers.IO) {
+                    val bytes = draft.ready?.bytes
+                    val source =
+                        if (bytes == null) {
+                            ImageDecoder.createSource(activity.contentResolver, draft.uri)
+                        } else {
+                            ImageDecoder.createSource(ByteBuffer.wrap(bytes))
+                        }
+                    readSticker(source, TILE_PX)
+                }
+            },
+            onDelete = model::remove,
+            onToggle = model.import::toggle,
+            onTarget = model.import::into,
+            onAddChosen = { model.import.add { activity.newPackName(app) } },
         ),
     )
 }
 
 private fun MainActivity.textOf(result: StickerResult) =
     when (result) {
-        is StickerResult.Broken ->
-            resources.getQuantityString(R.plurals.photos_broken, result.count, result.count)
-        is StickerResult.BrokenFiles ->
-            resources.getQuantityString(R.plurals.telegram_broken, result.count, result.count)
-        StickerResult.Full -> getString(R.string.pack_full)
-        StickerResult.Mixed -> getString(R.string.pack_mixed)
-        StickerResult.Moving -> getString(R.string.moving_no_change)
-        StickerResult.NotCut -> getString(R.string.background_stays)
-        StickerResult.Failed -> getString(R.string.problem_save)
+        StickerResult.TOO_MANY -> getString(R.string.too_many_files, MOST_AT_ONCE)
+        StickerResult.NOT_CUT -> getString(R.string.background_stays)
+        StickerResult.FAILED -> getString(R.string.problem_save)
     }
 
 /** "My stickers", then "My stickers 2". */
@@ -168,7 +193,12 @@ private fun MainActivity.stickersModel(app: WakitApp): StickersViewModel {
     val factory =
         viewModelFactory {
             initializer {
-                StickersViewModel(app.stickers, createSavedStateHandle(), Dispatchers.IO) { file ->
+                StickersViewModel(
+                    app.stickers,
+                    createSavedStateHandle(),
+                    Dispatchers.IO,
+                    contentResolver::telegramName,
+                ) { file ->
                     convertTelegram(contentResolver, file, contentResolver.telegramName(file))
                 }
             }

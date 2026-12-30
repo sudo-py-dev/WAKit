@@ -36,7 +36,7 @@
 | Clean up | Free space and find old junk, with a bin for 7 days |
 | Open a chat | A chat with a number you did not save |
 | Fit photo | A whole photo in your status |
-| Stickers | Packs from your photos, also without the background |
+| Stickers | Packs from your photos, also without the background, and from Telegram stickers |
 | Deleted messages | The text of a message that was deleted |
 
 ## Install
@@ -87,7 +87,7 @@ Choose a photo. All of it fits in your status, with a blurred, a white, a black 
 
 ## Stickers
 
-Press **New pack** and choose 3 to 30 photos, then press **Add to WhatsApp**.
+Choose photos, or sticker files from Telegram (.tgs, .webp, .webm, .gif). You see them all first: tap one to leave it out, and choose the pack. WhatsApp takes packs of 3 to 30 that are all moving or all still, so WAKit makes a second pack when it must. Then press **Add to WhatsApp**.
 
 Tap a sticker to crop it, rotate it, or turn on **Remove background**. A small model inside WAKit finds the person or thing, on your phone and without internet. Hair and very thin things may not be perfect.
 
